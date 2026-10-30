@@ -2,7 +2,7 @@
 
 The purpose of this task is to check your knowledge in Java and Spring.
 
-Duration: **18** hours
+Estimated workload of this exercise is **15 hrs**.
 
 ## Description
 
@@ -98,7 +98,4 @@ You should use and successfully implement next points:
 - Use tools like `Postman` or `Insomnia`
 - Use `ModelMapper`
 
-## Special message
-
-- Not forget to improvise and try to use different approaches while implementing your solution.
-- Time is limited to 18 hours. Don't waste your time.
+**Good luck!**
