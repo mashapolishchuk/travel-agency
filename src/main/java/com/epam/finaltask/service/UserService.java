@@ -1,10 +1,9 @@
 package com.epam.finaltask.service;
 
-import java.util.UUID;
-
 import com.epam.finaltask.dto.UserDTO;
-import lombok.Setter;
 import org.springframework.stereotype.Service;
+
+import java.util.UUID;
 
 @Service
 public interface UserService {

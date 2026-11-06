@@ -1,21 +1,16 @@
 package com.epam.finaltask.service;
 
-import com.epam.finaltask.dto.UserDTO;
 import com.epam.finaltask.dto.VoucherDTO;
 import com.epam.finaltask.mapper.VoucherMapper;
 import com.epam.finaltask.model.HotelType;
 import com.epam.finaltask.model.TourType;
-import com.epam.finaltask.model.TransferType;
 import com.epam.finaltask.model.Voucher;
-import com.epam.finaltask.model.VoucherStatus;
 import com.epam.finaltask.repository.VoucherRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 

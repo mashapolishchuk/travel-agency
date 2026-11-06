@@ -1,15 +1,14 @@
 package com.epam.finaltask.service;
 
-import java.util.Optional;
-import java.util.UUID;
-
 import com.epam.finaltask.dto.UserDTO;
 import com.epam.finaltask.mapper.UserMapper;
-import com.epam.finaltask.mapper.VoucherMapper;
 import com.epam.finaltask.model.User;
 import com.epam.finaltask.repository.UserRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
+
+import java.util.Optional;
+import java.util.UUID;
 
 @Service
 public class UserServiceImpl implements UserService {

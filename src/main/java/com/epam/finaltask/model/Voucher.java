@@ -1,8 +1,5 @@
 package com.epam.finaltask.model;
 
-import java.time.LocalDate;
-import java.util.UUID;
-
 import com.epam.finaltask.dto.VoucherDTO;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -18,9 +15,10 @@ import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.RequiredArgsConstructor;
 import lombok.Setter;
-import org.hibernate.annotations.UuidGenerator;
+
+import java.time.LocalDate;
+import java.util.UUID;
 
 @NoArgsConstructor
 @Setter
