@@ -3,25 +3,36 @@ package com.epam.finaltask.dto;
 import java.util.List;
 
 import com.epam.finaltask.model.Voucher;
-
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
+import org.hibernate.validator.constraints.Length;
 
 public class UserDTO {
 
+	@NotNull
 	private String id;
 
+	@NotNull
+	@Length(max = 50)
 	private String username;
 
+	@Length(max = 50)
 	private String password;
 
+	@NotNull
 	private String role;
 
+	@NotNull
 	private List<Voucher> vouchers;
 
+	@NotNull
+	@Length(max = 50)
 	private String phoneNumber;
 
+	@NotNull
 	private Double balance;
 
+	@NotNull
 	private boolean active;
 
 	public String getId() {

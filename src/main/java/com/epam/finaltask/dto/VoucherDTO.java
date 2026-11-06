@@ -1,39 +1,56 @@
 package com.epam.finaltask.dto;
 
+import jakarta.validation.constraints.NotNull;
+import lombok.RequiredArgsConstructor;
+
 import java.time.LocalDate;
 import java.util.UUID;
 
+
+@RequiredArgsConstructor
 public class VoucherDTO {
 
-    private String id;
+	@NotNull
+    private UUID id;
 
+	@NotNull
     private String title;
 
+	@NotNull
     private String description;
 
+	@NotNull
     private Double price;
 
+	@NotNull
     private String tourType;
 
+	@NotNull
     private String transferType;
 
+	@NotNull
     private String hotelType;
 
+	@NotNull
     private String status;
 
+	@NotNull
     private LocalDate arrivalDate;
 
+	@NotNull
     private LocalDate evictionDate;
 
+	@NotNull
     private UUID userId;
 
+	@NotNull
     private Boolean isHot;
 
-	public String getId() {
+	public UUID getId() {
 		return id;
 	}
 
-	public void setId(String id) {
+	public void setId(UUID id) {
 		this.id = id;
 	}
 
