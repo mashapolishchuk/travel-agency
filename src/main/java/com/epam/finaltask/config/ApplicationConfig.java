@@ -10,24 +10,7 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.web.SecurityFilterChain;
 
 
-@Configuration
-@EnableWebSecurity
+
 public class ApplicationConfig {
 
-
-    @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        http
-                .csrf(AbstractHttpConfigurer::disable)
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.GET, "/api/vouchers").permitAll()
-                        .requestMatchers(HttpMethod.PUT, "/api/vouchers").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.DELETE, "/api/vouchers").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.PATCH, "/api/vouchers/updateVoucher)").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.PATCH, "/api/vouchers/updateVoucherStatus)").hasAnyRole("ADMIN", "MANAGER")
-                        .requestMatchers(HttpMethod.PATCH, "/api/vouchers/{id}/hot-status)").hasAnyRole("ADMIN", "MANAGER")
-                        .anyRequest().authenticated()
-                );
-        return http.build();
-    }
 }
