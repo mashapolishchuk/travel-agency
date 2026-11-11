@@ -5,10 +5,9 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.NoArgsConstructor;
-import org.hibernate.annotations.JdbcTypeCode;
-import org.hibernate.type.SqlTypes;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.UUID;
 
 @Entity
@@ -34,11 +33,12 @@ public class User extends AuditableEntity {
     @Column(nullable = false)
     private String password;
 
-
     @Enumerated(EnumType.STRING)
-    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
-    @Column(nullable = false)
+    @Column(nullable = false, columnDefinition = "user_role")
     private UserRole role = UserRole.USER;
+
+    @OneToMany(mappedBy = "user")
+    private List<Voucher> vouchers;
 
     @Column(name = "is_active", nullable = false)
     private boolean isActive = true;
