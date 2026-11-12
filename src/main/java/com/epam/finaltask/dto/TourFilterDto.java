@@ -17,5 +17,4 @@ public class TourFilterDto {
     private HotelRating hotelRating;
     private TransferType transferType;
     private BigDecimal maxPrice;
-    private String sort = "pricePerNight,asc"; // дефолтне сортування
 }

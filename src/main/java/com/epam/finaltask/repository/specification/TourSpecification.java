@@ -2,53 +2,43 @@ package com.epam.finaltask.repository.specification;
 
 import com.epam.finaltask.dto.TourFilterDto;
 import com.epam.finaltask.model.Tour;
-import jakarta.persistence.criteria.CriteriaBuilder;
-import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Predicate;
-import jakarta.persistence.criteria.Root;
 import org.springframework.data.jpa.domain.Specification;
-import org.springframework.lang.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class TourSpecification {
+public final class TourSpecification {
 
-    public static Specification<Tour> build(TourFilterDto tourFilterDto){
-        return new Specification<Tour>() {
-            @Nullable
-            @Override
-            public Predicate toPredicate(Root<Tour> root, CriteriaQuery<?> query, CriteriaBuilder criteriaBuilder) {
-                List<Predicate> predicates = new ArrayList<>();
+    private TourSpecification() {
+    }
 
-                if (tourFilterDto == null){
-                    return criteriaBuilder.conjunction();
-                }
-                if (tourFilterDto.getCountry() != null){
-                    predicates.add(criteriaBuilder.equal(root.get("country"), tourFilterDto.getCountry()));
-                }
+    public static Specification<Tour> availableWithFilter(TourFilterDto filter) {
+        return (root, query, cb) -> {
+            List<Predicate> predicates = new ArrayList<>();
+            predicates.add(cb.isTrue(root.get("isAvailable")));
 
-                if (tourFilterDto.getTourType() != null) {
-                    predicates.add(criteriaBuilder.equal(root.get("typeOfTour"), tourFilterDto.getTourType()));
+            if (filter != null) {
+                if (filter.getCountry() != null) {
+                    predicates.add(cb.equal(root.get("country"), filter.getCountry()));
                 }
-
-                if (tourFilterDto.getHotelMealPlan() != null) {
-                    predicates.add(criteriaBuilder.equal(root.get("typeOfMealPlan"), tourFilterDto.getHotelMealPlan()));
+                if (filter.getTourType() != null) {
+                    predicates.add(cb.equal(root.get("typeOfTour"), filter.getTourType()));
                 }
-
-                if (tourFilterDto.getHotelRating() != null) {
-                    predicates.add(criteriaBuilder.equal(root.get("hotelRating"), tourFilterDto.getHotelRating()));
+                if (filter.getHotelMealPlan() != null) {
+                    predicates.add(cb.equal(root.get("typeOfMealPlan"), filter.getHotelMealPlan()));
                 }
-
-                if (tourFilterDto.getTransferType() != null) {
-                    predicates.add(criteriaBuilder.equal(root.get("typeOfTransfer"), tourFilterDto.getTransferType()));
+                if (filter.getHotelRating() != null) {
+                    predicates.add(cb.equal(root.get("hotelRating"), filter.getHotelRating()));
                 }
-
-                if (tourFilterDto.getMaxPrice() != null) {
-                    predicates.add(criteriaBuilder.lessThanOrEqualTo(root.get("pricePerNight"), tourFilterDto.getMaxPrice()));
+                if (filter.getTransferType() != null) {
+                    predicates.add(cb.equal(root.get("typeOfTransfer"), filter.getTransferType()));
                 }
-                return criteriaBuilder.and(predicates.toArray(predicates.toArray(new Predicate[0])));
+                if (filter.getMaxPrice() != null) {
+                    predicates.add(cb.lessThanOrEqualTo(root.get("pricePerNight"), filter.getMaxPrice()));
+                }
             }
+            return cb.and(predicates.toArray(new Predicate[0]));
         };
     }
 }

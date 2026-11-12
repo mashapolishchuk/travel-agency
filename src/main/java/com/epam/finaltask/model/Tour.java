@@ -15,6 +15,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import lombok.Getter;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.locationtech.jts.geom.Geometry;
@@ -48,6 +50,7 @@ public class Tour extends AuditableEntity {
     private Integer defaultDurationDays;
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(nullable = false, columnDefinition = "country_type")
     private CountryType country;
 
@@ -55,18 +58,22 @@ public class Tour extends AuditableEntity {
     private String description;
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(name = "type_of_transfer", nullable = false, columnDefinition = "transfer_type")
     private TransferType typeOfTransfer;
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(name = "type_of_tour", nullable = false, columnDefinition = "tour_type")
     private TourType typeOfTour;
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(name = "type_of_meal_plan", nullable = false, columnDefinition = "hotel_meal_plan")
     private HotelMealPlan typeOfMealPlan;
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(name = "hotel_rating", nullable = false, columnDefinition = "hotel_rating")
     private HotelRating hotelRating;
 

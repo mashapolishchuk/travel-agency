@@ -1,6 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org"
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -107,57 +106,56 @@
                         <option value="pricePerNight,asc" th:selected="${param.sort == null or param.sort[0] == 'pricePerNight,asc'}">Спочатку дешеві</option>
                         <option value="pricePerNight,desc" th:selected="${param.sort != null and param.sort[0] == 'pricePerNight,desc'}">Спочатку дорогі</option>
                         <option value="hotelRating,desc" th:selected="${param.sort != null and param.sort[0] == 'hotelRating,desc'}">За рейтингом</option>
+                        <option value="country,asc" th:selected="${param.sort != null and param.sort[0] == 'country,asc'}">За країною</option>
+                        <option value="typeOfTour,asc" th:selected="${param.sort != null and param.sort[0] == 'typeOfTour,asc'}">За типом туру</option>
+                        <option value="typeOfMealPlan,asc" th:selected="${param.sort != null and param.sort[0] == 'typeOfMealPlan,asc'}">За типом харчування</option>
+                        <option value="typeOfTransfer,asc" th:selected="${param.sort != null and param.sort[0] == 'typeOfTransfer,asc'}">За трансфером</option>
                     </select>
                 </div>
 
                 <!-- Кнопки керування -->
                 <div class="col-md-8 d-flex justify-content-end align-items-end gap-2">
-                    <a th:href="@{/}" id="resetBtn" class="btn btn-outline-secondary px-4">Скинути фільтри</a>
-                    <button type="submit" id="searchBtn" class="btn btn-primary px-5">Знайти</button>
+                    <a th:href="@{/}" class="btn btn-outline-secondary px-4">Скинути фільтри</a>
+                    <button type="submit" class="btn btn-primary px-5">Знайти</button>
                 </div>
             </form>
         </div>
     </section>
 
     <!-- 3. СІТКА КАРТОК ТУРІВ -->
-    <section id="tour-grid" class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mb-5">
+    <section class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mb-5">
 
-        <!-- Заглушка при відсутності записів -->
-        <div class="col-12 text-center text-muted py-5" th:if="${toursPage == null or #lists.isEmpty(toursPage.content)}">
+        <div class="col-12 text-center text-muted py-5" th:if="${toursPage.isEmpty}">
             <h4 class="fw-light">За вашим запитом турів не знайдено 🔍</h4>
             <p class="small text-secondary">Спробуйте змінити критерії пошуку або скинути фільтри.</p>
         </div>
 
-        <!-- Цикл виводу карток через підключення фрагмента tour-card.html -->
-        <div class="col" th:each="tour : ${toursPage?.content}">
+        <div class="col" th:each="tour : ${toursPage.content}">
             <div th:replace="~{fragments/tour-card :: card}"></div>
         </div>
 
     </section>
 
-    <!-- 4. СЕРВЕРНА ПАГІНАЦІЯ -->
-    <nav id="pagination-nav" aria-label="Page navigation" th:if="${toursPage != null and toursPage.totalPages > 1}">
-        <ul id="pagination-container" class="pagination justify-content-center mb-0">
+    <!-- Серверна пагінація: фільтри та сортування зберігаються в посиланнях -->
+    <nav aria-label="Page navigation" th:if="${toursPage.totalPages > 1}">
+        <ul class="pagination justify-content-center mb-0">
 
-            <!-- Кнопка "Попередня" -->
-            <li class="page-item" th:classappend="${toursPage.first} ? 'disabled' : ''">
+            <li class="page-item" th:classappend="${toursPage.first} ? 'disabled'">
                 <a class="page-link"
                    th:href="@{/(page=${toursPage.number - 1}, country=${param.country}, tourType=${param.tourType}, hotelMealPlan=${param.hotelMealPlan}, hotelRating=${param.hotelRating}, transferType=${param.transferType}, maxPrice=${param.maxPrice}, sort=${param.sort})}">
                     Попередня
                 </a>
             </li>
 
-            <!-- Номери сторінок -->
             <li class="page-item"
                 th:each="i : ${#numbers.sequence(0, toursPage.totalPages - 1)}"
-                th:classappend="${toursPage.number == i} ? 'active' : ''">
+                th:classappend="${toursPage.number == i} ? 'active'">
                 <a class="page-link"
                    th:href="@{/(page=${i}, country=${param.country}, tourType=${param.tourType}, hotelMealPlan=${param.hotelMealPlan}, hotelRating=${param.hotelRating}, transferType=${param.transferType}, maxPrice=${param.maxPrice}, sort=${param.sort})}"
                    th:text="${i + 1}">1</a>
             </li>
 
-            <!-- Кнопка "Наступна" -->
-            <li class="page-item" th:classappend="${toursPage.last} ? 'disabled' : ''">
+            <li class="page-item" th:classappend="${toursPage.last} ? 'disabled'">
                 <a class="page-link"
                    th:href="@{/(page=${toursPage.number + 1}, country=${param.country}, tourType=${param.tourType}, hotelMealPlan=${param.hotelMealPlan}, hotelRating=${param.hotelRating}, transferType=${param.transferType}, maxPrice=${param.maxPrice}, sort=${param.sort})}">
                     Наступна
@@ -168,6 +166,5 @@
 
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
