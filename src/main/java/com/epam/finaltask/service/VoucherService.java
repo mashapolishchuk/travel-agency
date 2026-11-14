@@ -1,10 +1,24 @@
 package com.epam.finaltask.service;
 
+import com.epam.finaltask.dto.AdminVoucherDto;
+import com.epam.finaltask.dto.BookVoucherDto;
+import com.epam.finaltask.dto.VoucherFilterDto;
 import com.epam.finaltask.dto.VoucherResponseDto;
+import com.epam.finaltask.model.enums.VoucherStatus;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
+import java.util.UUID;
 
 public interface VoucherService {
 
-    List<VoucherResponseDto> getUserVouchers(String email);
+    List<VoucherResponseDto> getUserVouchers();
+    VoucherResponseDto createVoucher(BookVoucherDto bookVoucherDto);
+    VoucherResponseDto changeVoucherStatus(UUID idOfVoucher, VoucherStatus voucherStatus);
+    Page<AdminVoucherDto> getAllVouchers(VoucherFilterDto voucherFilterDto, Pageable pageable);
+    long countByStatus(VoucherStatus status);
+    VoucherResponseDto payVoucher(UUID voucherId);
+
+    boolean hasCompletedPaidVoucher(String email, UUID idOfTour);
 }

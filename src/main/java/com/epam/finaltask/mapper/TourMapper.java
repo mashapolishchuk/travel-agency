@@ -24,4 +24,21 @@ public interface TourMapper {
     @Mapping(target = "averageRating", ignore = true)
     @Mapping(target = "reviews", ignore = true)
     TourDetailsDto toDetailsDto(Tour tour);
+
+
+
+    @Mapping(target = "photoName", source = "imageUrl")
+    @Mapping(target = "typeOfTour", source = "tourType")
+    @Mapping(target = "typeOfMealPlan", source = "hotelMealPlan")
+    @Mapping(target = "typeOfTransfer", source = "transferType")
+    @Mapping(target = "hot", source = "isHot")
+    @Mapping(target = "available", ignore = true)
+    @Mapping(target = "defaultDurationDays", ignore = true)
+    @Mapping(target = "vouchers", ignore = true)
+    @Mapping(target = "routePath", ignore = true)
+    @Mapping(target = "fixedStartDate", ignore = true)
+    @Mapping(target = "fixedEndDate", ignore = true)
+    @Mapping(target = "createdAt", ignore = true)
+    Tour toEntity(TourDetailsDto tourDetailsDto);
+
 }

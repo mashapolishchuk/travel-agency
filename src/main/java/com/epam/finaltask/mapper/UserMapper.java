@@ -1,0 +1,24 @@
+package com.epam.finaltask.mapper;
+
+
+import com.epam.finaltask.dto.RegisterRequestDto;
+import com.epam.finaltask.model.User;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+
+@Mapper(componentModel = "spring")
+public interface UserMapper {
+
+
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "password", ignore = true)
+    @Mapping(target = "role", ignore = true)
+    @Mapping(target = "balance", ignore = true)
+    @Mapping(target = "active", ignore = true)
+    @Mapping(target = "vouchers", ignore = true)
+    @Mapping(target = "createdAt", ignore = true)
+    User toEntity(RegisterRequestDto registerRequestDto);
+
+
+
+}

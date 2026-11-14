@@ -1,16 +1,25 @@
 package com.epam.finaltask.service;
 
 
+import com.epam.finaltask.dto.TourDetailsDto;
 import com.epam.finaltask.dto.TourFilterDto;
 import com.epam.finaltask.dto.TourResponseDto;
+import com.epam.finaltask.model.Tour;
 import org.springframework.data.domain.Page;
-import org.springframework.stereotype.Service;
+import org.springframework.data.domain.Pageable;
 
-@Service
+import java.util.UUID;
+
 public interface TourService {
 
+    Page<TourResponseDto> getToursCatalog(TourFilterDto filter, Pageable pageable);
 
-    Page<TourResponseDto> getToursCatalog(TourFilterDto filter, int page, int size, String sortParam);
+    TourDetailsDto getTourDetails(UUID id);
 
+    Tour getTourById(UUID id);
+
+    TourDetailsDto updateTour(TourDetailsDto tourDetailsDto);
+
+    Tour reserveSeats(UUID tourId, int amountOfPeople);
 
 }

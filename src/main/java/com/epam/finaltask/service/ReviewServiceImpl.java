@@ -1,0 +1,48 @@
+package com.epam.finaltask.service;
+
+
+import com.epam.finaltask.dto.ReviewRequestDto;
+import com.epam.finaltask.dto.ReviewResponseDto;
+import com.epam.finaltask.mapper.ReviewMapper;
+import com.epam.finaltask.model.Review;
+import com.epam.finaltask.model.User;
+import com.epam.finaltask.repository.ReviewRepository;
+import com.epam.finaltask.security.SecurityUtil;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+public class ReviewServiceImpl implements ReviewService {
+
+    private final UserService userService;
+    private final VoucherService voucherService;
+    private final TourService tourService;
+
+    private final ReviewRepository reviewRepository;
+    private final ReviewMapper reviewMapper;
+
+
+    @Override
+    @Transactional
+    public ReviewResponseDto createReview(ReviewRequestDto reviewDto) {
+        String email = SecurityUtil.getCurrentUserEmail();
+        User user = userService.getUserByEmail(email);
+
+        if (reviewRepository.existsByUserIdAndTourId(user.getId(), reviewDto.getTourId())) {
+            throw new IllegalStateException("Ви вже залишили відгук на цей тур");
+        }
+        if (!voucherService.hasCompletedPaidVoucher(email, reviewDto.getTourId())) {
+            throw new IllegalStateException("Відгук можна залишити лише після завершення подорожі з оплаченою путівкою");
+        }
+
+        Review review = new Review();
+        review.setText(reviewDto.getText());
+        review.setAmountOfStars(reviewDto.getAmountOfStars());
+        review.setUser(user);
+        review.setTour(tourService.getTourById(reviewDto.getTourId()));
+
+        return reviewMapper.toDto(reviewRepository.save(review));
+    }
+}

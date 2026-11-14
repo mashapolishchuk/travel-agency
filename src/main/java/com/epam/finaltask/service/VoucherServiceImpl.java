@@ -1,14 +1,33 @@
 package com.epam.finaltask.service;
 
+import com.epam.finaltask.dto.AdminVoucherDto;
 import com.epam.finaltask.dto.BookVoucherDto;
+import com.epam.finaltask.dto.VoucherFilterDto;
 import com.epam.finaltask.dto.VoucherResponseDto;
+import com.epam.finaltask.mapper.TourMapper;
+import com.epam.finaltask.mapper.UserMapper;
 import com.epam.finaltask.mapper.VoucherMapper;
+import com.epam.finaltask.model.Tour;
+import com.epam.finaltask.model.User;
+import com.epam.finaltask.model.Voucher;
+import com.epam.finaltask.model.enums.VoucherStatus;
 import com.epam.finaltask.repository.VoucherRepository;
+import com.epam.finaltask.repository.specification.VoucherSpecification;
+import com.epam.finaltask.security.SecurityUtil;
 import lombok.RequiredArgsConstructor;
+import org.springframework.boot.autoconfigure.thymeleaf.ThymeleafProperties;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.UUID;
 
 
 @Service
@@ -18,19 +37,111 @@ public class VoucherServiceImpl implements VoucherService {
     private final VoucherRepository voucherRepository;
     private final VoucherMapper voucherMapper;
 
+    private final UserService userService;
+    private final UserMapper userMapper;
+
+    private final TourService tourService;
+    private final TourMapper tourMapper;
+    private final ThymeleafProperties thymeleafProperties;
+
 
     @Override
     @Transactional(readOnly = true)
-    public List<VoucherResponseDto> getUserVouchers(String email){
-        return voucherRepository.findAllByUserEmailOrderByCreatedAtDesc(email).stream()
+    public List<VoucherResponseDto> getUserVouchers(){
+        String emailOfUser = SecurityUtil.getCurrentUserEmail();
+        return voucherRepository.findAllByUserEmailOrderByCreatedAtDesc(emailOfUser).stream()
                 .map(voucherMapper::toDto)
                 .toList();
     }
 
 
-    public void createVoucher(BookVoucherDto voucherDto){
 
+    @Override
+    @Transactional
+    public VoucherResponseDto createVoucher(BookVoucherDto voucherDto){
+        String emailOfTheUser = SecurityUtil.getCurrentUserEmail();
+        User user = userService.getUserByEmail(emailOfTheUser);
+        Tour tour = tourService.reserveSeats(voucherDto.getTourId(), voucherDto.getAmountOfPeople());
 
+        long nights = ChronoUnit.DAYS.between(voucherDto.getArrivalDate(), voucherDto.getEvictionDate());
+        BigDecimal finalPrice = tour.getPricePerNight()
+                .multiply(BigDecimal.valueOf(nights))
+                .multiply(BigDecimal.valueOf(voucherDto.getAmountOfPeople()));
+
+        if (tour.isHot() && tour.getHotDiscountPercentage() != null){
+            BigDecimal factor = BigDecimal.ONE.subtract(tour.getHotDiscountPercentage().movePointLeft(2));
+            finalPrice = finalPrice.multiply(factor);
+
+        }
+        Voucher voucher = voucherMapper.toEntity(voucherDto);
+        voucher.setUser(user);
+        voucher.setTour(tour);
+        voucher.setFinalPrice(finalPrice);
+        voucher.setStatus(VoucherStatus.PENDING);
+        return voucherMapper.toDto(voucherRepository.save(voucher));
+    }
+
+    @Override
+    @Transactional
+    public VoucherResponseDto changeVoucherStatus(UUID idOfVoucher, VoucherStatus voucherStatus) {
+        Voucher voucher = voucherRepository.findById(idOfVoucher)
+                .orElseThrow(() -> new RuntimeException("dont have such voucher"));
+        if (voucher.getStatus() == VoucherStatus.PAID) {
+            throw new IllegalStateException("Статус оплаченої путівки змінювати не можна");
+        }
+        voucher.setStatus(voucherStatus);
+        return voucherMapper.toDto(voucher);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public long countByStatus(VoucherStatus status) {
+        return voucherRepository.countByStatus(status);
+    }
+
+    @Override
+    @Transactional
+    public VoucherResponseDto payVoucher(UUID voucherId) {
+        String emailOfTheUser = SecurityUtil.getCurrentUserEmail();
+        User user = userService.getUserByEmail(emailOfTheUser);
+        Voucher voucher = voucherRepository.findByIdForUpdate(voucherId)
+                .orElseThrow(() -> new RuntimeException("dont have such a voucher"));
+
+        if (!voucher.getUser().getEmail().equals(emailOfTheUser)) {
+            throw new RuntimeException("Ви не можете оплатити чужу путівку!");
+        }
+        if (voucher.getStatus() != VoucherStatus.REGISTERED) {
+            throw new IllegalStateException("Цю путівку вже не можна оплатити");
+        }
+
+        if (user.getBalance().compareTo(voucher.getFinalPrice()) < 0){
+            throw new RuntimeException("Top up balance");
+        }
+        user.setBalance(user.getBalance().subtract(voucher.getFinalPrice()));
+        voucher.setStatus(VoucherStatus.PAID);
+
+        return voucherMapper.toDto(voucher);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean hasCompletedPaidVoucher(String email, UUID tourId) {
+        return voucherRepository.hasVoucherForLeavingReview(email, tourId, VoucherStatus.PAID, LocalDate.now());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<AdminVoucherDto> getAllVouchers(VoucherFilterDto voucherFilterDto, Pageable pageable) {
+        Sort sort = Sort.by(pageable.getSort().stream()
+                        .filter(order -> order.getProperty().equals("createdAt"))
+                        .toList());
+        if (sort.isUnsorted()) sort = Sort.by(Sort.Direction.DESC, "createdAt");
+        Pageable safe = PageRequest.of(
+                pageable.getPageNumber(),
+                pageable.getPageSize(),
+                sort);
+        return voucherRepository.findAll(VoucherSpecification.withFilter(voucherFilterDto), safe)
+                .map(voucherMapper::toAdminDto);
     }
 
 

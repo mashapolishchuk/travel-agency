@@ -35,8 +35,8 @@
                 </li>
 
                 <!-- Доступно тільки авторизованому КЛІЄНТУ (ROLE_USER) -->
-                <li class="nav-item" sec:authorize="hasRole('USER')">
-                    <a class="nav-link" th:href="@{/vouchers/my-vouchers}">Мої путівки</a>
+                <li class="nav-item" th:href="@{/}">
+                    <a class="nav-link" th:href="@{/my-vouchers}">Мої путівки</a>
                 </li>
 
                 <!-- Доступно МЕНЕДЖЕРАМ та АДМІНІСТРАТОРАМ -->
@@ -50,6 +50,11 @@
                         <li><a class="dropdown-item" th:href="@{/management/vouchers}">Заявки та путівки</a></li>
                     </ul>
                 </li>
+
+                <li class="nav-item" th:href="@{/}">
+                    <a class="nav-link" th:href="@{management/all-users}">Список користувачів</a>
+                </li>
+
 
                 </li>
             </ul>

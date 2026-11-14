@@ -8,6 +8,7 @@ import com.epam.finaltask.model.enums.HotelRating;
 import com.epam.finaltask.model.enums.TourType;
 import com.epam.finaltask.model.enums.TransferType;
 import com.epam.finaltask.service.TourService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
@@ -17,23 +18,19 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
 @Controller
+@RequiredArgsConstructor
 public class HomeController {
 
 
     private final TourService tourService;
 
-    public HomeController(TourService tourService) {
-        this.tourService = tourService;
-    }
 
     @GetMapping("/")
     public String showCatalogPage(
             @PageableDefault(size = 6, sort = "pricePerNight", direction = Sort.Direction.ASC) Pageable pageable,
             @ModelAttribute TourFilterDto tourFilterDto,
             Model model) {
-
         model.addAttribute("toursPage", tourService.getToursCatalog(tourFilterDto, pageable));
-
         model.addAttribute("countries", CountryType.values());
         model.addAttribute("tourTypes", TourType.values());
         model.addAttribute("hotelMealPlans", HotelMealPlan.values());
@@ -45,7 +42,6 @@ public class HomeController {
 
     @GetMapping("/about-us")
     public String showAboutUsPage(Model model){
-
         return "tours/about-us";
     }
 

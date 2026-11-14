@@ -1,21 +1,81 @@
 package com.epam.finaltask.controller;
 
 
+import com.epam.finaltask.dto.VoucherFilterDto;
+import com.epam.finaltask.model.enums.VoucherStatus;
+import com.epam.finaltask.service.VoucherService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.util.UUID;
 
 @Controller
+@RequiredArgsConstructor
+@RequestMapping("/management")
 public class ManagementWebController {
 
 
+    private final VoucherService voucherService;
 
-    @GetMapping("/manager/vouchers")
-    public String showVouchersManagementPage(){
+    @GetMapping("/vouchers")
+    public String showVouchersManagementPage(
+            @PageableDefault(size = 6, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable,
+            @ModelAttribute VoucherFilterDto voucherFilterDto,
+            Model model
+    ) {
+        model.addAttribute("vouchersPage", voucherService.getAllVouchers(voucherFilterDto, pageable));
+        model.addAttribute("pendingCount", voucherService.countByStatus(VoucherStatus.PENDING));
+        model.addAttribute("paidCount", voucherService.countByStatus(VoucherStatus.PAID));
         return "management/vouchers";
     }
 
-    @GetMapping("/admin/tours")
+    @PatchMapping("/vouchers/{id}/status")
+    public String changeStatusOfVoucher(
+            @PathVariable("id") UUID id,
+            @RequestParam("status") VoucherStatus voucherStatus,
+            RedirectAttributes redirectAttributes
+            ){
+        redirectAttributes.addFlashAttribute("successMessage",
+                "Статус путівки успішно змінено на " + voucherStatus.name());
+        voucherService.changeVoucherStatus(id, voucherStatus);
+        return "redirect:/management/vouchers";
+    }
+
+
+    @GetMapping("/tours")
     public String showToursManagementPage(){
         return "management/tours";
     }
+
+
+    @GetMapping("/users")
+    public String showUsersManagementPage(
+            @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable,
+            @RequestParam(required = false) String search,
+            Model model
+    ){
+        model.addAttribute("usersPage", null);
+        return "management/users";
+    }
+
+
+
+
+
+
+
+
+
+
 }
