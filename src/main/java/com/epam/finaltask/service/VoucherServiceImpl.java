@@ -62,17 +62,7 @@ public class VoucherServiceImpl implements VoucherService {
         String emailOfTheUser = SecurityUtil.getCurrentUserEmail();
         User user = userService.getUserByEmail(emailOfTheUser);
         Tour tour = tourService.reserveSeats(voucherDto.getTourId(), voucherDto.getAmountOfPeople());
-
-        long nights = ChronoUnit.DAYS.between(voucherDto.getArrivalDate(), voucherDto.getEvictionDate());
-        BigDecimal finalPrice = tour.getPricePerNight()
-                .multiply(BigDecimal.valueOf(nights))
-                .multiply(BigDecimal.valueOf(voucherDto.getAmountOfPeople()));
-
-        if (tour.isHot() && tour.getHotDiscountPercentage() != null){
-            BigDecimal factor = BigDecimal.ONE.subtract(tour.getHotDiscountPercentage().movePointLeft(2));
-            finalPrice = finalPrice.multiply(factor);
-
-        }
+        BigDecimal finalPrice = computeVoucherPrice(voucherDto, tour);
         Voucher voucher = voucherMapper.toEntity(voucherDto);
         voucher.setUser(user);
         voucher.setTour(tour);
@@ -127,6 +117,28 @@ public class VoucherServiceImpl implements VoucherService {
     @Transactional(readOnly = true)
     public boolean hasCompletedPaidVoucher(String email, UUID tourId) {
         return voucherRepository.hasVoucherForLeavingReview(email, tourId, VoucherStatus.PAID, LocalDate.now());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public BigDecimal calculateVoucherPrice(BookVoucherDto voucherDto) {
+        Tour tour = tourService.getTourById(voucherDto.getTourId());
+        return computeVoucherPrice(voucherDto, tour);
+    }
+
+
+    private static BigDecimal computeVoucherPrice(BookVoucherDto voucherDto, Tour tour) {
+        long nights = ChronoUnit.DAYS.between(voucherDto.getArrivalDate(), voucherDto.getEvictionDate());
+        BigDecimal finalPrice = tour.getPricePerNight()
+                .multiply(BigDecimal.valueOf(nights))
+                .multiply(BigDecimal.valueOf(voucherDto.getAmountOfPeople()));
+
+        if (tour.isHot() && tour.getHotDiscountPercentage() != null){
+            BigDecimal factor = BigDecimal.ONE.subtract(tour.getHotDiscountPercentage().movePointLeft(2));
+            finalPrice = finalPrice.multiply(factor);
+
+        }
+        return finalPrice;
     }
 
     @Override

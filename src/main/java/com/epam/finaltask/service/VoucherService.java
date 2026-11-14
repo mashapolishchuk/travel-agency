@@ -8,6 +8,7 @@ import com.epam.finaltask.model.enums.VoucherStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
@@ -21,4 +22,8 @@ public interface VoucherService {
     VoucherResponseDto payVoucher(UUID voucherId);
 
     boolean hasCompletedPaidVoucher(String email, UUID idOfTour);
+
+
+    BigDecimal calculateVoucherPrice(BookVoucherDto voucherDto);
+
 }

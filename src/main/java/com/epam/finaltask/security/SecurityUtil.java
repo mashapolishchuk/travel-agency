@@ -6,6 +6,6 @@ public class SecurityUtil {
 
     public static String getCurrentUserEmail() {
         String emailOfTheUser = SecurityContextHolder.getContext().getAuthentication().getName();
-        return "mariapolishchuk272@gmail.com";
+        return "mashapolishchuk272@gmail.com";
     }
 }
