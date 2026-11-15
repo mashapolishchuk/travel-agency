@@ -50,7 +50,7 @@ public class VoucherWebController {
         } catch (RuntimeException e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }
-        return "redirect:/vouchers";
+        return "redirect:/my-vouchers";
     }
 
 

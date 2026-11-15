@@ -2,6 +2,8 @@ package com.epam.finaltask.mapper;
 
 
 import com.epam.finaltask.dto.RegisterRequestDto;
+import com.epam.finaltask.dto.UserProfileDto;
+import com.epam.finaltask.dto.UserResponseDto;
 import com.epam.finaltask.model.User;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -19,6 +21,11 @@ public interface UserMapper {
     @Mapping(target = "createdAt", ignore = true)
     User toEntity(RegisterRequestDto registerRequestDto);
 
+    @Mapping(target = "createdAt", expression = "java(user.getCreatedAt() == null ? null : java.time.LocalDateTime.ofInstant(user.getCreatedAt(), java.time.ZoneId.systemDefault()))")
+    UserProfileDto toProfileDto(User user);
+
+    @Mapping(target = "createdAt", expression = "java(user.getCreatedAt() == null ? null : java.time.LocalDateTime.ofInstant(user.getCreatedAt(), java.time.ZoneId.systemDefault()))")
+    UserResponseDto toResponseDto(User user);
 
 
 }

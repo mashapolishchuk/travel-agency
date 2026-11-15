@@ -1,10 +1,13 @@
 package com.epam.finaltask.controller;
 
 
+import com.epam.finaltask.dto.TourManagementDto;
 import com.epam.finaltask.dto.VoucherFilterDto;
 import com.epam.finaltask.model.enums.VoucherStatus;
+import com.epam.finaltask.service.TourService;
 import com.epam.finaltask.service.VoucherService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
@@ -25,8 +28,10 @@ import java.util.UUID;
 @RequestMapping("/management")
 public class ManagementWebController {
 
-
     private final VoucherService voucherService;
+    private final TourService tourService;
+
+
 
     @GetMapping("/vouchers")
     public String showVouchersManagementPage(
@@ -53,10 +58,6 @@ public class ManagementWebController {
     }
 
 
-    @GetMapping("/tours")
-    public String showToursManagementPage(){
-        return "management/tours";
-    }
 
 
     @GetMapping("/users")
@@ -70,6 +71,38 @@ public class ManagementWebController {
     }
 
 
+
+
+
+
+    @GetMapping("/tours")
+    public String showToursManagementPage(
+            @PageableDefault(size = 5, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable,
+            @RequestParam(required = false) String search,
+            Model model){
+        Page<TourManagementDto> page = tourService.getToursForManagement(pageable);
+        Sort.Order order = pageable.getSort().getOrderFor("createdAt");
+
+        model.addAttribute("toursPage", page);
+        model.addAttribute("search", search == null ? "" : search);
+        model.addAttribute("sortDir", order != null ? order.getDirection().name().toLowerCase() : "desc");
+        return "management/tours";
+    }
+
+
+//    @PatchMapping("/tours/{id}")
+//    public String changeInfoAboutTour(
+//            @Valid TourManagementDto tourManagementDto, BindingResult bindingResult,
+//            Model model
+//    ){
+//
+//    }
+//
+//
+//    @PatchMapping("/tours/{id}/hot")
+//    public String changeInfoAboutTour(){
+//
+//    }
 
 
 

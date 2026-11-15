@@ -2,6 +2,7 @@ package com.epam.finaltask.mapper;
 
 
 import com.epam.finaltask.dto.TourDetailsDto;
+import com.epam.finaltask.dto.TourManagementDto;
 import com.epam.finaltask.dto.TourResponseDto;
 import com.epam.finaltask.model.Tour;
 import org.mapstruct.Mapper;
@@ -40,5 +41,13 @@ public interface TourMapper {
     @Mapping(target = "fixedEndDate", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     Tour toEntity(TourDetailsDto tourDetailsDto);
+
+
+
+
+    @Mapping(target = "hasVouchers", expression = "java(tour.getVouchers() != null && !tour.getVouchers().isEmpty())")
+    @Mapping(target = "isAvailable", expression = "java(tour.isAvailable())")
+    TourManagementDto toManagementDto(Tour tour);
+
 
 }

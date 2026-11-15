@@ -28,7 +28,7 @@ public class ReviewServiceImpl implements ReviewService {
     @Transactional
     public ReviewResponseDto createReview(ReviewRequestDto reviewDto) {
         String email = SecurityUtil.getCurrentUserEmail();
-        User user = userService.getUserByEmail(email);
+        User user = userService.getUserByEmail();
 
         if (reviewRepository.existsByUserIdAndTourId(user.getId(), reviewDto.getTourId())) {
             throw new IllegalStateException("Ви вже залишили відгук на цей тур");

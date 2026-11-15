@@ -1,11 +1,13 @@
 package com.epam.finaltask.service;
 
 import com.epam.finaltask.dto.RegisterRequestDto;
+import com.epam.finaltask.dto.UserProfileDto;
 import com.epam.finaltask.exception.EmailAlreadyExistsException;
 import com.epam.finaltask.mapper.UserMapper;
 import com.epam.finaltask.model.User;
 import com.epam.finaltask.model.enums.UserRole;
 import com.epam.finaltask.repository.UserRepository;
+import com.epam.finaltask.security.SecurityUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -38,9 +40,35 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional(readOnly = true)
-    public User getUserByEmail(String email) {
-        return userRepository.findByEmail(email)
+    public User getUserByEmail() {
+        String email = SecurityUtil.getCurrentUserEmail();
+        User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new IllegalStateException("User not found: " + email));
+        return user;
+    }
+
+
+    @Override
+    @Transactional(readOnly = true)
+    public UserProfileDto getUserProfileByEmail() {
+        String email = SecurityUtil.getCurrentUserEmail();
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new IllegalStateException("User not found: " + email));
+        return userMapper.toProfileDto(user);
+    }
+
+    @Override
+    @Transactional
+    public BigDecimal topUpBalance(BigDecimal amount) {
+        User user = userRepository.findByEmail(SecurityUtil.getCurrentUserEmail())
+                .orElseThrow(() -> new RuntimeException("didnt find user in db"));
+        if (amount.compareTo(BigDecimal.ZERO) <= 0){
+            throw new RuntimeException("not enough money to top up, must be > 0");
+        }
+
+        BigDecimal newBalance = user.getBalance().add(amount);
+        user.setBalance(newBalance);
+        return newBalance;
     }
 
 

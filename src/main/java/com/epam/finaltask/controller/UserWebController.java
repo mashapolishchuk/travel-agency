@@ -18,10 +18,6 @@ public class UserWebController {
     private final UserService userService;
     private final VoucherService voucherService;
 
-    @GetMapping("/profile")
-    public String showProfile(){
-        return "user/profile";
-    }
 
     @GetMapping("/my-vouchers")
     public String showMyVouchersPage(Model model){

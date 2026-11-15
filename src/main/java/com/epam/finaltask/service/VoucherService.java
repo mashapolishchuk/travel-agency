@@ -21,6 +21,10 @@ public interface VoucherService {
     long countByStatus(VoucherStatus status);
     VoucherResponseDto payVoucher(UUID voucherId);
 
+
+    //TODO: Pagination for vouchers for management
+//    Page<VoucherResponseDto> getVouchersForManagement( filter, Pageable pageable);
+
     boolean hasCompletedPaidVoucher(String email, UUID idOfTour);
 
 

@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Керування турами | Адмінка</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <style>
+        .tour-thumb { width: 64px; height: 48px; object-fit: cover; border-radius: .375rem; }
+    </style>
+</head>
+
+<!--
+    Очікувані дані моделі:
+      toursPage  - Page<...>, де кожен елемент має поля:
+                   id, title, description, pricePerNight, defaultDurationDays, maxAmountOfPeople,
+                   country, typeOfTour, typeOfTransfer, typeOfMealPlan, hotelRating (enum-и),
+                   photoName, hot (boolean), hotDiscountPercentage, fixedStartDate, fixedEndDate,
+                   hasVouchers (boolean - чи є ваучери на цей тур), available (boolean)
+      search, sortDir - поточні параметри пошуку та сортування за датою створення
+    Ендпоінти:
+      PATCH /management/tours/{id}      - повне редагування (тільки ADMIN)
+      PATCH /management/tours/{id}/hot  - зміна "гарячого" статусу (ADMIN і MANAGER)
+      PATCH /management/tours/{id}/availability - доступність туру
+-->
+<body class="bg-light d-flex flex-column min-vh-100">
+
+<div th:replace="~{fragments/navbar :: nav}">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark p-3">
+        <div class="container"><a class="navbar-brand" href="#">TravelAgency | Адмінка</a></div>
+    </nav>
+</div>
+
+<main class="container my-5 flex-grow-1">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold mb-0">Керування турами</h2>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Закрити"></button>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <span th:text="${errorMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Закрити"></button>
+    </div>
+
+    <!-- ПОШУК І СОРТУВАННЯ -->
+    <form class="row g-2 mb-3" method="get" th:action="@{/management/tours}">
+        <div class="col-md-6">
+            <input type="text" name="search" class="form-control" placeholder="Пошук за назвою туру"
+                   th:value="${search}">
+        </div>
+        <div class="col-md-4">
+            <select name="sort" class="form-select">
+                <option value="createdAt,desc" th:selected="${sortDir == 'desc'}">Спочатку нові</option>
+                <option value="createdAt,asc" th:selected="${sortDir == 'asc'}">Спочатку старі</option>
+            </select>
+        </div>
+        <div class="col-md-2 d-grid">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> Знайти</button>
+        </div>
+    </form>
+
+    <!-- ТАБЛИЦЯ ТУРІВ -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light text-muted small">
+                <tr>
+                    <th scope="col" class="ps-4 py-3 fw-semibold">ТУР</th>
+                    <th scope="col" class="py-3 fw-semibold">КРАЇНА / ТИП</th>
+                    <th scope="col" class="py-3 fw-semibold">ЦІНА / НІЧ</th>
+                    <th scope="col" class="py-3 fw-semibold">ВАУЧЕРИ</th>
+                    <th scope="col" class="py-3 fw-semibold">ГАРЯЧИЙ</th>
+                    <th scope="col" class="py-3 fw-semibold">СТАТУС</th>
+                    <th scope="col" class="pe-4 py-3 fw-semibold text-end">ДІЇ</th>
+                </tr>
+                </thead>
+                <tbody class="border-top-0">
+
+                <tr th:if="${toursPage == null or #lists.isEmpty(toursPage.content)}">
+                    <td colspan="7" class="text-center py-5 text-muted">Турів не знайдено.</td>
+                </tr>
+
+                <tr th:each="tour : ${toursPage?.content}">
+                    <td>
+                        <div class="text-dark" th:text="${tour.country.displayName}">Ukraine</div>
+                        <div class="text-muted small" th:text="${tour.typeOfTour.displayName}">Eco</div>
+                    </td>
+                    <td class="text-success fw-bold">$ <span th:text="${tour.pricePerNight}">100.00</span></td>
+                    <td>
+                        <span th:if="${tour.hasVouchers}" class="badge bg-warning text-dark">Є ваучери</span>
+                        <span th:unless="${tour.hasVouchers}" class="badge bg-light text-muted border">Немає</span>
+                    </td>
+                    <td>
+                        <span th:if="${tour.hot}" class="badge bg-danger">
+                            <i class="bi bi-fire"></i> -<span th:text="${tour.hotDiscountPercentage}">10</span>%
+                        </span>
+                        <span th:unless="${tour.hot}" class="text-muted">—</span>
+                    </td>
+                    <td>
+                        <span th:if="${tour.isAvailable}" class="badge bg-success">Доступний</span>
+                        <span th:unless="${tour.isAvailable}" class="badge bg-secondary">Недоступний</span>
+                    </td>
+                    <td class="pe-4 text-end">
+                        <form class="d-inline" th:action="@{/management/tours/{id}/availability(id=${tour.id})}"
+                              th:method="patch">
+                            <input type="hidden" name="available" th:value="${!tour.isAvailable}">
+                            <button type="submit" class="btn btn-sm"
+                                    th:classappend="${tour.isAvailable} ? 'btn-outline-secondary' : 'btn-outline-success'">
+                                <i class="bi" th:classappend="${tour.isAvailable} ? 'bi-eye-slash' : 'bi-eye'"></i>
+                                <span th:text="${tour.isAvailable} ? 'Зробити недоступним' : 'Зробити доступним'"></span>
+                            </button>
+                        </form>
+                        <button type="button" class="btn btn-sm btn-outline-primary"
+                                sec:authorize="hasRole('ADMIN')"
+                                data-bs-toggle="modal" th:attr="data-bs-target='#editTour-' + ${tour.id}">
+                            <i class="bi bi-pencil"></i> Редагувати
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-danger"
+                                data-bs-toggle="modal" th:attr="data-bs-target='#hotTour-' + ${tour.id}">
+                            <i class="bi bi-fire"></i> Гарячий
+                        </button>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- МОДАЛКИ -->
+    <th:block th:each="tour : ${toursPage?.content}">
+
+        <!-- Повне редагування (тільки ADMIN) -->
+        <div class="modal fade" th:id="'editTour-' + ${tour.id}" tabindex="-1" aria-hidden="true"
+             sec:authorize="hasRole('ADMIN')">
+            <div class="modal-dialog modal-lg modal-dialog-scrollable">
+                <form class="modal-content" th:action="@{/management/tours/{id}(id=${tour.id})}" th:method="patch"
+                      th:attr="data-has-vouchers=${tour.hasVouchers}" data-edit-form>
+                    <div class="modal-header">
+                        <h5 class="modal-title">Редагування туру</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрити"></button>
+                    </div>
+                    <div class="modal-body">
+
+                        <div th:if="${tour.hasVouchers}" class="alert alert-warning small">
+                            <i class="bi bi-lock-fill"></i>
+                            На цей тур вже є ваучери, тому можна змінювати лише <b>назву</b> та <b>фото</b>.
+                            Решта полів заблокована.
+                        </div>
+
+                        <div class="row g-3">
+                            <!-- Редагуються завжди -->
+                            <div class="col-md-8">
+                                <label class="form-label fw-semibold">Назва</label>
+                                <input type="text" name="title" class="form-control" required
+                                       th:value="${tour.title}">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">Назва фото</label>
+                                <input type="text" name="photoName" class="form-control"
+                                       th:value="${tour.photoName}">
+                            </div>
+
+                            <!-- Блокуються, якщо є ваучери -->
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">Опис</label>
+                                <textarea name="description" rows="3" class="form-control locked-field" required
+                                          th:text="${tour.description}"></textarea>
+                            </div>
+
+
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">Ціна за ніч</label>
+                                <input type="number" step="0.01" min="0" name="pricePerNight"
+                                       class="form-control locked-field" required th:value="${tour.pricePerNight}">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">Тривалість (днів)</label>
+                                <input type="number" min="1" name="defaultDurationDays"
+                                       class="form-control locked-field" required th:value="${tour.defaultDurationDays}">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">Макс. кількість людей</label>
+                                <input type="number" min="1" name="maxAmountOfPeople"
+                                       class="form-control locked-field" required th:value="${tour.maxAmountOfPeople}">
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">Країна</label>
+                                <select name="country" class="form-select locked-field" required>
+                                    <option th:each="e : ${T(com.epam.finaltask.model.enums.CountryType).values()}"
+                                            th:value="${e.name()}" th:text="${e.displayName}"
+                                            th:selected="${e == tour.country}"></option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">Тип туру</label>
+                                <select name="typeOfTour" class="form-select locked-field" required>
+                                    <option th:each="e : ${T(com.epam.finaltask.model.enums.TourType).values()}"
+                                            th:value="${e.name()}" th:text="${e.displayName}"
+                                            th:selected="${e == tour.typeOfTour}"></option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">Трансфер</label>
+                                <select name="typeOfTransfer" class="form-select locked-field" required>
+                                    <option th:each="e : ${T(com.epam.finaltask.model.enums.TransferType).values()}"
+                                            th:value="${e.name()}" th:text="${e.displayName}"
+                                            th:selected="${e == tour.typeOfTransfer}"></option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Харчування</label>
+                                <select name="typeOfMealPlan" class="form-select locked-field" required>
+                                    <option th:each="e : ${T(com.epam.finaltask.model.enums.HotelMealPlan).values()}"
+                                            th:value="${e.name()}" th:text="${e.displayName}"
+                                            th:selected="${e == tour.typeOfMealPlan}"></option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Рейтинг готелю</label>
+                                <select name="hotelRating" class="form-select locked-field" required>
+                                    <option th:each="e : ${T(com.epam.finaltask.model.enums.HotelRating).values()}"
+                                            th:value="${e.name()}" th:text="${e.displayName}"
+                                            th:selected="${e == tour.hotelRating}"></option>
+                                </select>
+                            </div>
+
+                            <div class="col-12"><hr class="my-1"></div>
+                            <div class="col-12">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input hot-toggle locked-field" type="checkbox" name="hot"
+                                           value="true" th:id="'editHot-' + ${tour.id}" th:checked="${tour.hot}">
+                                    <label class="form-check-label fw-semibold" th:for="'editHot-' + ${tour.id}">
+                                        Гарячий тур
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-4 hot-field">
+                                <label class="form-label fw-semibold">Знижка, %</label>
+                                <input type="number" step="0.01" min="0.01" max="100" name="hotDiscountPercentage"
+                                       class="form-control hot-input locked-field"
+                                       th:value="${tour.hotDiscountPercentage}">
+                            </div>
+                            <div class="col-md-4 hot-field">
+                                <label class="form-label fw-semibold">Початок</label>
+                                <input type="date" name="fixedStartDate" class="form-control hot-input locked-field"
+                                       th:value="${tour.fixedStartDate}">
+                            </div>
+                            <div class="col-md-4 hot-field">
+                                <label class="form-label fw-semibold">Кінець</label>
+                                <input type="date" name="fixedEndDate" class="form-control hot-input locked-field"
+                                       th:value="${tour.fixedEndDate}">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Скасувати</button>
+                        <button type="submit" class="btn btn-primary">Зберегти</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Гарячий тур (ADMIN і MANAGER) -->
+        <div class="modal fade" th:id="'hotTour-' + ${tour.id}" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog">
+                <form class="modal-content" th:action="@{/management/tours/{id}/hot(id=${tour.id})}" th:method="patch">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Гарячий тур: <span th:text="${tour.title}"></span></h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрити"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input hot-toggle" type="checkbox" name="hot" value="true"
+                                   th:id="'hot-' + ${tour.id}" th:checked="${tour.hot}">
+                            <label class="form-check-label fw-semibold" th:for="'hot-' + ${tour.id}">
+                                Позначити як гарячий
+                            </label>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-12 hot-field">
+                                <label class="form-label fw-semibold">Знижка, % <span class="text-danger">*</span></label>
+                                <input type="number" step="0.01" min="0.01" max="100" name="hotDiscountPercentage"
+                                       class="form-control hot-input" th:value="${tour.hotDiscountPercentage}">
+                            </div>
+                            <div class="col-md-6 hot-field">
+                                <label class="form-label fw-semibold">Дата початку <span class="text-danger">*</span></label>
+                                <input type="date" name="fixedStartDate" class="form-control hot-input"
+                                       th:value="${tour.fixedStartDate}">
+                            </div>
+                            <div class="col-md-6 hot-field">
+                                <label class="form-label fw-semibold">Дата завершення <span class="text-danger">*</span></label>
+                                <input type="date" name="fixedEndDate" class="form-control hot-input"
+                                       th:value="${tour.fixedEndDate}">
+                            </div>
+                        </div>
+                        <div class="form-text mt-2">Для гарячого туру знижка та обидві дати обов'язкові.</div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Скасувати</button>
+                        <button type="submit" class="btn btn-danger">Зберегти</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </th:block>
+
+    <!-- ПАГІНАЦІЯ -->
+    <nav aria-label="Page navigation" th:if="${toursPage != null and toursPage.totalPages > 1}">
+        <ul class="pagination justify-content-center mb-0">
+            <li class="page-item" th:classappend="${toursPage.first} ? 'disabled' : ''">
+                <a class="page-link" th:href="@{/management/tours(page=${toursPage.number - 1}, search=${search}, sort='createdAt,' + ${sortDir})}">Попередня</a>
+            </li>
+            <li class="page-item" th:each="i : ${#numbers.sequence(0, toursPage.totalPages - 1)}"
+                th:classappend="${toursPage.number == i} ? 'active' : ''">
+                <a class="page-link" th:href="@{/management/tours(page=${i}, search=${search}, sort='createdAt,' + ${sortDir})}" th:text="${i + 1}">1</a>
+            </li>
+            <li class="page-item" th:classappend="${toursPage.last} ? 'disabled' : ''">
+                <a class="page-link" th:href="@{/management/tours(page=${toursPage.number + 1}, search=${search}, sort='createdAt,' + ${sortDir})}">Наступна</a>
+            </li>
+        </ul>
+    </nav>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Гарячий тур: знижка й дати обов'язкові; для негарячого поля приховані
+    function applyHot(form, clearValues) {
+        const on = form.querySelector('.hot-toggle').checked;
+        form.querySelectorAll('.hot-field').forEach(el => el.classList.toggle('d-none', !on));
+        form.querySelectorAll('.hot-input').forEach(inp => {
+            inp.required = on;
+            if (!on && clearValues) inp.value = '';
+        });
+    }
+
+    document.querySelectorAll('form').forEach(form => {
+        const toggle = form.querySelector('.hot-toggle');
+        if (!toggle) return;
+        applyHot(form, false);
+        toggle.addEventListener('change', () => applyHot(form, true));
+    });
+
+    // Якщо на тур є ваучери - блокуємо все, крім title та photoName.
+    // Сервер також має відхиляти зміну заблокованих полів (400 Bad Request).
+    document.querySelectorAll('form[data-edit-form]').forEach(form => {
+        if (form.dataset.hasVouchers === 'true') {
+            form.querySelectorAll('.locked-field').forEach(el => el.disabled = true);
+        }
+    });
+</script>
+</body>
+</html>

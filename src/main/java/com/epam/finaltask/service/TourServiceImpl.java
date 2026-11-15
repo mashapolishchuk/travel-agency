@@ -2,6 +2,7 @@ package com.epam.finaltask.service;
 
 import com.epam.finaltask.dto.TourDetailsDto;
 import com.epam.finaltask.dto.TourFilterDto;
+import com.epam.finaltask.dto.TourManagementDto;
 import com.epam.finaltask.dto.TourResponseDto;
 import com.epam.finaltask.mapper.ReviewMapper;
 import com.epam.finaltask.mapper.TourMapper;
@@ -101,4 +102,18 @@ public class TourServiceImpl implements TourService {
         tour.setMaxAmountOfPeople(tour.getMaxAmountOfPeople() - amountOfPeople);
         return tour;
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<TourManagementDto> getToursForManagement(Pageable pageable) {
+        return tourRepository.findAllToursWithAllData(pageable)
+                .map(tourMapper::toManagementDto);
+    }
+
+
+//    @Override
+//    public Page<Tour> getToursForManagement(Pageable pageable) {
+//        return tourRepository.getToursForManagement(pageable)
+//                .map(TourMapper::toDto)
+//    }
 }

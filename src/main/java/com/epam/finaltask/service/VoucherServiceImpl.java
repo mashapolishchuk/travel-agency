@@ -60,7 +60,7 @@ public class VoucherServiceImpl implements VoucherService {
     @Transactional
     public VoucherResponseDto createVoucher(BookVoucherDto voucherDto){
         String emailOfTheUser = SecurityUtil.getCurrentUserEmail();
-        User user = userService.getUserByEmail(emailOfTheUser);
+        User user = userService.getUserByEmail();
         Tour tour = tourService.reserveSeats(voucherDto.getTourId(), voucherDto.getAmountOfPeople());
         BigDecimal finalPrice = computeVoucherPrice(voucherDto, tour);
         Voucher voucher = voucherMapper.toEntity(voucherDto);
@@ -93,7 +93,7 @@ public class VoucherServiceImpl implements VoucherService {
     @Transactional
     public VoucherResponseDto payVoucher(UUID voucherId) {
         String emailOfTheUser = SecurityUtil.getCurrentUserEmail();
-        User user = userService.getUserByEmail(emailOfTheUser);
+        User user = userService.getUserByEmail();
         Voucher voucher = voucherRepository.findByIdForUpdate(voucherId)
                 .orElseThrow(() -> new RuntimeException("dont have such a voucher"));
 
