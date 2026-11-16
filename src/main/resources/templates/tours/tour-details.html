@@ -7,6 +7,7 @@
     <title th:text="${tour.title} + ' | Travel Agency'">Деталі туру</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 </head>
 
 <body class="bg-light d-flex flex-column min-vh-100">
@@ -90,14 +91,11 @@
     </section>
 
     <!-- МАПА ТУРУ -->
-    <section class="mb-5">
+    <section class="mb-5" th:unless="${#strings.isEmpty(tour.routePath)}">
         <h4 class="fw-bold mb-3 text-center">Мапа туру</h4>
         <div class="card shadow-sm border-0">
-            <div id="tourMap" class="bg-light rounded d-flex flex-column align-items-center justify-content-center text-muted" style="height: 400px; width: 100%;">
-                <i class="bi bi-geo-alt fs-1 mb-2"></i>
-                <p class="mb-0">Завантаження геометрії мапи...</p>
-                <small>(Тут буде інтегровано мапу)</small>
-            </div>
+            <div id="tourMap" class="rounded" style="height: 400px; width: 100%;"
+                 th:attr="data-wkt=${tour.routePath}"></div>
         </div>
     </section>
 
@@ -262,6 +260,28 @@
 
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet-omnivore@0.3.4/leaflet-omnivore.min.js"></script>
+<script>
+    // Карта лише для перегляду: WKT маршруту відображається без малювання й редагування
+    document.addEventListener("DOMContentLoaded", function () {
+        const el = document.getElementById("tourMap");
+        if (!el) return;
+
+        const map = L.map(el);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+
+        try {
+            const layer = omnivore.wkt.parse(el.dataset.wkt).addTo(map);
+            map.fitBounds(layer.getBounds(), {padding: [30, 30], maxZoom: 12});
+        } catch (e) {
+            map.setView([48.5, 31.0], 5);
+        }
+    });
+</script>
 
 
 <script>

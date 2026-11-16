@@ -67,7 +67,7 @@ public class TourCreateDto {
 
     private String routePath;
 
-    private Boolean hot;
+    private Boolean hot = false;
 
     @DecimalMin(value = "0.01", message = "Знижка має бути більшою за 0")
     @DecimalMax(value = "100", message = "Знижка не більша за 100")

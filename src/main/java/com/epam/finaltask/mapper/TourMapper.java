@@ -30,6 +30,7 @@ public interface TourMapper {
     @Mapping(target = "transferType", source = "typeOfTransfer")
     @Mapping(target = "averageRating", ignore = true)
     @Mapping(target = "reviews", ignore = true)
+    @Mapping(target = "routePath", source = "tour.routePath")
     TourDetailsDto toDetailsDto(Tour tour);
 
 

@@ -42,4 +42,5 @@ public class TourDetailsDto {
 
     private Double averageRating;
     private List<ReviewResponseDto> reviews;
+    private String routePath;
 }
