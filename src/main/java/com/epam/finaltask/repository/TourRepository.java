@@ -15,7 +15,7 @@ import java.util.UUID;
 public interface TourRepository extends JpaRepository<Tour, UUID>, JpaSpecificationExecutor<Tour> {
 
 
-    Tour getTourById(UUID id);
+    Optional<Tour> getTourById(UUID id);
 
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
@@ -23,8 +23,10 @@ public interface TourRepository extends JpaRepository<Tour, UUID>, JpaSpecificat
 
 
 
-    @Query(value = "select t from Tour t join fetch t.vouchers")
+    @Query(value = "select t from Tour t left join fetch t.vouchers")
     Page<Tour> findAllToursWithAllData(Pageable pageable);
+
+
 
 
 

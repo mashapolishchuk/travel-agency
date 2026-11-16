@@ -11,6 +11,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -24,6 +25,8 @@ public class TourDetailsDto {
     private String description;
     private BigDecimal pricePerNight;
     private String imageUrl;
+    private Integer defaultDurationDays;
+    private boolean isAvailable;
 
     private CountryType country;
     private TourType tourType;
@@ -33,6 +36,8 @@ public class TourDetailsDto {
     private Integer maxAmountOfPeople;
     private Boolean isHot;
     private BigDecimal hotDiscountPercentage;
+    private LocalDate fixedStartDate;
+    private LocalDate fixedEndDate;
 
 
     private Double averageRating;

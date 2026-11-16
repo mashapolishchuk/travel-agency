@@ -12,19 +12,6 @@
     </style>
 </head>
 
-<!--
-    Очікувані дані моделі:
-      toursPage  - Page<...>, де кожен елемент має поля:
-                   id, title, description, pricePerNight, defaultDurationDays, maxAmountOfPeople,
-                   country, typeOfTour, typeOfTransfer, typeOfMealPlan, hotelRating (enum-и),
-                   photoName, hot (boolean), hotDiscountPercentage, fixedStartDate, fixedEndDate,
-                   hasVouchers (boolean - чи є ваучери на цей тур), available (boolean)
-      search, sortDir - поточні параметри пошуку та сортування за датою створення
-    Ендпоінти:
-      PATCH /management/tours/{id}      - повне редагування (тільки ADMIN)
-      PATCH /management/tours/{id}/hot  - зміна "гарячого" статусу (ADMIN і MANAGER)
-      PATCH /management/tours/{id}/availability - доступність туру
--->
 <body class="bg-light d-flex flex-column min-vh-100">
 
 <div th:replace="~{fragments/navbar :: nav}">
@@ -71,6 +58,7 @@
             <table class="table table-hover align-middle mb-0">
                 <thead class="table-light text-muted small">
                 <tr>
+                    <th scope="col" class="ps-4 py-3 fw-semibold">ДАТА І ЧАС СТВОРЕННЯ</th>
                     <th scope="col" class="ps-4 py-3 fw-semibold">ТУР</th>
                     <th scope="col" class="py-3 fw-semibold">КРАЇНА / ТИП</th>
                     <th scope="col" class="py-3 fw-semibold">ЦІНА / НІЧ</th>
@@ -87,6 +75,11 @@
                 </tr>
 
                 <tr th:each="tour : ${toursPage?.content}">
+
+                    <td th:text="${#temporals.format(tour.createdAt, 'dd.MM.yyyy HH:mm')}"></td>
+                    <td>
+                        <div class="text-dark" th:text="${tour.title}"></div>
+                    </td>
                     <td>
                         <div class="text-dark" th:text="${tour.country.displayName}">Ukraine</div>
                         <div class="text-muted small" th:text="${tour.typeOfTour.displayName}">Eco</div>
@@ -116,14 +109,16 @@
                                 <span th:text="${tour.isAvailable} ? 'Зробити недоступним' : 'Зробити доступним'"></span>
                             </button>
                         </form>
+<!--                        sec:authorize="hasRole('ADMIN')"-->
                         <button type="button" class="btn btn-sm btn-outline-primary"
-                                sec:authorize="hasRole('ADMIN')"
                                 data-bs-toggle="modal" th:attr="data-bs-target='#editTour-' + ${tour.id}">
                             <i class="bi bi-pencil"></i> Редагувати
                         </button>
-                        <button type="button" class="btn btn-sm btn-outline-danger"
+                        <button type="button" class="btn btn-sm"
+                                th:classappend="${tour.hot} ? 'btn-outline-secondary' : 'btn-outline-danger'"
                                 data-bs-toggle="modal" th:attr="data-bs-target='#hotTour-' + ${tour.id}">
-                            <i class="bi bi-fire"></i> Гарячий
+                            <i class="bi bi-fire"></i>
+                            <span th:text="${tour.hot} ? 'Зробити звичайним' : 'Зробити гарячим'"></span>
                         </button>
                     </td>
                 </tr>
@@ -136,8 +131,8 @@
     <th:block th:each="tour : ${toursPage?.content}">
 
         <!-- Повне редагування (тільки ADMIN) -->
-        <div class="modal fade" th:id="'editTour-' + ${tour.id}" tabindex="-1" aria-hidden="true"
-             sec:authorize="hasRole('ADMIN')">
+<!--        sec:authorize="hasRole('ADMIN')"-->
+        <div class="modal fade" th:id="'editTour-' + ${tour.id}" tabindex="-1" aria-hidden="true">
             <div class="modal-dialog modal-lg modal-dialog-scrollable">
                 <form class="modal-content" th:action="@{/management/tours/{id}(id=${tour.id})}" th:method="patch"
                       th:attr="data-has-vouchers=${tour.hasVouchers}" data-edit-form>

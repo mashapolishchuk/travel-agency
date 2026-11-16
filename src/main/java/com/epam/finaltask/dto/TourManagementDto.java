@@ -12,6 +12,7 @@ import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Data
@@ -40,4 +41,6 @@ public class TourManagementDto {
     private LocalDate fixedEndDate;
 
     private boolean hasVouchers;
+    private LocalDateTime createdAt;
+
 }

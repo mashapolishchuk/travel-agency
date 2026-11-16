@@ -1,0 +1,31 @@
+package com.epam.finaltask.dto;
+
+import jakarta.validation.constraints.AssertTrue;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class TourUpdateHotDto {
+    private boolean hot;
+    private BigDecimal hotDiscountPercentage;
+    private LocalDate fixedStartDate;
+    private LocalDate fixedEndDate;
+
+
+    @AssertTrue(message = "Для гарячого туру знижка та фіксовані дати обов'язкові!")
+    public boolean isHotDataValid(){
+        if (!hot) return true;
+        return fixedStartDate != null
+                && fixedEndDate != null
+                && hotDiscountPercentage != null
+                && fixedEndDate.isAfter(fixedStartDate);
+    }
+}

@@ -2,10 +2,13 @@ package com.epam.finaltask.controller;
 
 
 import com.epam.finaltask.dto.TourManagementDto;
+import com.epam.finaltask.dto.TourManagementRequestDto;
+import com.epam.finaltask.dto.TourUpdateHotDto;
 import com.epam.finaltask.dto.VoucherFilterDto;
 import com.epam.finaltask.model.enums.VoucherStatus;
 import com.epam.finaltask.service.TourService;
 import com.epam.finaltask.service.VoucherService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -13,6 +16,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -90,19 +94,32 @@ public class ManagementWebController {
     }
 
 
-//    @PatchMapping("/tours/{id}")
-//    public String changeInfoAboutTour(
-//            @Valid TourManagementDto tourManagementDto, BindingResult bindingResult,
-//            Model model
-//    ){
-//
-//    }
-//
-//
-//    @PatchMapping("/tours/{id}/hot")
-//    public String changeInfoAboutTour(){
-//
-//    }
+    @PatchMapping("/tours/{id}")
+    public String changeInfoAboutTour(
+            @Valid TourManagementRequestDto tourManagementDto, BindingResult bindingResult
+    ){
+        tourService.updateTourInfo(tourManagementDto);
+        return "redirect:/management/tours";
+    }
+
+
+    @PatchMapping("/tours/{id}/hot")
+    public String changeTourHotStatus(
+            @PathVariable("id") UUID id,
+            @Valid TourUpdateHotDto tourUpdateHotDto, BindingResult bindingResult
+            ){
+        tourService.updateHotStatus(id, tourUpdateHotDto);
+        return "redirect:/management/tours";
+    }
+
+    @PatchMapping("/tours/{id}/availability")
+    public String changeAvailabilityStatus(
+            @PathVariable("id") UUID id,
+            @RequestParam("available") Boolean isAvailable
+    ){
+        tourService.updateAvailabilityStatus(id, isAvailable);
+        return "redirect:/management/tours";
+    }
 
 
 

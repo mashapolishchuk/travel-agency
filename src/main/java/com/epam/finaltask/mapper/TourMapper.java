@@ -8,7 +8,10 @@ import com.epam.finaltask.model.Tour;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
-@Mapper(componentModel = "spring")
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+
+@Mapper(componentModel = "spring", imports = {LocalDateTime.class, ZoneId.class})
 public interface TourMapper {
 
     @Mapping(target = "isHot", source = "hot")
@@ -47,6 +50,7 @@ public interface TourMapper {
 
     @Mapping(target = "hasVouchers", expression = "java(tour.getVouchers() != null && !tour.getVouchers().isEmpty())")
     @Mapping(target = "isAvailable", expression = "java(tour.isAvailable())")
+    @Mapping(target = "createdAt", expression = "java(LocalDateTime.ofInstant(tour.getCreatedAt(), ZoneId.systemDefault()))")
     TourManagementDto toManagementDto(Tour tour);
 
 

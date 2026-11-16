@@ -3,11 +3,16 @@ package com.epam.finaltask.service;
 import com.epam.finaltask.dto.TourDetailsDto;
 import com.epam.finaltask.dto.TourFilterDto;
 import com.epam.finaltask.dto.TourManagementDto;
+import com.epam.finaltask.dto.TourManagementRequestDto;
 import com.epam.finaltask.dto.TourResponseDto;
+import com.epam.finaltask.dto.TourUpdateHotDto;
+import com.epam.finaltask.exception.TourNotFoundException;
+import com.epam.finaltask.exception.TourUpdateNotAllowedException;
 import com.epam.finaltask.mapper.ReviewMapper;
 import com.epam.finaltask.mapper.TourMapper;
 import com.epam.finaltask.model.Review;
 import com.epam.finaltask.model.Tour;
+import com.epam.finaltask.model.User;
 import com.epam.finaltask.repository.ReviewRepository;
 import com.epam.finaltask.repository.TourRepository;
 import com.epam.finaltask.repository.specification.TourSpecification;
@@ -25,6 +30,8 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
+import static java.util.Objects.isNull;
+
 @Service
 @RequiredArgsConstructor
 public class TourServiceImpl implements TourService {
@@ -36,6 +43,7 @@ public class TourServiceImpl implements TourService {
     private final ReviewRepository reviewRepository;
     private final TourMapper tourMapper;
     private final ReviewMapper reviewMapper;
+    private final UserService userService;
 
     @Override
     @Transactional(readOnly = true)
@@ -64,9 +72,63 @@ public class TourServiceImpl implements TourService {
     }
 
     @Override
-    public TourDetailsDto updateTour(TourDetailsDto tourDetailsDto) {
-        Tour savedTour = tourRepository.save(tourMapper.toEntity(tourDetailsDto));
-        return tourMapper.toDetailsDto(savedTour);
+    @Transactional
+    public TourManagementDto updateTourInfo(TourManagementRequestDto tourRequestDto) {
+        User user = userService.getUserByEmail();
+        if (!user.isActive()) {
+            throw new RuntimeException("You are blocked so dont have a privilege to update info about tour");
+        }
+        Tour tour = tourRepository.getTourById(tourRequestDto.getId())
+                .orElseThrow(() -> new RuntimeException("dont have this tour in bd"));
+
+        boolean hasVouchers = !tour.getVouchers().isEmpty();
+
+         if (hasVouchers && hasRestrictedChanges(tourRequestDto)) {
+            throw new TourUpdateNotAllowedException("Such data cannot be changed");
+         }
+        tour.setTitle(tourRequestDto.getTitle());
+        tour.setPhotoName(tourRequestDto.getPhotoName());
+        if (!hasVouchers) {
+            tour.setDescription(tourRequestDto.getDescription());
+            tour.setPricePerNight(tourRequestDto.getPricePerNight());
+            tour.setDefaultDurationDays(tourRequestDto.getDefaultDurationDays());
+            tour.setMaxAmountOfPeople(tourRequestDto.getMaxAmountOfPeople());
+            tour.setCountry(tourRequestDto.getCountry());
+            tour.setTypeOfTour(tourRequestDto.getTypeOfTour());
+            tour.setTypeOfTransfer(tourRequestDto.getTypeOfTransfer());
+            tour.setTypeOfMealPlan(tourRequestDto.getTypeOfMealPlan());
+            tour.setHotelRating(tourRequestDto.getHotelRating());
+            tour.setHot(tourRequestDto.getHot());
+            if (tour.isHot()) {
+                tour.setHotDiscountPercentage(tourRequestDto.getHotDiscountPercentage());
+                tour.setFixedStartDate(tourRequestDto.getFixedStartDate());
+                tour.setFixedEndDate(tourRequestDto.getFixedEndDate());
+            }else {
+                tour.setHotDiscountPercentage(null);
+                tour.setFixedStartDate(null);
+                tour.setFixedEndDate(null);
+            }
+        }
+        return tourMapper.toManagementDto(tour);
+    }
+
+    /**
+     * Additional check in case user managed to manually update restricted field by enabling input fields
+     */
+    private boolean hasRestrictedChanges(TourManagementRequestDto d) {
+        return !isNull(d.getDescription())
+                || !isNull(d.getPricePerNight())
+                || !isNull(d.getDefaultDurationDays())
+                || !isNull(d.getMaxAmountOfPeople())
+                || !isNull(d.getCountry())
+                || !isNull(d.getTypeOfTour())
+                || !isNull(d.getTypeOfTransfer())
+                || !isNull(d.getTypeOfMealPlan())
+                || !isNull(d.getHotelRating())
+                || !isNull(d.getHot())
+                || !isNull(d.getHotDiscountPercentage())
+                || !isNull(d.getFixedStartDate())
+                || !isNull(d.getFixedEndDate());
     }
 
     @Override
@@ -108,6 +170,36 @@ public class TourServiceImpl implements TourService {
     public Page<TourManagementDto> getToursForManagement(Pageable pageable) {
         return tourRepository.findAllToursWithAllData(pageable)
                 .map(tourMapper::toManagementDto);
+    }
+
+    @Override
+    @Transactional
+    public TourManagementDto updateHotStatus(UUID tourId, TourUpdateHotDto tourUpdateHotDto) {
+        Tour tour = tourRepository.getTourById(tourId)
+                .orElseThrow(() -> new RuntimeException("dont have such tour in db"));
+        if (!tour.getVouchers().isEmpty()){
+            throw new TourUpdateNotAllowedException("The tour already has vouchers - you cannot change sensible data");
+        }
+        if (tourUpdateHotDto.isHot()){
+            tour.setFixedStartDate(tourUpdateHotDto.getFixedStartDate());
+            tour.setFixedEndDate(tourUpdateHotDto.getFixedEndDate());
+            tour.setHotDiscountPercentage(tourUpdateHotDto.getHotDiscountPercentage());
+        }else {
+            tour.setFixedStartDate(null);
+            tour.setFixedEndDate(null);
+            tour.setHotDiscountPercentage(null);
+            tour.setHot(tourUpdateHotDto.isHot());
+        }
+        return tourMapper.toManagementDto(tour);
+    }
+
+    @Override
+    @Transactional
+    public TourManagementDto updateAvailabilityStatus(UUID tourId, Boolean status) {
+        Tour tour = tourRepository.getTourById(tourId)
+                .orElseThrow(() -> new TourNotFoundException("Tour is not in db"));
+        tour.setAvailable(status);
+        return tourMapper.toManagementDto(tour);
     }
 
 
