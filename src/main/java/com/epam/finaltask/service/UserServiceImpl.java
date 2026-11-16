@@ -71,5 +71,12 @@ public class UserServiceImpl implements UserService {
         return newBalance;
     }
 
+    @Override
+    public Boolean isBlocked(String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("dont have such user in db"));
+        return !user.isActive();
+    }
+
 
 }

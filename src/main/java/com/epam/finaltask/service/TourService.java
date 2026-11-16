@@ -1,6 +1,7 @@
 package com.epam.finaltask.service;
 
 
+import com.epam.finaltask.dto.TourCreateDto;
 import com.epam.finaltask.dto.TourDetailsDto;
 import com.epam.finaltask.dto.TourFilterDto;
 import com.epam.finaltask.dto.TourManagementDto;
@@ -32,6 +33,9 @@ public interface TourService {
 
 
     TourManagementDto updateAvailabilityStatus(UUID tourId, Boolean status);
+
+
+    TourManagementDto createTour(TourCreateDto dto);
 
 
 

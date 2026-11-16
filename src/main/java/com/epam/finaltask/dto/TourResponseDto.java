@@ -26,4 +26,5 @@ public class TourResponseDto {
     private HotelMealPlan hotelMealPlan;
     private HotelRating hotelRating;
     private TransferType transferType;
+    private String pathRoute;
 }

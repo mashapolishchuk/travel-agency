@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Створення туру | Адмінка</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css">
+</head>
+
+<body class="bg-light d-flex flex-column min-vh-100">
+
+<div th:replace="~{fragments/navbar :: nav}">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark p-3">
+        <div class="container"><a class="navbar-brand" href="#">TravelAgency | Адмінка</a></div>
+    </nav>
+</div>
+
+<main class="container my-5 flex-grow-1">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold mb-0">Створити новий тур</h2>
+        <a th:href="@{/management/tours}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Назад до списку
+        </a>
+    </div>
+
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <span th:text="${errorMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Закрити"></button>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-4">
+            <form th:action="@{/management/tours}" method="post" id="addTourForm">
+
+                <!-- ОСНОВНА ІНФОРМАЦІЯ -->
+                <h5 class="fw-semibold pb-2 mb-3 border-bottom">Основна інформація</h5>
+                <div class="row g-3 mb-4">
+                    <div class="col-12">
+                        <label class="form-label fw-semibold" for="title">Назва туру <span class="text-danger">*</span></label>
+                        <input type="text" id="title" name="title" class="form-control" required
+                               placeholder="Наприклад: Романтичний Париж">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-semibold" for="description">Опис туру <span class="text-danger">*</span></label>
+                        <textarea id="description" name="description" rows="5" class="form-control" required></textarea>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold" for="country">Країна <span class="text-danger">*</span></label>
+                        <select id="country" name="country" class="form-select" required>
+                            <option th:each="e : ${T(com.epam.finaltask.model.enums.CountryType).values()}"
+                                    th:value="${e.name()}" th:text="${e.displayName}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold" for="photoName">Назва фото файлу / URL</label>
+                        <input type="text" id="photoName" name="photoName" class="form-control"
+                               placeholder="paris_tour_1.jpg">
+                    </div>
+                </div>
+
+                <!-- ДЕТАЛІ ТА ЦІНИ -->
+                <h5 class="fw-semibold pb-2 mb-3 border-bottom">Деталі та ціни</h5>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold" for="pricePerNight">Ціна за ніч ($) <span class="text-danger">*</span></label>
+                        <input type="number" step="0.01" min="0.01" id="pricePerNight" name="pricePerNight"
+                               class="form-control" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold" for="defaultDurationDays">Тривалість за зам. (днів) <span class="text-danger">*</span></label>
+                        <input type="number" min="1" id="defaultDurationDays" name="defaultDurationDays"
+                               class="form-control" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold" for="maxAmountOfPeople">Макс. кількість осіб <span class="text-danger">*</span></label>
+                        <input type="number" min="1" id="maxAmountOfPeople" name="maxAmountOfPeople"
+                               class="form-control" required>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold" for="typeOfTour">Тип туру <span class="text-danger">*</span></label>
+                        <select id="typeOfTour" name="typeOfTour" class="form-select" required>
+                            <option th:each="e : ${T(com.epam.finaltask.model.enums.TourType).values()}"
+                                    th:value="${e.name()}" th:text="${e.displayName}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold" for="typeOfMealPlan">Тип харчування <span class="text-danger">*</span></label>
+                        <select id="typeOfMealPlan" name="typeOfMealPlan" class="form-select" required>
+                            <option th:each="e : ${T(com.epam.finaltask.model.enums.HotelMealPlan).values()}"
+                                    th:value="${e.name()}" th:text="${e.displayName}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold" for="hotelRating">Зірковість готелю <span class="text-danger">*</span></label>
+                        <select id="hotelRating" name="hotelRating" class="form-select" required>
+                            <option th:each="e : ${T(com.epam.finaltask.model.enums.HotelRating).values()}"
+                                    th:value="${e.name()}" th:text="${e.displayName}"></option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold" for="typeOfTransfer">Тип трансферу <span class="text-danger">*</span></label>
+                        <select id="typeOfTransfer" name="typeOfTransfer" class="form-select" required>
+                            <option th:each="e : ${T(com.epam.finaltask.model.enums.TransferType).values()}"
+                                    th:value="${e.name()}" th:text="${e.displayName}"></option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- МАРШРУТ -->
+                <h5 class="fw-semibold pb-2 mb-3 border-bottom">Маршрут</h5>
+                <div class="row g-3 mb-4">
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">Маршрут на карті</label>
+                        <div id="routeMap" class="border rounded" style="height: 400px;"></div>
+                        <input type="hidden" id="routePath" name="routePath">
+                        <div class="d-flex justify-content-between align-items-start mt-2">
+                            <div class="form-text">
+                                Намалюйте лінію маршруту інструментами зліва. Можна залишити порожнім.
+                                Зберігається як WKT (SRID 4326).
+                            </div>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" id="clearRoute">
+                                <i class="bi bi-trash"></i> Очистити
+                            </button>
+                        </div>
+                        <code id="routeWktPreview" class="d-block small text-muted mt-1 text-break"></code>
+                    </div>
+                </div>
+
+                <!-- ГАРЯЧИЙ ТУР -->
+                <div class="border rounded p-3 mb-4" style="background-color: #fff5eb; border-color: #fbd8b0 !important;">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input hot-toggle" type="checkbox" name="hot" value="true" id="hot">
+                        <label class="form-check-label fw-bold text-danger" for="hot">
+                            Зробити тур "Гарячим" (Фіксовані дати)
+                        </label>
+                        <div class="small text-warning-emphasis">
+                            Якщо вибрано, користувачі не зможуть обирати власні дати, а ціна буде знижена.
+                        </div>
+                    </div>
+                    <div class="row g-3 mt-1">
+                        <div class="col-md-4 hot-field">
+                            <label class="form-label fw-semibold" for="hotDiscountPercentage">Знижка (%)</label>
+                            <input type="number" step="0.01" min="0.01" max="100" id="hotDiscountPercentage"
+                                   name="hotDiscountPercentage" class="form-control hot-input">
+                        </div>
+                        <div class="col-md-4 hot-field">
+                            <label class="form-label fw-semibold" for="fixedStartDate">Дата початку</label>
+                            <input type="date" id="fixedStartDate" name="fixedStartDate" class="form-control hot-input">
+                        </div>
+                        <div class="col-md-4 hot-field">
+                            <label class="form-label fw-semibold" for="fixedEndDate">Дата завершення</label>
+                            <input type="date" id="fixedEndDate" name="fixedEndDate" class="form-control hot-input">
+                        </div>
+                    </div>
+                </div>
+
+                <hr>
+                <div class="d-flex justify-content-end gap-2">
+                    <a th:href="@{/management/tours}" class="btn btn-light border">Скасувати</a>
+                    <button type="submit" class="btn btn-primary">Зберегти Тур</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
+<script>
+    // Карта маршруту: намальовані фігури зберігаються у прихованому полі у форматі WKT
+    const map = L.map('routeMap').setView([48.5, 31.0], 5);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    const drawnItems = new L.FeatureGroup().addTo(map);
+    map.addControl(new L.Control.Draw({
+        edit: {featureGroup: drawnItems},
+        draw: {polyline: true, polygon: true, marker: true, rectangle: false, circle: false, circlemarker: false}
+    }));
+
+    const coord = ll => ll.lng + ' ' + ll.lat;
+    const ring = lls => {
+        const pts = lls.map(coord);
+        pts.push(pts[0]);
+        return '(' + pts.join(', ') + ')';
+    };
+
+    function layerToWkt(layer) {
+        if (layer instanceof L.Polygon) {
+            return 'POLYGON(' + ring(layer.getLatLngs()[0]) + ')';
+        }
+        if (layer instanceof L.Polyline) {
+            return 'LINESTRING(' + layer.getLatLngs().map(coord).join(', ') + ')';
+        }
+        return 'POINT(' + coord(layer.getLatLng()) + ')';
+    }
+
+    function updateWkt() {
+        const wkts = drawnItems.getLayers().map(layerToWkt);
+        let wkt = '';
+        if (wkts.length === 1) {
+            wkt = wkts[0];
+        } else if (wkts.length > 1) {
+            wkt = 'GEOMETRYCOLLECTION(' + wkts.join(', ') + ')';
+        }
+        document.getElementById('routePath').value = wkt;
+        document.getElementById('routeWktPreview').textContent = wkt;
+    }
+
+    map.on(L.Draw.Event.CREATED, e => {
+        drawnItems.addLayer(e.layer);
+        updateWkt();
+    });
+    map.on(L.Draw.Event.EDITED, updateWkt);
+    map.on(L.Draw.Event.DELETED, updateWkt);
+    document.getElementById('clearRoute').addEventListener('click', () => {
+        drawnItems.clearLayers();
+        updateWkt();
+    });
+</script>
+<script>
+    // Гарячий тур: знижка й дати обов'язкові; для негарячого поля приховані
+    const form = document.getElementById('addTourForm');
+    const toggle = form.querySelector('.hot-toggle');
+
+    function applyHot(clearValues) {
+        const on = toggle.checked;
+        form.querySelectorAll('.hot-field').forEach(el => el.classList.toggle('d-none', !on));
+        form.querySelectorAll('.hot-input').forEach(inp => {
+            inp.required = on;
+            if (!on && clearValues) inp.value = '';
+        });
+    }
+
+    applyHot(false);
+    toggle.addEventListener('change', () => applyHot(true));
+</script>
+</body>
+</html>

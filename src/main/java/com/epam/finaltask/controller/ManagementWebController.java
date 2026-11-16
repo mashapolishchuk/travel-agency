@@ -1,6 +1,7 @@
 package com.epam.finaltask.controller;
 
 
+import com.epam.finaltask.dto.TourCreateDto;
 import com.epam.finaltask.dto.TourManagementDto;
 import com.epam.finaltask.dto.TourManagementRequestDto;
 import com.epam.finaltask.dto.TourUpdateHotDto;
@@ -21,6 +22,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -75,10 +77,6 @@ public class ManagementWebController {
     }
 
 
-
-
-
-
     @GetMapping("/tours")
     public String showToursManagementPage(
             @PageableDefault(size = 5, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable,
@@ -118,6 +116,20 @@ public class ManagementWebController {
             @RequestParam("available") Boolean isAvailable
     ){
         tourService.updateAvailabilityStatus(id, isAvailable);
+        return "redirect:/management/tours";
+    }
+
+
+    @GetMapping("/tours/new")
+    public String showAddTourPage(){
+        return "management/add-tour";
+    }
+
+    @PostMapping("/tours")
+    public String addTour(
+            @Valid TourCreateDto tourRequestDto, BindingResult bindingResult
+    ){
+        tourService.createTour(tourRequestDto);
         return "redirect:/management/tours";
     }
 

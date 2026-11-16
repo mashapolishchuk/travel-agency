@@ -14,6 +14,7 @@ public interface UserService {
     UserProfileDto getUserProfileByEmail();
 
     BigDecimal topUpBalance(BigDecimal amount);
+    Boolean isBlocked(String email);
 
 
 //    Page<UserResponseDto> getAllUsers(User, Pageable pageable);

@@ -1,5 +1,7 @@
 package com.epam.finaltask.service;
 
+import com.epam.finaltask.config.WktParser;
+import com.epam.finaltask.dto.TourCreateDto;
 import com.epam.finaltask.dto.TourDetailsDto;
 import com.epam.finaltask.dto.TourFilterDto;
 import com.epam.finaltask.dto.TourManagementDto;
@@ -8,6 +10,7 @@ import com.epam.finaltask.dto.TourResponseDto;
 import com.epam.finaltask.dto.TourUpdateHotDto;
 import com.epam.finaltask.exception.TourNotFoundException;
 import com.epam.finaltask.exception.TourUpdateNotAllowedException;
+import com.epam.finaltask.exception.UserBlockedException;
 import com.epam.finaltask.mapper.ReviewMapper;
 import com.epam.finaltask.mapper.TourMapper;
 import com.epam.finaltask.model.Review;
@@ -16,7 +19,10 @@ import com.epam.finaltask.model.User;
 import com.epam.finaltask.repository.ReviewRepository;
 import com.epam.finaltask.repository.TourRepository;
 import com.epam.finaltask.repository.specification.TourSpecification;
+import com.epam.finaltask.security.SecurityUtil;
+import com.fasterxml.jackson.module.paramnames.ParameterNamesModule;
 import lombok.RequiredArgsConstructor;
+import org.locationtech.jts.geom.Geometry;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -44,6 +50,8 @@ public class TourServiceImpl implements TourService {
     private final TourMapper tourMapper;
     private final ReviewMapper reviewMapper;
     private final UserService userService;
+    private final WktParser wktParser;
+    private final ParameterNamesModule parameterNamesModule;
 
     @Override
     @Transactional(readOnly = true)
@@ -181,6 +189,7 @@ public class TourServiceImpl implements TourService {
             throw new TourUpdateNotAllowedException("The tour already has vouchers - you cannot change sensible data");
         }
         if (tourUpdateHotDto.isHot()){
+            tour.setHot(true);
             tour.setFixedStartDate(tourUpdateHotDto.getFixedStartDate());
             tour.setFixedEndDate(tourUpdateHotDto.getFixedEndDate());
             tour.setHotDiscountPercentage(tourUpdateHotDto.getHotDiscountPercentage());
@@ -188,7 +197,7 @@ public class TourServiceImpl implements TourService {
             tour.setFixedStartDate(null);
             tour.setFixedEndDate(null);
             tour.setHotDiscountPercentage(null);
-            tour.setHot(tourUpdateHotDto.isHot());
+            tour.setHot(false);
         }
         return tourMapper.toManagementDto(tour);
     }
@@ -199,6 +208,23 @@ public class TourServiceImpl implements TourService {
         Tour tour = tourRepository.getTourById(tourId)
                 .orElseThrow(() -> new TourNotFoundException("Tour is not in db"));
         tour.setAvailable(status);
+        return tourMapper.toManagementDto(tour);
+    }
+
+    @Override
+    @Transactional
+    public TourManagementDto createTour(TourCreateDto dto) {
+        String currentUserEmail = SecurityUtil.getCurrentUserEmail();
+        if (userService.isBlocked(currentUserEmail)) {
+            throw new UserBlockedException("User is blocked, you cant do that");
+        }
+        Tour tour = tourMapper.toEntity(dto);
+
+        if (dto.getRoutePath() != null && !dto.getRoutePath().isBlank()) {
+            Geometry geometryRoute = wktParser.parseWkt(dto.getRoutePath());
+            tour.setRoutePath(geometryRoute);
+        }
+        tourRepository.save(tour);
         return tourMapper.toManagementDto(tour);
     }
 
