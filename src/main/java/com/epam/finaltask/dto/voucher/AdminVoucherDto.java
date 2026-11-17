@@ -1,4 +1,4 @@
-package com.epam.finaltask.dto;
+package com.epam.finaltask.dto.voucher;
 
 import com.epam.finaltask.model.enums.VoucherStatus;
 import lombok.AllArgsConstructor;

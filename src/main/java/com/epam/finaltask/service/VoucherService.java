@@ -1,8 +1,8 @@
 package com.epam.finaltask.service;
 
-import com.epam.finaltask.dto.AdminVoucherDto;
-import com.epam.finaltask.dto.BookVoucherDto;
-import com.epam.finaltask.dto.VoucherFilterDto;
+import com.epam.finaltask.dto.voucher.AdminVoucherDto;
+import com.epam.finaltask.dto.voucher.BookVoucherDto;
+import com.epam.finaltask.dto.voucher.VoucherFilterDto;
 import com.epam.finaltask.dto.VoucherResponseDto;
 import com.epam.finaltask.model.enums.VoucherStatus;
 import org.springframework.data.domain.Page;

@@ -1,7 +1,7 @@
 package com.epam.finaltask.controller;
 
 
-import com.epam.finaltask.dto.BookVoucherDto;
+import com.epam.finaltask.dto.voucher.BookVoucherDto;
 import com.epam.finaltask.service.VoucherService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -26,7 +26,6 @@ public class VoucherWebController {
     @PostMapping("/book")
     public String bookTour(@Valid @ModelAttribute BookVoucherDto bookVoucherDto, BindingResult bindingResult,
                            RedirectAttributes redirectAttributes, ModelMap modelMap){
-        //TODO: update this api to firstly show confirmation modal window with
         if (bindingResult.hasErrors()){
             modelMap.addAttribute("error", "Перевірте дані форми");
             return "redirect:/tours/" + bookVoucherDto.getTourId();
@@ -43,7 +42,8 @@ public class VoucherWebController {
 
     @PatchMapping("/{id}/pay")
     public String payForVoucher(@PathVariable("id") UUID id,
-                                RedirectAttributes redirectAttributes){
+                                RedirectAttributes redirectAttributes
+    ){
         try {
             voucherService.payVoucher(id);
             redirectAttributes.addFlashAttribute("successMessage", "Ваучер успішно оплачено!");

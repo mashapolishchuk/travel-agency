@@ -5,9 +5,12 @@ import com.epam.finaltask.dto.TourCreateDto;
 import com.epam.finaltask.dto.TourManagementDto;
 import com.epam.finaltask.dto.TourManagementRequestDto;
 import com.epam.finaltask.dto.TourUpdateHotDto;
-import com.epam.finaltask.dto.VoucherFilterDto;
+import com.epam.finaltask.dto.UserResponseDto;
+import com.epam.finaltask.dto.voucher.VoucherFilterDto;
+import com.epam.finaltask.model.enums.UserRole;
 import com.epam.finaltask.model.enums.VoucherStatus;
 import com.epam.finaltask.service.TourService;
+import com.epam.finaltask.service.UserService;
 import com.epam.finaltask.service.VoucherService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -36,15 +39,19 @@ public class ManagementWebController {
 
     private final VoucherService voucherService;
     private final TourService tourService;
-
+    private final UserService userService;
 
 
     @GetMapping("/vouchers")
     public String showVouchersManagementPage(
             @PageableDefault(size = 6, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable,
-            @ModelAttribute VoucherFilterDto voucherFilterDto,
-            Model model
+            @Valid @ModelAttribute VoucherFilterDto voucherFilterDto, BindingResult bindingResult,
+            Model model,
+            RedirectAttributes redirectAttributes
     ) {
+        if (bindingResult.hasErrors()) {
+            redirectAttributes.addFlashAttribute("error", bindingResult.getFieldError());return "redirect:/management/vouchers";
+        }
         model.addAttribute("vouchersPage", voucherService.getAllVouchers(voucherFilterDto, pageable));
         model.addAttribute("pendingCount", voucherService.countByStatus(VoucherStatus.PENDING));
         model.addAttribute("paidCount", voucherService.countByStatus(VoucherStatus.PAID));
@@ -68,12 +75,29 @@ public class ManagementWebController {
 
     @GetMapping("/users")
     public String showUsersManagementPage(
-            @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable,
+            @PageableDefault(size = 6, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable,
             @RequestParam(required = false) String search,
+            @RequestParam(required = false) UserRole role,
             Model model
     ){
-        model.addAttribute("usersPage", null);
+        Page<UserResponseDto> usersBySearch = userService.findUsersBySearchAndRole(search, role, pageable);
+        model.addAttribute("usersPage", usersBySearch);
         return "management/users";
+    }
+
+    @PostMapping("/users/{id}/status")
+    public String changeUserStatus(
+            @PathVariable("id") UUID id,
+            @RequestParam("active") boolean active,
+            RedirectAttributes redirectAttributes
+    ) {
+        try {
+            userService.changeUserStatus(id, active);
+            redirectAttributes.addFlashAttribute("success", "Статус користувача оновлено");
+        } catch (RuntimeException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/management/users";
     }
 
 

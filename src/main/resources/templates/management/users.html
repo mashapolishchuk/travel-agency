@@ -25,10 +25,14 @@
             <select name="sort" class="form-select w-auto" aria-label="Сортування" onchange="this.form.submit()">
                 <option value="createdAt,desc" th:selected="${param.sort == null or param.sort[0] == 'createdAt,desc'}">Спочатку нові</option>
                 <option value="createdAt,asc" th:selected="${param.sort != null and param.sort[0] == 'createdAt,asc'}">Спочатку старі</option>
-                <option value="role,asc" th:selected="${param.sort != null and param.sort[0] == 'role,asc'}">За роллю (А → Я)</option>
-                <option value="role,desc" th:selected="${param.sort != null and param.sort[0] == 'role,desc'}">За роллю (Я → А)</option>
                 <option value="active,asc" th:selected="${param.sort != null and param.sort[0] == 'active,asc'}">Спочатку заблоковані</option>
                 <option value="active,desc" th:selected="${param.sort != null and param.sort[0] == 'active,desc'}">Спочатку активні</option>
+            </select>
+            <select name="role" class="form-select w-auto" aria-label="Фільтр за роллю" onchange="this.form.submit()">
+                <option value="" th:selected="${param.role == null or param.role[0] == ''}">Усі ролі</option>
+                <option value="USER" th:selected="${param.role != null and param.role[0] == 'USER'}">USER</option>
+                <option value="MANAGER" th:selected="${param.role != null and param.role[0] == 'MANAGER'}">MANAGER</option>
+                <option value="ADMIN" th:selected="${param.role != null and param.role[0] == 'ADMIN'}">ADMIN</option>
             </select>
             <input type="search" name="search" th:value="${param.search}" class="form-control w-auto"
                    style="min-width: 240px;" placeholder="🔍 Пошук клієнта...">
@@ -94,15 +98,15 @@
                     </td>
 
                     <td>
-                        <!-- Блокувати можна лише звичайних користувачів, не себе і не адмінів -->
-                        <form th:if="${user.role.name() == 'USER'}"
+                        <!-- Блокувати можна USER і MANAGER; ADMIN не блокується, себе перевіряє сервіс -->
+                        <form th:if="${user.role.name() != 'ADMIN'}"
                               th:action="@{/management/users/{id}/status(id=${user.id})}" method="post">
                             <input type="hidden" name="active" th:value="${!user.active}">
                             <button type="submit" class="btn btn-sm"
                                     th:classappend="${user.active} ? 'btn-danger' : 'btn-success'"
                                     th:text="${user.active} ? 'Заблокувати' : 'Розблокувати'">Заблокувати</button>
                         </form>
-                        <button th:unless="${user.role.name() == 'USER'}" type="button"
+                        <button th:if="${user.role.name() == 'ADMIN'}" type="button"
                                 class="btn btn-sm btn-outline-secondary" disabled>Недоступно</button>
                     </td>
                 </tr>
@@ -120,16 +124,16 @@
                 <ul class="pagination pagination-sm mb-0">
                     <li class="page-item" th:classappend="${usersPage.first} ? 'disabled'">
                         <a class="page-link"
-                           th:href="@{/management/users(page=${usersPage.number - 1}, search=${param.search}, sort=${param.sort})}">Попередня</a>
+                           th:href="@{/management/users(page=${usersPage.number - 1}, search=${param.search}, role=${param.role}, sort=${param.sort})}">Попередня</a>
                     </li>
                     <li class="page-item" th:each="i : ${#numbers.sequence(0, usersPage.totalPages - 1)}"
                         th:classappend="${i == usersPage.number} ? 'active'">
                         <a class="page-link" th:text="${i + 1}"
-                           th:href="@{/management/users(page=${i}, search=${param.search}, sort=${param.sort})}">1</a>
+                           th:href="@{/management/users(page=${i}, search=${param.search}, role=${param.role}, sort=${param.sort})}">1</a>
                     </li>
                     <li class="page-item" th:classappend="${usersPage.last} ? 'disabled'">
                         <a class="page-link"
-                           th:href="@{/management/users(page=${usersPage.number + 1}, search=${param.search}, sort=${param.sort})}">Наступна</a>
+                           th:href="@{/management/users(page=${usersPage.number + 1}, search=${param.search}, role=${param.role}, sort=${param.sort})}">Наступна</a>
                     </li>
                 </ul>
             </nav>

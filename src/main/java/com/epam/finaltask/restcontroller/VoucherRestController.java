@@ -1,7 +1,7 @@
 package com.epam.finaltask.restcontroller;
 
 
-import com.epam.finaltask.dto.BookVoucherDto;
+import com.epam.finaltask.dto.voucher.BookVoucherDto;
 import com.epam.finaltask.service.VoucherService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

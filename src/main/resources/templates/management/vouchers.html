@@ -18,9 +18,7 @@
 
 <body class="bg-light d-flex flex-column min-vh-100">
 
-<!-- НАВІГАЦІЯ -->
 <div th:replace="~{fragments/navbar :: nav}">
-    <!-- Заглушка, якщо відкрити локально -->
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark p-3">
         <div class="container"><a class="navbar-brand" href="#">TravelAgency | Адмінка</a></div>
     </nav>
@@ -28,11 +26,9 @@
 
 <main class="container my-5 flex-grow-1">
 
-    <!-- ЗАГОЛОВОК ТА СТАТИСТИКА -->
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h2 class="fw-bold mb-0">Заявки на бронювання (Ваучери)</h2>
         <div class="d-flex gap-2">
-            <!-- Ці змінні можна передавати з контролера, наприклад ${pendingCount} -->
             <span class="badge bg-warning text-dark fs-6 px-3 py-2 border border-warning"
                   th:text="'Очікують: ' + (${pendingCount != null ? pendingCount : 0})">Очікують: 2</span>
             <span class="badge bg-success bg-opacity-25 text-success fs-6 px-3 py-2 border border-success"

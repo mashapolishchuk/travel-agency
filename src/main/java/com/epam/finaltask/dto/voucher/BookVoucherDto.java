@@ -1,6 +1,7 @@
-package com.epam.finaltask.dto;
+package com.epam.finaltask.dto.voucher;
 
 import jakarta.validation.constraints.AssertTrue;
+import jakarta.validation.constraints.Future;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -19,6 +20,7 @@ public class BookVoucherDto {
     @NotNull
     @Min(1)
     private Integer amountOfPeople;
+    @Future
     @NotNull
     private LocalDate arrivalDate;
     @NotNull

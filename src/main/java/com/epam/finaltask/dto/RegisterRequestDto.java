@@ -29,7 +29,11 @@ public class RegisterRequestDto {
     @NotBlank(message = "Email must not be blank")
     private String email;
 
-    @NotNull
+    @NotBlank
+    @Pattern(
+            regexp = "^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[@#$%^&+=!])(?=\\S+$).{8,64}$",
+            message = "Пароль має містити від 8 символів, велику та малу літери, цифру і спецсимвол"
+    )
     private String password;
 
     @NotBlank(message = "Phone number is demanded")
