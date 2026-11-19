@@ -26,7 +26,7 @@ public class TourManagementDto {
     private BigDecimal pricePerNight;
     private Integer defaultDurationDays;
     private Integer maxAmountOfPeople;
-    private boolean isAvailable;
+    private Boolean isAvailable;
 
     private CountryType country;
     private TourType typeOfTour;
@@ -35,12 +35,12 @@ public class TourManagementDto {
     private HotelRating hotelRating;
 
     private String photoName;
-    private boolean hot;
+    private Boolean hot;
     private BigDecimal hotDiscountPercentage;
     private LocalDate fixedStartDate;
     private LocalDate fixedEndDate;
 
-    private boolean hasVouchers;
+    private Boolean hasVouchers;
     private LocalDateTime createdAt;
 
 }

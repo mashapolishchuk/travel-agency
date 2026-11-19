@@ -29,6 +29,10 @@
         Невірний email або пароль.
     </div>
 
+    <div th:if="${param.blocked}" class="alert alert-warning small py-2 text-center" role="alert">
+        Ваш акаунт заблоковано.
+    </div>
+
     <div th:if="${param.logout}" class="alert alert-info small py-2 text-center" role="alert">
         Ви успішно вийшли з системи.
     </div>

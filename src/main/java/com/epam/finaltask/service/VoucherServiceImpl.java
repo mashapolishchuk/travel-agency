@@ -15,7 +15,6 @@ import com.epam.finaltask.repository.VoucherRepository;
 import com.epam.finaltask.repository.specification.VoucherSpecification;
 import com.epam.finaltask.security.SecurityUtil;
 import lombok.RequiredArgsConstructor;
-import org.springframework.boot.autoconfigure.thymeleaf.ThymeleafProperties;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -42,7 +41,6 @@ public class VoucherServiceImpl implements VoucherService {
 
     private final TourService tourService;
     private final TourMapper tourMapper;
-    private final ThymeleafProperties thymeleafProperties;
 
 
     @Override

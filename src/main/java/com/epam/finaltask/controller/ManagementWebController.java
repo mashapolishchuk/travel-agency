@@ -72,7 +72,6 @@ public class ManagementWebController {
 
 
 
-
     @GetMapping("/users")
     public String showUsersManagementPage(
             @PageableDefault(size = 6, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable,
@@ -84,6 +83,7 @@ public class ManagementWebController {
         model.addAttribute("usersPage", usersBySearch);
         return "management/users";
     }
+
 
     @PostMapping("/users/{id}/status")
     public String changeUserStatus(
@@ -99,6 +99,7 @@ public class ManagementWebController {
         }
         return "redirect:/management/users";
     }
+
 
 
     @GetMapping("/tours")
@@ -134,6 +135,7 @@ public class ManagementWebController {
         return "redirect:/management/tours";
     }
 
+
     @PatchMapping("/tours/{id}/availability")
     public String changeAvailabilityStatus(
             @PathVariable("id") UUID id,
@@ -144,12 +146,15 @@ public class ManagementWebController {
     }
 
 
+
     @GetMapping("/tours/new")
     public String showAddTourPage(){
         return "management/add-tour";
     }
 
-    @PostMapping("/tours")
+
+
+    @PostMapping("/tours/new")
     public String addTour(
             @Valid TourCreateDto tourRequestDto, BindingResult bindingResult
     ){

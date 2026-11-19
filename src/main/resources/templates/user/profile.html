@@ -87,9 +87,7 @@
                 </div>
             </div>
 
-            <!-- Баланс: поповнення доступне лише для клієнтів -->
-<!--            sec:authorize="hasRole('USER')"-->
-            <div class="card shadow-sm mb-4">
+            <div class="card shadow-sm mb-4" sec:authorize="hasRole('USER')">
                 <div class="card-header bg-white fw-bold">
                     <i class="bi bi-wallet2 me-2"></i>Баланс
                 </div>
@@ -124,8 +122,7 @@
                 </div>
             </div>
 
-<!--            sec:authorize="hasRole('MANAGER')"-->
-            <div class="card shadow-sm border-warning">
+            <div class="card shadow-sm border-warning" sec:authorize="hasRole('MANAGER')">
                 <div class="card-header bg-warning-subtle fw-bold">
                     <i class="bi bi-briefcase me-2"></i>Інструменти менеджера
                 </div>
@@ -135,8 +132,7 @@
                 </div>
             </div>
 
-<!--            sec:authorize="hasRole('ADMIN')"-->
-            <div class="card shadow-sm border-danger">
+            <div class="card shadow-sm border-danger" sec:authorize="hasRole('ADMIN')">
                 <div class="card-header bg-danger-subtle fw-bold">
                     <i class="bi bi-shield-lock me-2"></i>Інструменти адміністратора
                 </div>

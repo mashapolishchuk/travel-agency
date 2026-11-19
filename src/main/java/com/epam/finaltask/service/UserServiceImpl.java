@@ -1,9 +1,8 @@
 package com.epam.finaltask.service;
 
-import com.epam.finaltask.dto.RegisterRequestDto;
 import com.epam.finaltask.dto.UserProfileDto;
 import com.epam.finaltask.dto.UserResponseDto;
-import com.epam.finaltask.exception.EmailAlreadyExistsException;
+import com.epam.finaltask.exception.UserNotFoundException;
 import com.epam.finaltask.mapper.UserMapper;
 import com.epam.finaltask.model.User;
 import com.epam.finaltask.model.enums.UserRole;
@@ -15,7 +14,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,22 +27,8 @@ import java.util.UUID;
 public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
     private final UserMapper userMapper;
-    private final PasswordEncoder passwordEncoder;
 
 
-
-    @Transactional
-    public void registerUser(RegisterRequestDto registerRequestDto){
-        if (userRepository.existsByEmail(registerRequestDto.getEmail())){
-            throw new EmailAlreadyExistsException("Email already exists");
-        }
-        User user = userMapper.toEntity(registerRequestDto);
-        user.setPassword(passwordEncoder.encode(registerRequestDto.getPassword()));
-        user.setActive(true);
-        user.setBalance(BigDecimal.ZERO);
-        user.setRole(UserRole.USER);
-        userRepository.save(user);
-    }
 
     @Override
     @Transactional(readOnly = true)
@@ -69,7 +53,7 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public BigDecimal topUpBalance(BigDecimal amount) {
         User user = userRepository.findByEmail(SecurityUtil.getCurrentUserEmail())
-                .orElseThrow(() -> new RuntimeException("didnt find user in db"));
+                .orElseThrow(() -> new UserNotFoundException("The user is not found"));
         if (amount.compareTo(BigDecimal.ZERO) <= 0){
             throw new RuntimeException("not enough money to top up, must be > 0");
         }

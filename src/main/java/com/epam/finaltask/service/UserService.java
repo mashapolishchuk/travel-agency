@@ -1,6 +1,5 @@
 package com.epam.finaltask.service;
 
-import com.epam.finaltask.dto.RegisterRequestDto;
 import com.epam.finaltask.dto.UserProfileDto;
 import com.epam.finaltask.dto.UserResponseDto;
 import com.epam.finaltask.model.User;
@@ -14,7 +13,6 @@ import java.util.UUID;
 
 public interface UserService {
 
-    void registerUser(RegisterRequestDto registerRequestDto);
     User getUserByEmail();
     UserProfileDto getUserProfileByEmail();
 

@@ -7,8 +7,12 @@ import lombok.Setter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
+import org.jspecify.annotations.NullMarked;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
 
 import java.math.BigDecimal;
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 
@@ -17,7 +21,7 @@ import java.util.UUID;
 @Getter
 @Setter
 @NoArgsConstructor
-public class User extends AuditableEntity {
+public class User extends AuditableEntity implements UserDetails {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -51,4 +55,40 @@ public class User extends AuditableEntity {
 
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal balance = BigDecimal.ZERO;
+
+    @Override
+    @NullMarked
+    public Collection<? extends GrantedAuthority> getAuthorities() {
+        return role.getAuthorities();
+    }
+
+    @Override
+    @NullMarked
+    public String getUsername() {
+        return email;
+    }
+
+    @Override
+    @NullMarked
+    public boolean isAccountNonExpired() {
+        return true;
+    }
+
+    @Override
+    @NullMarked
+    public boolean isAccountNonLocked() {
+        return true;
+    }
+
+    @Override
+    @NullMarked
+    public boolean isCredentialsNonExpired() {
+        return true;
+    }
+
+    @Override
+    @NullMarked
+    public boolean isEnabled() {
+        return isActive;
+    }
 }

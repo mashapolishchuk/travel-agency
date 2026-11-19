@@ -20,12 +20,10 @@
 
 <main class="container my-5 flex-grow-1">
 
-    <!-- 2. БЛОК ПОШУКУ ТА ФІЛЬТРІВ -->
     <section class="card shadow-sm mb-5">
         <div class="card-body p-4">
             <form id="filterForm" th:action="@{/}" method="get" class="row g-3">
 
-                <!-- Ряд 1: Фільтри -->
                 <div class="col-md-4">
                     <label for="filterCountry" class="form-label text-muted small">Країна</label>
                     <select id="filterCountry" name="country" class="form-select">
@@ -62,7 +60,6 @@
                     </select>
                 </div>
 
-                <!-- Ряд 2: Фільтри -->
                 <div class="col-md-4">
                     <label for="filterHotelRating" class="form-label text-muted small">Рейтинг готелю</label>
                     <select id="filterHotelRating" name="hotelRating" class="form-select">
@@ -99,7 +96,6 @@
                            th:value="${param.maxPrice}">
                 </div>
 
-                <!-- Сортування -->
                 <div class="col-md-4">
                     <label for="filterSort" class="form-label text-muted small">Сортувати за</label>
                     <select id="filterSort" name="sort" class="form-select">
@@ -113,7 +109,6 @@
                     </select>
                 </div>
 
-                <!-- Кнопки керування -->
                 <div class="col-md-8 d-flex justify-content-end align-items-end gap-2">
                     <a th:href="@{/}" class="btn btn-outline-secondary px-4">Скинути фільтри</a>
                     <button type="submit" class="btn btn-primary px-5">Знайти</button>
@@ -122,7 +117,6 @@
         </div>
     </section>
 
-    <!-- 3. СІТКА КАРТОК ТУРІВ -->
     <section class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mb-5">
 
         <div class="col-12 text-center text-muted py-5" th:if="${toursPage.isEmpty}">
@@ -136,7 +130,6 @@
 
     </section>
 
-    <!-- Серверна пагінація: фільтри та сортування зберігаються в посиланнях -->
     <nav aria-label="Page navigation" th:if="${toursPage.totalPages > 1}">
         <ul class="pagination justify-content-center mb-0">
 

@@ -20,7 +20,6 @@ import com.epam.finaltask.repository.ReviewRepository;
 import com.epam.finaltask.repository.TourRepository;
 import com.epam.finaltask.repository.specification.TourSpecification;
 import com.epam.finaltask.security.SecurityUtil;
-import com.fasterxml.jackson.module.paramnames.ParameterNamesModule;
 import lombok.RequiredArgsConstructor;
 import org.locationtech.jts.geom.Geometry;
 import org.springframework.data.domain.Page;
@@ -51,7 +50,6 @@ public class TourServiceImpl implements TourService {
     private final ReviewMapper reviewMapper;
     private final UserService userService;
     private final WktParser wktParser;
-    private final ParameterNamesModule parameterNamesModule;
 
     @Override
     @Transactional(readOnly = true)

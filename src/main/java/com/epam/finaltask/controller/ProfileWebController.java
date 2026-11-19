@@ -39,8 +39,7 @@ public class ProfileWebController {
             RedirectAttributes redirectAttributes
     ){
         userService.topUpBalance(amount);
-        redirectAttributes.addFlashAttribute("successMessage",
-                "Баланс успішно поповнено на " + amount);
+        redirectAttributes.addFlashAttribute("success", "Баланс поповнено на " + amount);
         return "redirect:/profile";
     }
 

@@ -106,14 +106,13 @@
                         <form class="d-inline" th:action="@{/management/tours/{id}/availability(id=${tour.id})}"
                               th:method="patch">
                             <input type="hidden" name="available" th:value="${!tour.isAvailable}">
-                            <button type="submit" class="btn btn-sm"
+                            <button sec:authorize="hasRole('ADMIN')" type="submit" class="btn btn-sm"
                                     th:classappend="${tour.isAvailable} ? 'btn-outline-secondary' : 'btn-outline-success'">
                                 <i class="bi" th:classappend="${tour.isAvailable} ? 'bi-eye-slash' : 'bi-eye'"></i>
                                 <span th:text="${tour.isAvailable} ? 'Зробити недоступним' : 'Зробити доступним'"></span>
                             </button>
                         </form>
-<!--                        sec:authorize="hasRole('ADMIN')"-->
-                        <button type="button" class="btn btn-sm btn-outline-primary"
+                        <button sec:authorize="hasRole('ADMIN')" type="button" class="btn btn-sm btn-outline-primary"
                                 data-bs-toggle="modal" th:attr="data-bs-target='#editTour-' + ${tour.id}">
                             <i class="bi bi-pencil"></i> Редагувати
                         </button>
@@ -134,8 +133,7 @@
     <th:block th:each="tour : ${toursPage?.content}">
 
         <!-- Повне редагування (тільки ADMIN) -->
-<!--        sec:authorize="hasRole('ADMIN')"-->
-        <div class="modal fade" th:id="'editTour-' + ${tour.id}" tabindex="-1" aria-hidden="true">
+        <div sec:authorize="hasRole('ADMIN')" class="modal fade" th:id="'editTour-' + ${tour.id}" tabindex="-1" aria-hidden="true">
             <div class="modal-dialog modal-lg modal-dialog-scrollable">
                 <form class="modal-content" th:action="@{/management/tours/{id}(id=${tour.id})}" th:method="patch"
                       th:attr="data-has-vouchers=${tour.hasVouchers}" data-edit-form>

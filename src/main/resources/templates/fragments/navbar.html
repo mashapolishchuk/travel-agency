@@ -6,25 +6,20 @@
 </head>
 <body>
 
-<!-- Фрагмент навбару -->
 <nav th:fragment="nav" class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
     <div class="container">
 
-        <!-- Логотип -->
         <a class="navbar-brand d-flex align-items-center gap-2" th:href="@{/}">
             <span class="fs-4">✈️</span>
             <span class="fw-bold">TravelAgency</span>
         </a>
 
-        <!-- Кнопка гамбургер для мобільних пристроїв -->
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
         </button>
 
-        <!-- Навігаційне меню -->
         <div class="collapse navbar-collapse" id="navbarContent">
 
-            <!-- Лівий блок: основні посилання відповідно до ролей -->
             <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                 <li class="nav-item">
                     <a class="nav-link active" th:href="@{/about-us}">Про агенство</a>
@@ -34,16 +29,13 @@
                     <a class="nav-link active" th:href="@{/}">Каталог турів</a>
                 </li>
 
-                <!-- Доступно тільки авторизованому КЛІЄНТУ (ROLE_USER) -->
-                <li class="nav-item" th:href="@{/}">
+                <li class="nav-item" sec:authorize="hasRole('USER')">
                     <a class="nav-link" th:href="@{/my-vouchers}">Мої путівки</a>
                 </li>
 
-                <!-- Доступно МЕНЕДЖЕРАМ та АДМІНІСТРАТОРАМ -->
-<!--                <li class="nav-item dropdown" sec:authorize="hasAnyRole('MANAGER', 'ADMIN')">-->
-                <li class="nav-item dropdown"> <!-- Перевірте, чи є тут ці класи -->
+                <li class="nav-item dropdown" sec:authorize="hasAnyRole('MANAGER', 'ADMIN')">
                     <a class="nav-link dropdown-toggle text-warning" href="#" id="adminDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                        ⚙️ Управління
+                        Управління
                     </a>
                     <ul class="dropdown-menu" aria-labelledby="adminDropdown">
                         <li><a class="dropdown-item" th:href="@{/management/tours}">Управління турами</a></li>
@@ -51,15 +43,14 @@
                     </ul>
                 </li>
 
-                <li class="nav-item" th:href="@{/}">
+                <li class="nav-item" sec:authorize="hasAnyRole('ADMIN', 'MANAGER')">
                     <a class="nav-link" th:href="@{/management/users}">Список користувачів</a>
                 </li>
-                <li class="nav-item" th:href="@{/}">
+                <li class="nav-item" sec:authorize="isAuthenticated()">
                     <a class="nav-link" th:href="@{/profile}">Профіль</a>
                 </li>
             </ul>
 
-            <!-- Правий блок: Мова та Авторизація -->
             <div class="d-flex align-items-center gap-3">
 
                 <!-- Перемикач мов (i18n) -->
@@ -68,20 +59,17 @@
                     <a th:href="@{''(lang='en')}" class="btn btn-outline-light btn-sm px-2">EN</a>
                 </div>
 
-                <!-- Блок для НЕАВТОРИЗОВАНИХ користувачів -->
                 <div sec:authorize="isAnonymous()" class="d-flex gap-2">
                     <a th:href="@{/login}" class="btn btn-outline-light btn-sm">Увійти</a>
                     <a th:href="@{/register}" class="btn btn-primary btn-sm">Реєстрація</a>
                 </div>
 
-                <!-- Блок для АВТОРИЗОВАНИХ користувачів -->
                 <div sec:authorize="isAuthenticated()" class="dropdown">
                     <a class="btn btn-outline-light dropdown-toggle btn-sm d-flex align-items-center gap-2" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                         👤 <span sec:authentication="name">Користувач</span>
                     </a>
                     <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="userDropdown">
-                        <li><a class="dropdown-item" th:href="@{/user/profile}">Мій профіль</a></li>
-                        <li><hr class="dropdown-divider"></li>
+<!--                        <li><a class="dropdown-item" th:href="@{/user/profile}">Мій профіль</a></li>-->
                         <li>
                             <form th:action="@{/logout}" method="post" class="m-0">
                                 <button type="submit" class="dropdown-item text-danger">Вийти</button>
