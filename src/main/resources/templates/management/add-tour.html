@@ -128,7 +128,8 @@
                                 <i class="bi bi-trash"></i> Очистити
                             </button>
                         </div>
-                        <code id="routeWktPreview" class="d-block small text-muted mt-1 text-break"></code>
+                        <textarea id="routeWktPreview" class="form-control mt-2" rows="2"
+                                  placeholder="POINT(31.0 48.5) або LINESTRING(...)"></textarea>
                     </div>
                 </div>
 
@@ -188,16 +189,8 @@
     }));
 
     const coord = ll => ll.lng + ' ' + ll.lat;
-    const ring = lls => {
-        const pts = lls.map(coord);
-        pts.push(pts[0]);
-        return '(' + pts.join(', ') + ')';
-    };
 
     function layerToWkt(layer) {
-        if (layer instanceof L.Polygon) {
-            return 'POLYGON(' + ring(layer.getLatLngs()[0]) + ')';
-        }
         if (layer instanceof L.Polyline) {
             return 'LINESTRING(' + layer.getLatLngs().map(coord).join(', ') + ')';
         }
@@ -213,8 +206,35 @@
             wkt = 'GEOMETRYCOLLECTION(' + wkts.join(', ') + ')';
         }
         document.getElementById('routePath').value = wkt;
-        document.getElementById('routeWktPreview').textContent = wkt;
+        document.getElementById('routeWktPreview').value = wkt;
     }
+
+    function parseWkt(text) {
+        const shapes = [];
+        const re = /(POINT|LINESTRING)\s*\(([^()]*)\)/gi;
+        let m;
+        while ((m = re.exec(text)) !== null) {
+            const pts = m[2].split(',').map(p => {
+                const [lng, lat] = p.trim().split(/\s+/).map(Number);
+                return [lat, lng];
+            });
+            shapes.push(m[1].toUpperCase() === 'POINT' ? L.marker(pts[0]) : L.polyline(pts));
+        }
+        return shapes;
+    }
+
+    const wktInput = document.getElementById('routeWktPreview');
+    wktInput.addEventListener('change', () => {
+        const text = wktInput.value.trim();
+        const layers = text ? parseWkt(text) : [];
+        if (text && layers.length === 0) {
+            alert('Невірний формат WKT');
+            return;
+        }
+        drawnItems.clearLayers();
+        layers.forEach(l => drawnItems.addLayer(l));
+        updateWkt();
+    });
 
     map.on(L.Draw.Event.CREATED, e => {
         drawnItems.addLayer(e.layer);

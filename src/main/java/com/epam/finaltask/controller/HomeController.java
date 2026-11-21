@@ -8,6 +8,7 @@ import com.epam.finaltask.model.enums.HotelRating;
 import com.epam.finaltask.model.enums.TourType;
 import com.epam.finaltask.model.enums.TransferType;
 import com.epam.finaltask.service.TourService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -28,7 +29,7 @@ public class HomeController {
     @GetMapping("/")
     public String showCatalogPage(
             @PageableDefault(size = 6, sort = "pricePerNight", direction = Sort.Direction.ASC) Pageable pageable,
-            @ModelAttribute TourFilterDto tourFilterDto,
+            @Valid @ModelAttribute TourFilterDto tourFilterDto,
             Model model) {
         model.addAttribute("toursPage", tourService.getToursCatalog(tourFilterDto, pageable));
         model.addAttribute("countries", CountryType.values());

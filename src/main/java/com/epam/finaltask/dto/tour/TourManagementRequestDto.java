@@ -37,6 +37,7 @@ public class TourManagementRequestDto {
     @Size(max = 255, message = "Назва не довша за 255 символів")
     private String title;
 
+    @NotBlank
     private String description;
 
     @DecimalMin(value = "0.01", message = "Ціна має бути більшою за 0")

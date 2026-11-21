@@ -81,12 +81,12 @@ public class TourCreateDto {
 
     @AssertTrue(message = "Для гарячого туру потрібні знижка та обидві дати, початок не пізніше завершення")
     public boolean isHotDataValid() {
-        if (!isHot) {
+        if (!Boolean.TRUE.equals(isHot)) {
             return true;
         }
         return hotDiscountPercentage != null
                 && fixedStartDate != null
                 && fixedEndDate != null
-                && !fixedStartDate.isAfter(fixedEndDate);
+                && fixedEndDate.isAfter(fixedStartDate);
     }
 }

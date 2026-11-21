@@ -1,6 +1,8 @@
 package com.epam.finaltask.dto.user;
 
 
+import jakarta.validation.constraints.AssertTrue;
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -26,7 +28,7 @@ public class RegisterRequestDto {
 
 
     @NotBlank(message = "Email must not be blank")
-    //email pattern
+    @Email
     private String email;
 
     @NotBlank
@@ -43,5 +45,10 @@ public class RegisterRequestDto {
 
     @NotBlank(message = "Повторіть пароль")
     private String confirmPassword;
+
+    @AssertTrue(message = "The confirm password does not match")
+    public boolean isPasswordsMatch() {
+        return password.equals(confirmPassword);
+    }
 
 }
