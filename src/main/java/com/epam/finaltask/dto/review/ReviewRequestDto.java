@@ -1,4 +1,4 @@
-package com.epam.finaltask.dto;
+package com.epam.finaltask.dto.review;
 
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;

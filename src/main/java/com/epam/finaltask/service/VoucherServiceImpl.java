@@ -3,7 +3,7 @@ package com.epam.finaltask.service;
 import com.epam.finaltask.dto.voucher.AdminVoucherDto;
 import com.epam.finaltask.dto.voucher.BookVoucherDto;
 import com.epam.finaltask.dto.voucher.VoucherFilterDto;
-import com.epam.finaltask.dto.VoucherResponseDto;
+import com.epam.finaltask.dto.voucher.VoucherResponseDto;
 import com.epam.finaltask.mapper.TourMapper;
 import com.epam.finaltask.mapper.UserMapper;
 import com.epam.finaltask.mapper.VoucherMapper;
@@ -57,7 +57,6 @@ public class VoucherServiceImpl implements VoucherService {
     @Override
     @Transactional
     public VoucherResponseDto createVoucher(BookVoucherDto voucherDto){
-        String emailOfTheUser = SecurityUtil.getCurrentUserEmail();
         User user = userService.getUserByEmail();
         Tour tour = tourService.reserveSeats(voucherDto.getTourId(), voucherDto.getAmountOfPeople());
         BigDecimal finalPrice = computeVoucherPrice(voucherDto, tour);
@@ -72,6 +71,9 @@ public class VoucherServiceImpl implements VoucherService {
     @Override
     @Transactional
     public VoucherResponseDto changeVoucherStatus(UUID idOfVoucher, VoucherStatus voucherStatus) {
+        if (voucherStatus.equals(VoucherStatus.PAID)) {
+            throw new IllegalStateException("you cannot switch to Paid");
+        }
         Voucher voucher = voucherRepository.findById(idOfVoucher)
                 .orElseThrow(() -> new RuntimeException("dont have such voucher"));
         if (voucher.getStatus() == VoucherStatus.PAID) {

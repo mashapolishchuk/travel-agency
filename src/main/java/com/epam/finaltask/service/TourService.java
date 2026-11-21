@@ -1,13 +1,13 @@
 package com.epam.finaltask.service;
 
 
-import com.epam.finaltask.dto.TourCreateDto;
-import com.epam.finaltask.dto.TourDetailsDto;
-import com.epam.finaltask.dto.TourFilterDto;
-import com.epam.finaltask.dto.TourManagementDto;
-import com.epam.finaltask.dto.TourManagementRequestDto;
-import com.epam.finaltask.dto.TourResponseDto;
-import com.epam.finaltask.dto.TourUpdateHotDto;
+import com.epam.finaltask.dto.tour.TourCreateDto;
+import com.epam.finaltask.dto.tour.TourDetailsDto;
+import com.epam.finaltask.dto.tour.TourFilterDto;
+import com.epam.finaltask.dto.tour.TourManagementDto;
+import com.epam.finaltask.dto.tour.TourManagementRequestDto;
+import com.epam.finaltask.dto.tour.TourResponseDto;
+import com.epam.finaltask.dto.tour.TourUpdateHotDto;
 import com.epam.finaltask.model.Tour;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

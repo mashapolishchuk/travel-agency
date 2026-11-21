@@ -1,7 +1,7 @@
 package com.epam.finaltask.controller;
 
 
-import com.epam.finaltask.dto.RegisterRequestDto;
+import com.epam.finaltask.dto.user.RegisterRequestDto;
 import com.epam.finaltask.security.JwtService;
 import com.epam.finaltask.service.AuthService;
 import jakarta.servlet.http.HttpServletResponse;

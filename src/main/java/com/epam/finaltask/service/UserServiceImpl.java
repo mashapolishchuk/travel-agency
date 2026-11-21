@@ -1,7 +1,7 @@
 package com.epam.finaltask.service;
 
-import com.epam.finaltask.dto.UserProfileDto;
-import com.epam.finaltask.dto.UserResponseDto;
+import com.epam.finaltask.dto.user.UserProfileDto;
+import com.epam.finaltask.dto.user.UserResponseDto;
 import com.epam.finaltask.exception.UserNotFoundException;
 import com.epam.finaltask.mapper.UserMapper;
 import com.epam.finaltask.model.User;
@@ -14,6 +14,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -86,6 +87,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @PreAuthorize("hasRole('ADMIN') and @userRepository.findById(#id).orElse(null)?.getRole()?.name() != 'ADMIN'")
     @Transactional
     public UserResponseDto changeUserStatus(UUID id, boolean active) {
         String currentUserEmail = SecurityUtil.getCurrentUserEmail();

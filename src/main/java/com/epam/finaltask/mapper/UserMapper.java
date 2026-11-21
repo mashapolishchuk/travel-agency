@@ -1,9 +1,9 @@
 package com.epam.finaltask.mapper;
 
 
-import com.epam.finaltask.dto.RegisterRequestDto;
-import com.epam.finaltask.dto.UserProfileDto;
-import com.epam.finaltask.dto.UserResponseDto;
+import com.epam.finaltask.dto.user.RegisterRequestDto;
+import com.epam.finaltask.dto.user.UserProfileDto;
+import com.epam.finaltask.dto.user.UserResponseDto;
 import com.epam.finaltask.model.User;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;

@@ -1,8 +1,8 @@
 package com.epam.finaltask.service;
 
 
-import com.epam.finaltask.dto.ReviewRequestDto;
-import com.epam.finaltask.dto.ReviewResponseDto;
+import com.epam.finaltask.dto.review.ReviewRequestDto;
+import com.epam.finaltask.dto.review.ReviewResponseDto;
 import com.epam.finaltask.mapper.ReviewMapper;
 import com.epam.finaltask.model.Review;
 import com.epam.finaltask.model.User;

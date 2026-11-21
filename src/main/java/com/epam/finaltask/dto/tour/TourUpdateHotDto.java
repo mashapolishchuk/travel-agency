@@ -1,4 +1,4 @@
-package com.epam.finaltask.dto;
+package com.epam.finaltask.dto.tour;
 
 import jakarta.validation.constraints.AssertTrue;
 import lombok.AllArgsConstructor;

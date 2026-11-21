@@ -1,6 +1,6 @@
 package com.epam.finaltask.mapper;
 
-import com.epam.finaltask.dto.ReviewResponseDto;
+import com.epam.finaltask.dto.review.ReviewResponseDto;
 import com.epam.finaltask.model.Review;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;

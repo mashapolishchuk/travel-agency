@@ -1,4 +1,4 @@
-package com.epam.finaltask.dto;
+package com.epam.finaltask.dto.tour;
 
 import com.epam.finaltask.model.enums.CountryType;
 import com.epam.finaltask.model.enums.HotelMealPlan;
@@ -12,35 +12,35 @@ import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.List;
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class TourDetailsDto {
+public class TourManagementDto {
     private UUID id;
     private String title;
     private String description;
     private BigDecimal pricePerNight;
-    private String imageUrl;
     private Integer defaultDurationDays;
+    private Integer maxAmountOfPeople;
     private boolean isAvailable;
 
     private CountryType country;
-    private TourType tourType;
-    private HotelMealPlan hotelMealPlan;
+    private TourType typeOfTour;
+    private TransferType typeOfTransfer;
+    private HotelMealPlan typeOfMealPlan;
     private HotelRating hotelRating;
-    private TransferType transferType;
-    private Integer maxAmountOfPeople;
-    private Boolean isHot;
+
+    private String photoName;
+    private boolean hot;
     private BigDecimal hotDiscountPercentage;
     private LocalDate fixedStartDate;
     private LocalDate fixedEndDate;
 
+    private boolean hasVouchers;
+    private LocalDateTime createdAt;
 
-    private Double averageRating;
-    private List<ReviewResponseDto> reviews;
-    private String routePath;
 }

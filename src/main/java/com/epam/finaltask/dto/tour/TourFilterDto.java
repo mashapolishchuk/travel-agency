@@ -1,4 +1,4 @@
-package com.epam.finaltask.dto;
+package com.epam.finaltask.dto.tour;
 
 import com.epam.finaltask.model.enums.CountryType;
 import com.epam.finaltask.model.enums.HotelMealPlan;

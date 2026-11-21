@@ -1,7 +1,7 @@
 package com.epam.finaltask.service;
 
-import com.epam.finaltask.dto.UserProfileDto;
-import com.epam.finaltask.dto.UserResponseDto;
+import com.epam.finaltask.dto.user.UserProfileDto;
+import com.epam.finaltask.dto.user.UserResponseDto;
 import com.epam.finaltask.model.User;
 import com.epam.finaltask.model.enums.UserRole;
 import org.springframework.data.domain.Page;

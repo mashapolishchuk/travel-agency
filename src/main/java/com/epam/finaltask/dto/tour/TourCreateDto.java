@@ -1,4 +1,4 @@
-package com.epam.finaltask.dto;
+package com.epam.finaltask.dto.tour;
 
 import com.epam.finaltask.model.enums.CountryType;
 import com.epam.finaltask.model.enums.HotelMealPlan;
@@ -67,7 +67,7 @@ public class TourCreateDto {
 
     private String routePath;
 
-    private Boolean hot = false;
+    private Boolean isHot = false;
 
     @DecimalMin(value = "0.01", message = "Знижка має бути більшою за 0")
     @DecimalMax(value = "100", message = "Знижка не більша за 100")
@@ -79,7 +79,7 @@ public class TourCreateDto {
 
     @AssertTrue(message = "Для гарячого туру потрібні знижка та обидві дати, початок не пізніше завершення")
     public boolean isHotDataValid() {
-        if (!hot) {
+        if (!isHot) {
             return true;
         }
         return hotDiscountPercentage != null

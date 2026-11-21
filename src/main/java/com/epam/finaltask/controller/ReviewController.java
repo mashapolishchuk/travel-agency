@@ -1,7 +1,7 @@
 package com.epam.finaltask.controller;
 
 
-import com.epam.finaltask.dto.ReviewRequestDto;
+import com.epam.finaltask.dto.review.ReviewRequestDto;
 import com.epam.finaltask.service.ReviewService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

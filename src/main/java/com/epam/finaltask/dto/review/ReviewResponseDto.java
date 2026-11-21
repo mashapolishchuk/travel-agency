@@ -1,4 +1,4 @@
-package com.epam.finaltask.dto;
+package com.epam.finaltask.dto.review;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;

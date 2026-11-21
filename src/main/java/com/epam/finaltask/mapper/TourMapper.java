@@ -2,13 +2,16 @@ package com.epam.finaltask.mapper;
 
 
 import com.epam.finaltask.config.WktParser;
-import com.epam.finaltask.dto.TourCreateDto;
-import com.epam.finaltask.dto.TourDetailsDto;
-import com.epam.finaltask.dto.TourManagementDto;
-import com.epam.finaltask.dto.TourResponseDto;
+import com.epam.finaltask.dto.tour.TourCreateDto;
+import com.epam.finaltask.dto.tour.TourDetailsDto;
+import com.epam.finaltask.dto.tour.TourManagementDto;
+import com.epam.finaltask.dto.tour.TourResponseDto;
 import com.epam.finaltask.model.Tour;
+import com.epam.finaltask.dto.tour.TourManagementRequestDto;
+import org.mapstruct.BeanMapping;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
 
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -53,9 +56,9 @@ public interface TourMapper {
     @Mapping(target = "isAvailable", ignore = true)
     @Mapping(target = "vouchers", ignore = true)
     @Mapping(target = "routePath", ignore = true)
-    @Mapping(target = "hotDiscountPercentage", expression = "java(dto.getHot() ? dto.getHotDiscountPercentage() : null)")
-    @Mapping(target = "fixedStartDate", expression = "java(dto.getHot() ? dto.getFixedStartDate() : null)")
-    @Mapping(target = "fixedEndDate", expression = "java(dto.getHot() ? dto.getFixedEndDate() : null)")
+    @Mapping(target = "hotDiscountPercentage", expression = "java(dto.getIsHot() ? dto.getHotDiscountPercentage() : null)")
+    @Mapping(target = "fixedStartDate", expression = "java(dto.getIsHot() ? dto.getFixedStartDate() : null)")
+    @Mapping(target = "fixedEndDate", expression = "java(dto.getIsHot() ? dto.getFixedEndDate() : null)")
     Tour toEntity(TourCreateDto dto);
 
 
@@ -64,7 +67,29 @@ public interface TourMapper {
     @Mapping(target = "hasVouchers", expression = "java(tour.getVouchers() != null && !tour.getVouchers().isEmpty())")
     @Mapping(target = "isAvailable", expression = "java(tour.isAvailable())")
     @Mapping(target = "createdAt", expression = "java(LocalDateTime.ofInstant(tour.getCreatedAt(), ZoneId.systemDefault()))")
+    @Mapping(target = "hot", expression = "java(tour.isHot())")
     TourManagementDto toManagementDto(Tour tour);
+
+    @BeanMapping(ignoreByDefault = true)
+    @Mapping(target = "title")
+    @Mapping(target = "photoName")
+    void updateBasicInfo(TourManagementRequestDto dto, @MappingTarget Tour tour);
+
+    @BeanMapping(ignoreByDefault = true)
+    @Mapping(target = "description")
+    @Mapping(target = "pricePerNight")
+    @Mapping(target = "defaultDurationDays")
+    @Mapping(target = "maxAmountOfPeople")
+    @Mapping(target = "country")
+    @Mapping(target = "typeOfTour")
+    @Mapping(target = "typeOfTransfer")
+    @Mapping(target = "typeOfMealPlan")
+    @Mapping(target = "hotelRating")
+    @Mapping(target = "hot", expression = "java(Boolean.TRUE.equals(dto.getHot()))")
+    @Mapping(target = "hotDiscountPercentage", expression = "java(Boolean.TRUE.equals(dto.getHot()) ? dto.getHotDiscountPercentage() : null)")
+    @Mapping(target = "fixedStartDate", expression = "java(Boolean.TRUE.equals(dto.getHot()) ? dto.getFixedStartDate() : null)")
+    @Mapping(target = "fixedEndDate", expression = "java(Boolean.TRUE.equals(dto.getHot()) ? dto.getFixedEndDate() : null)")
+    void updateDetails(TourManagementRequestDto dto, @MappingTarget Tour tour);
 
 
 }

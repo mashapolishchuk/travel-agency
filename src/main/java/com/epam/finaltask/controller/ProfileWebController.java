@@ -1,6 +1,6 @@
 package com.epam.finaltask.controller;
 
-import com.epam.finaltask.dto.UserProfileDto;
+import com.epam.finaltask.dto.user.UserProfileDto;
 import com.epam.finaltask.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;

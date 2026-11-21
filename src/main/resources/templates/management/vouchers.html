@@ -134,6 +134,7 @@
 
                                 <!-- Перелік усіх статусів з Enum VoucherStatus -->
                                 <option th:each="stat : ${T(com.epam.finaltask.model.enums.VoucherStatus).values()}"
+                                        th:if="${stat != T(com.epam.finaltask.model.enums.VoucherStatus).PAID or voucher.status == T(com.epam.finaltask.model.enums.VoucherStatus).PAID}"
                                         th:value="${stat.name()}"
                                         th:text="${stat.name()}"
                                         th:selected="${stat == voucher.status}">

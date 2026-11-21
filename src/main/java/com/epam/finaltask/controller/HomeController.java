@@ -1,7 +1,7 @@
 package com.epam.finaltask.controller;
 
 
-import com.epam.finaltask.dto.TourFilterDto;
+import com.epam.finaltask.dto.tour.TourFilterDto;
 import com.epam.finaltask.model.enums.CountryType;
 import com.epam.finaltask.model.enums.HotelMealPlan;
 import com.epam.finaltask.model.enums.HotelRating;

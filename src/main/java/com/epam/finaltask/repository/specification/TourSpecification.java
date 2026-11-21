@@ -1,6 +1,6 @@
 package com.epam.finaltask.repository.specification;
 
-import com.epam.finaltask.dto.TourFilterDto;
+import com.epam.finaltask.dto.tour.TourFilterDto;
 import com.epam.finaltask.model.Tour;
 import jakarta.persistence.criteria.Predicate;
 import lombok.NoArgsConstructor;

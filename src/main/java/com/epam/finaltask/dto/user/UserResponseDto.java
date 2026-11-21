@@ -1,4 +1,4 @@
-package com.epam.finaltask.dto;
+package com.epam.finaltask.dto.user;
 
 
 import com.epam.finaltask.model.enums.UserRole;

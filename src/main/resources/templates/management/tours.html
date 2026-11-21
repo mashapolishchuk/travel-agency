@@ -74,7 +74,7 @@
                 <tbody class="border-top-0">
 
                 <tr th:if="${toursPage == null or #lists.isEmpty(toursPage.content)}">
-                    <td colspan="7" class="text-center py-5 text-muted">Турів не знайдено.</td>
+                    <td colspan="8" class="text-center py-5 text-muted">Турів не знайдено.</td>
                 </tr>
 
                 <tr th:each="tour : ${toursPage?.content}">
@@ -142,7 +142,6 @@
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрити"></button>
                     </div>
                     <div class="modal-body">
-
                         <div th:if="${tour.hasVouchers}" class="alert alert-warning small">
                             <i class="bi bi-lock-fill"></i>
                             На цей тур вже є ваучери, тому можна змінювати лише <b>назву</b> та <b>фото</b>.
@@ -168,7 +167,6 @@
                                 <textarea name="description" rows="3" class="form-control locked-field" required
                                           th:text="${tour.description}"></textarea>
                             </div>
-
 
                             <div class="col-md-4">
                                 <label class="form-label fw-semibold">Ціна за ніч</label>
@@ -276,6 +274,7 @@
                         <div class="form-check form-switch mb-3">
                             <input class="form-check-input hot-toggle" type="checkbox" name="hot" value="true"
                                    th:id="'hot-' + ${tour.id}" th:checked="${tour.hot}">
+                            <input type="hidden" name="hot" value="false">
                             <label class="form-check-label fw-semibold" th:for="'hot-' + ${tour.id}">
                                 Позначити як гарячий
                             </label>
@@ -349,6 +348,11 @@
     document.querySelectorAll('form[data-edit-form]').forEach(form => {
         if (form.dataset.hasVouchers === 'true') {
             form.querySelectorAll('.locked-field').forEach(el => el.disabled = true);
+
+            // Знімаємо disabled у момент сабміту, щоб браузер відправив актуальні значення полів у DTO
+            form.addEventListener('submit', () => {
+                form.querySelectorAll(':disabled').forEach(el => el.disabled = false);
+            });
         }
     });
 </script>

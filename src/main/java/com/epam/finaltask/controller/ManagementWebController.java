@@ -1,12 +1,15 @@
 package com.epam.finaltask.controller;
 
 
-import com.epam.finaltask.dto.TourCreateDto;
-import com.epam.finaltask.dto.TourManagementDto;
-import com.epam.finaltask.dto.TourManagementRequestDto;
-import com.epam.finaltask.dto.TourUpdateHotDto;
-import com.epam.finaltask.dto.UserResponseDto;
+import com.epam.finaltask.dto.tour.TourCreateDto;
+import com.epam.finaltask.dto.tour.TourManagementDto;
+import com.epam.finaltask.dto.tour.TourManagementRequestDto;
+import com.epam.finaltask.dto.tour.TourUpdateHotDto;
+import com.epam.finaltask.dto.user.UserResponseDto;
 import com.epam.finaltask.dto.voucher.VoucherFilterDto;
+import com.epam.finaltask.exception.TourNotFoundException;
+import com.epam.finaltask.exception.TourUpdateNotAllowedException;
+import com.epam.finaltask.exception.UserBlockedException;
 import com.epam.finaltask.model.enums.UserRole;
 import com.epam.finaltask.model.enums.VoucherStatus;
 import com.epam.finaltask.service.TourService;
@@ -119,9 +122,20 @@ public class ManagementWebController {
 
     @PatchMapping("/tours/{id}")
     public String changeInfoAboutTour(
-            @Valid TourManagementRequestDto tourManagementDto, BindingResult bindingResult
+            @Valid TourManagementRequestDto tourManagementDto, BindingResult bindingResult,
+            RedirectAttributes redirectAttributes
     ){
-        tourService.updateTourInfo(tourManagementDto);
+        if (bindingResult.hasErrors()) {
+            redirectAttributes.addFlashAttribute("errorMessage",
+                    bindingResult.getAllErrors().getFirst().getDefaultMessage());
+            return "redirect:/management/tours";
+        }
+        try {
+            tourService.updateTourInfo(tourManagementDto);
+            redirectAttributes.addFlashAttribute("successMessage", "Тур успішно оновлено");
+        } catch (TourUpdateNotAllowedException | TourNotFoundException | UserBlockedException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        }
         return "redirect:/management/tours";
     }
 

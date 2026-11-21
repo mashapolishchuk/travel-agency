@@ -1,6 +1,6 @@
 package com.epam.finaltask.service;
 
-import com.epam.finaltask.dto.RegisterRequestDto;
+import com.epam.finaltask.dto.user.RegisterRequestDto;
 import com.epam.finaltask.exception.EmailAlreadyExistsException;
 import com.epam.finaltask.mapper.UserMapper;
 import com.epam.finaltask.model.User;

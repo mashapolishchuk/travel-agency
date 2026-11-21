@@ -17,7 +17,7 @@ public interface ReviewRepository extends JpaRepository<Review, UUID> {
 
 
 
-    @Query("select count(v) > 0 from Voucher v where v.user.id = :userId and v.tour.id = :tourId")
+    @Query("select count(r) > 0 from Review r where r.user.id = :userId and r.tour.id = :tourId")
     boolean existsByUserIdAndTourId(
             @Param("userId") UUID userId,
             @Param("tourId") UUID tourId

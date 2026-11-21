@@ -1,7 +1,7 @@
 package com.epam.finaltask.controller;
 
 
-import com.epam.finaltask.dto.VoucherResponseDto;
+import com.epam.finaltask.dto.voucher.VoucherResponseDto;
 import com.epam.finaltask.service.UserService;
 import com.epam.finaltask.service.VoucherService;
 import lombok.RequiredArgsConstructor;

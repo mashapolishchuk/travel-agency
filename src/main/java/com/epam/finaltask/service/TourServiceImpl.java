@@ -1,13 +1,13 @@
 package com.epam.finaltask.service;
 
 import com.epam.finaltask.config.WktParser;
-import com.epam.finaltask.dto.TourCreateDto;
-import com.epam.finaltask.dto.TourDetailsDto;
-import com.epam.finaltask.dto.TourFilterDto;
-import com.epam.finaltask.dto.TourManagementDto;
-import com.epam.finaltask.dto.TourManagementRequestDto;
-import com.epam.finaltask.dto.TourResponseDto;
-import com.epam.finaltask.dto.TourUpdateHotDto;
+import com.epam.finaltask.dto.tour.TourCreateDto;
+import com.epam.finaltask.dto.tour.TourDetailsDto;
+import com.epam.finaltask.dto.tour.TourFilterDto;
+import com.epam.finaltask.dto.tour.TourManagementDto;
+import com.epam.finaltask.dto.tour.TourManagementRequestDto;
+import com.epam.finaltask.dto.tour.TourResponseDto;
+import com.epam.finaltask.dto.tour.TourUpdateHotDto;
 import com.epam.finaltask.exception.TourNotFoundException;
 import com.epam.finaltask.exception.TourUpdateNotAllowedException;
 import com.epam.finaltask.exception.UserBlockedException;
@@ -31,11 +31,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.math.BigDecimal;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
-
-import static java.util.Objects.isNull;
 
 @Service
 @RequiredArgsConstructor
@@ -82,38 +82,20 @@ public class TourServiceImpl implements TourService {
     public TourManagementDto updateTourInfo(TourManagementRequestDto tourRequestDto) {
         User user = userService.getUserByEmail();
         if (!user.isActive()) {
-            throw new RuntimeException("You are blocked so dont have a privilege to update info about tour");
+            throw new UserBlockedException("You are blocked and cannot update tours");
         }
         Tour tour = tourRepository.getTourById(tourRequestDto.getId())
-                .orElseThrow(() -> new RuntimeException("dont have this tour in bd"));
+                .orElseThrow(() -> new TourNotFoundException("Tour is not in db"));
 
         boolean hasVouchers = !tour.getVouchers().isEmpty();
+        if (hasVouchers && hasRestrictedChanges(tourRequestDto, tour)) {
+            throw new TourUpdateNotAllowedException(
+                    "The tour already has vouchers - only title and photo can be changed");
+        }
 
-         if (hasVouchers && hasRestrictedChanges(tourRequestDto)) {
-            throw new TourUpdateNotAllowedException("Such data cannot be changed");
-         }
-        tour.setTitle(tourRequestDto.getTitle());
-        tour.setPhotoName(tourRequestDto.getPhotoName());
+        tourMapper.updateBasicInfo(tourRequestDto, tour);
         if (!hasVouchers) {
-            tour.setDescription(tourRequestDto.getDescription());
-            tour.setPricePerNight(tourRequestDto.getPricePerNight());
-            tour.setDefaultDurationDays(tourRequestDto.getDefaultDurationDays());
-            tour.setMaxAmountOfPeople(tourRequestDto.getMaxAmountOfPeople());
-            tour.setCountry(tourRequestDto.getCountry());
-            tour.setTypeOfTour(tourRequestDto.getTypeOfTour());
-            tour.setTypeOfTransfer(tourRequestDto.getTypeOfTransfer());
-            tour.setTypeOfMealPlan(tourRequestDto.getTypeOfMealPlan());
-            tour.setHotelRating(tourRequestDto.getHotelRating());
-            tour.setHot(tourRequestDto.getHot());
-            if (tour.isHot()) {
-                tour.setHotDiscountPercentage(tourRequestDto.getHotDiscountPercentage());
-                tour.setFixedStartDate(tourRequestDto.getFixedStartDate());
-                tour.setFixedEndDate(tourRequestDto.getFixedEndDate());
-            }else {
-                tour.setHotDiscountPercentage(null);
-                tour.setFixedStartDate(null);
-                tour.setFixedEndDate(null);
-            }
+            tourMapper.updateDetails(tourRequestDto, tour);
         }
         return tourMapper.toManagementDto(tour);
     }
@@ -121,20 +103,27 @@ public class TourServiceImpl implements TourService {
     /**
      * Additional check in case user managed to manually update restricted field by enabling input fields
      */
-    private boolean hasRestrictedChanges(TourManagementRequestDto d) {
-        return !isNull(d.getDescription())
-                || !isNull(d.getPricePerNight())
-                || !isNull(d.getDefaultDurationDays())
-                || !isNull(d.getMaxAmountOfPeople())
-                || !isNull(d.getCountry())
-                || !isNull(d.getTypeOfTour())
-                || !isNull(d.getTypeOfTransfer())
-                || !isNull(d.getTypeOfMealPlan())
-                || !isNull(d.getHotelRating())
-                || !isNull(d.getHot())
-                || !isNull(d.getHotDiscountPercentage())
-                || !isNull(d.getFixedStartDate())
-                || !isNull(d.getFixedEndDate());
+    private boolean hasRestrictedChanges(TourManagementRequestDto d, Tour t) {
+        return !Objects.equals(d.getDescription(), t.getDescription())
+                || !sameAmount(d.getPricePerNight(), t.getPricePerNight())
+                || !Objects.equals(d.getDefaultDurationDays(), t.getDefaultDurationDays())
+                || !Objects.equals(d.getMaxAmountOfPeople(), t.getMaxAmountOfPeople())
+                || d.getCountry() != t.getCountry()
+                || d.getTypeOfTour() != t.getTypeOfTour()
+                || d.getTypeOfTransfer() != t.getTypeOfTransfer()
+                || d.getTypeOfMealPlan() != t.getTypeOfMealPlan()
+                || d.getHotelRating() != t.getHotelRating()
+                || Boolean.TRUE.equals(d.getHot()) != t.isHot()
+                || !Objects.equals(d.getFixedStartDate(), t.getFixedStartDate())
+                || !Objects.equals(d.getFixedEndDate(), t.getFixedEndDate())
+                || !sameAmount(d.getHotDiscountPercentage(), t.getHotDiscountPercentage());
+    }
+
+    private boolean sameAmount(BigDecimal a, BigDecimal b) {
+        if (a == null || b == null) {
+            return a == b;
+        }
+        return a.compareTo(b) == 0;
     }
 
     @Override
@@ -212,12 +201,7 @@ public class TourServiceImpl implements TourService {
     @Override
     @Transactional
     public TourManagementDto createTour(TourCreateDto dto) {
-        String currentUserEmail = SecurityUtil.getCurrentUserEmail();
-        if (userService.isBlocked(currentUserEmail)) {
-            throw new UserBlockedException("User is blocked, you cant do that");
-        }
         Tour tour = tourMapper.toEntity(dto);
-
         if (dto.getRoutePath() != null && !dto.getRoutePath().isBlank()) {
             Geometry geometryRoute = wktParser.parseWkt(dto.getRoutePath());
             tour.setRoutePath(geometryRoute);
