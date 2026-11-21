@@ -3,13 +3,11 @@ package com.epam.finaltask.controller;
 
 import com.epam.finaltask.dto.user.RegisterRequestDto;
 import com.epam.finaltask.security.JwtService;
+import com.epam.finaltask.security.SecurityUtil;
 import com.epam.finaltask.service.AuthService;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.ResponseCookie;
 import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.stereotype.Controller;
@@ -28,8 +26,6 @@ public class AuthWebController {
     private final AuthService authService;
     private final JwtService jwtService;
 
-    @Value("${application.security.jwt.cookie-secure:false}")
-    private boolean cookieSecure;
 
     @GetMapping("/login")
     public String showLoginPage(){
@@ -42,7 +38,7 @@ public class AuthWebController {
                         HttpServletResponse response) {
         try {
             String token = authService.login(email, password);
-            addAccessTokenCookie(response, token, Duration.ofMillis(jwtService.getExpirationMs()));
+            SecurityUtil.addAccessTokenCookie(response, token, Duration.ofMillis(jwtService.getExpirationMs()));
             return "redirect:/";
         } catch (DisabledException e) {
             return "redirect:/login?blocked";
@@ -53,7 +49,7 @@ public class AuthWebController {
 
     @PostMapping("/logout")
     public String logout(HttpServletResponse response) {
-        addAccessTokenCookie(response, "", Duration.ZERO);
+        SecurityUtil.addAccessTokenCookie(response, "", Duration.ZERO);
         return "redirect:/login?logout";
     }
 
@@ -83,15 +79,5 @@ public class AuthWebController {
         return "redirect:/login?registered=true";
     }
 
-    private void addAccessTokenCookie(HttpServletResponse response, String value, Duration maxAge) {
-        ResponseCookie cookie = ResponseCookie.from(JwtService.ACCESS_TOKEN_COOKIE, value)
-                .httpOnly(true)
-                .secure(cookieSecure)
-                .sameSite("Lax")
-                .path("/")
-                .maxAge(maxAge)
-                .build();
-        response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
-    }
 
 }

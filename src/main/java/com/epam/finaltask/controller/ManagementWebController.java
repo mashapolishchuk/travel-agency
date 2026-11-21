@@ -170,9 +170,15 @@ public class ManagementWebController {
 
     @PostMapping("/tours/new")
     public String addTour(
-            @Valid TourCreateDto tourRequestDto, BindingResult bindingResult
+            @Valid TourCreateDto tourRequestDto, BindingResult bindingResult,
+            Model model, RedirectAttributes redirectAttributes
     ){
+        if (bindingResult.hasErrors()) {
+            redirectAttributes.addFlashAttribute("errorMessage", "The invalid type of Geometry of the route path");
+            return "redirect:/management/tours";
+        }
         tourService.createTour(tourRequestDto);
+        redirectAttributes.addFlashAttribute("successMessage", "You have successfully added a new tour");
         return "redirect:/management/tours";
     }
 

@@ -5,6 +5,8 @@ import com.epam.finaltask.model.enums.HotelMealPlan;
 import com.epam.finaltask.model.enums.HotelRating;
 import com.epam.finaltask.model.enums.TourType;
 import com.epam.finaltask.model.enums.TransferType;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -16,5 +18,8 @@ public class TourFilterDto {
     private HotelMealPlan hotelMealPlan;
     private HotelRating hotelRating;
     private TransferType transferType;
+
+    @DecimalMin(value = "0.01", message = "Максимальна ціна має бути більшою за 0")
+    @Digits(integer = 8, fraction = 2)
     private BigDecimal maxPrice;
 }

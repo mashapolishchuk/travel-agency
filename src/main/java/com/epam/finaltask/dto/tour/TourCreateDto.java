@@ -1,5 +1,6 @@
 package com.epam.finaltask.dto.tour;
 
+import com.epam.finaltask.dto.RoutePathConstraint;
 import com.epam.finaltask.model.enums.CountryType;
 import com.epam.finaltask.model.enums.HotelMealPlan;
 import com.epam.finaltask.model.enums.HotelRating;
@@ -65,6 +66,7 @@ public class TourCreateDto {
     @Size(max = 255, message = "Назва фото не довша за 255 символів")
     private String photoName;
 
+    @RoutePathConstraint
     private String routePath;
 
     private Boolean isHot = false;
