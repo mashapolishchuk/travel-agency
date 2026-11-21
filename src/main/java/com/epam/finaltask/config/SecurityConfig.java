@@ -30,18 +30,8 @@ public class SecurityConfig {
                                                    UserDetailsService userDetailsService) {
         JwtAuthenticationFilter jwtAuthenticationFilter = new JwtAuthenticationFilter(jwtService, userDetailsService);
 
-//        CookieCsrfTokenRepository cookieCsrfTokenRepository = CookieCsrfTokenRepository.withHttpOnlyFalse();
-//        cookieCsrfTokenRepository.setCookiePath("/");
-//        CsrfTokenRequestAttributeHandler csrfRequestHandler = new CsrfTokenRequestAttributeHandler();
-//        csrfRequestHandler.setCsrfRequestAttributeName(null);
-
         http
-                .csrf(csrf ->
-                        csrf.disable()
-//                                .csrfTokenRepository(cookieCsrfTokenRepository)
-//                                .csrfTokenRequestHandler(csrfRequestHandler)
-                                )
-
+                .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .formLogin(AbstractHttpConfigurer::disable)
                 .httpBasic(AbstractHttpConfigurer::disable)
@@ -75,7 +65,6 @@ public class SecurityConfig {
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
-
     }
 
     @Bean
@@ -87,5 +76,4 @@ public class SecurityConfig {
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
-
 }
