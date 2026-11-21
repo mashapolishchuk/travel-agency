@@ -33,6 +33,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.Map;
 import java.util.UUID;
 
 @Controller
@@ -43,6 +44,7 @@ public class ManagementWebController {
     private final VoucherService voucherService;
     private final TourService tourService;
     private final UserService userService;
+    private final FormErrorFlash formErrorFlash;
 
 
     @GetMapping("/vouchers")
@@ -123,11 +125,12 @@ public class ManagementWebController {
     @PatchMapping("/tours/{id}")
     public String changeInfoAboutTour(
             @Valid TourManagementRequestDto tourManagementDto, BindingResult bindingResult,
+            @RequestParam Map<String, String> formData,
             RedirectAttributes redirectAttributes
     ){
         if (bindingResult.hasErrors()) {
-            redirectAttributes.addFlashAttribute("errorMessage",
-                    bindingResult.getAllErrors().getFirst().getDefaultMessage());
+            formErrorFlash.add(redirectAttributes, bindingResult, formData,
+                    "editTourForm-" + tourManagementDto.getId());
             return "redirect:/management/tours";
         }
         try {
@@ -143,8 +146,14 @@ public class ManagementWebController {
     @PatchMapping("/tours/{id}/hot")
     public String changeTourHotStatus(
             @PathVariable("id") UUID id,
-            @Valid TourUpdateHotDto tourUpdateHotDto, BindingResult bindingResult
+            @Valid TourUpdateHotDto tourUpdateHotDto, BindingResult bindingResult,
+            @RequestParam Map<String, String> formData,
+            RedirectAttributes redirectAttributes
             ){
+        if (bindingResult.hasErrors()) {
+            formErrorFlash.add(redirectAttributes, bindingResult, formData, "hotTourForm-" + id);
+            return "redirect:/management/tours";
+        }
         tourService.updateHotStatus(id, tourUpdateHotDto);
         return "redirect:/management/tours";
     }
@@ -162,7 +171,10 @@ public class ManagementWebController {
 
 
     @GetMapping("/tours/new")
-    public String showAddTourPage(){
+    public String showAddTourPage(Model model){
+        if (!model.containsAttribute("tourCreateDto")) {
+            model.addAttribute("tourCreateDto", new TourCreateDto());
+        }
         return "management/add-tour";
     }
 
@@ -170,12 +182,11 @@ public class ManagementWebController {
 
     @PostMapping("/tours/new")
     public String addTour(
-            @Valid TourCreateDto tourRequestDto, BindingResult bindingResult,
-            Model model, RedirectAttributes redirectAttributes
+            @Valid @ModelAttribute("tourCreateDto") TourCreateDto tourRequestDto, BindingResult bindingResult,
+            RedirectAttributes redirectAttributes
     ){
         if (bindingResult.hasErrors()) {
-            redirectAttributes.addFlashAttribute("errorMessage", "The invalid type of Geometry of the route path");
-            return "redirect:/management/tours";
+            return "management/add-tour";
         }
         tourService.createTour(tourRequestDto);
         redirectAttributes.addFlashAttribute("successMessage", "You have successfully added a new tour");

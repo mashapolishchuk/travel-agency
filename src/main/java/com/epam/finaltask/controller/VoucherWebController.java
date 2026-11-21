@@ -6,8 +6,8 @@ import com.epam.finaltask.service.VoucherService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.ModelMap;
 import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.Map;
 import java.util.UUID;
 
 @Controller
@@ -22,12 +23,14 @@ import java.util.UUID;
 @RequestMapping("/vouchers")
 public class VoucherWebController {
     private final VoucherService voucherService;
+    private final FormErrorFlash formErrorFlash;
 
     @PostMapping("/book")
     public String bookTour(@Valid @ModelAttribute BookVoucherDto bookVoucherDto, BindingResult bindingResult,
-                           RedirectAttributes redirectAttributes, ModelMap modelMap){
+                           @RequestParam Map<String, String> formData,
+                           RedirectAttributes redirectAttributes){
         if (bindingResult.hasErrors()){
-            modelMap.addAttribute("error", "Перевірте дані форми");
+            formErrorFlash.add(redirectAttributes, bindingResult, formData, "bookingForm");
             return "redirect:/tours/" + bookVoucherDto.getTourId();
         }
         try {

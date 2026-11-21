@@ -83,6 +83,7 @@
                         </div>
                     </div>
                 </div>
+                <div class="invalid-feedback d-none text-center mb-3" data-error-for="datesValid"></div>
                 <div class="text-center">
                     <button type="button" id="openConfirmModalBtn" class="btn btn-primary btn-lg px-5">Відправити заявку</button>
                 </div>
@@ -145,7 +146,7 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <!-- Зміни action на ендпоінт, де твій контролер ловитиме відгук -->
-            <form th:action="@{/reviews}" method="post">
+            <form th:action="@{/reviews}" method="post" id="reviewForm" novalidate>
                 <!-- Передаємо ID туру приховано -->
                 <input type="hidden" name="tourId" th:value="${tour.id}">
 
@@ -371,10 +372,7 @@
     });
 </script>
 
-
-
-
-
+<th:block th:replace="~{fragments/form-errors :: script}"></th:block>
 
 </body>
 </html>

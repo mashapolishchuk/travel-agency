@@ -20,7 +20,7 @@ public class TourUpdateHotDto {
     private LocalDate fixedEndDate;
 
 
-    @AssertTrue(message = "Для гарячого туру знижка та фіксовані дати обов'язкові!")
+    @AssertTrue(message = "{tour.hot.invalid}")
     public boolean isHotDataValid(){
         if (!hot) return true;
         return fixedStartDate != null

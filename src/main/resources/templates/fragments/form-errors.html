@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--
+    Підсвічує помилки валідації по полях після redirect.
+    Контролер передає flash-атрибути fieldErrors, formData, errorForm (id форми) через FormErrorFlash.
+    Підключати після bootstrap.bundle.js і після скриптів сторінки.
+    Для помилок, що не належать одному полю (напр. hotDataValid), у формі ставимо
+    <div class="invalid-feedback d-none" data-error-for="hotDataValid"></div>.
+-->
+<th:block th:fragment="script">
+    <script th:if="${fieldErrors != null}" th:inline="javascript">
+        document.addEventListener('DOMContentLoaded', function () {
+            const errors = /*[[${fieldErrors}]]*/ {};
+            const values = /*[[${formData}]]*/ {};
+            const form = document.getElementById(/*[[${errorForm}]]*/ '');
+            if (!form) return;
+
+            const field = name => form.querySelector('[name="' + name + '"]:not([type="hidden"])');
+
+            Object.entries(values || {}).forEach(([name, value]) => {
+                const el = field(name);
+                if (!el) return;
+                if (el.type === 'checkbox') {
+                    el.checked = value === 'true';
+                    el.dispatchEvent(new Event('change'));
+                } else {
+                    el.value = value;
+                }
+            });
+
+            const unplaced = [];
+            Object.entries(errors).forEach(([name, message]) => {
+                const holder = form.querySelector('[data-error-for="' + name + '"]');
+                if (holder) {
+                    holder.textContent = message;
+                    holder.classList.remove('d-none');
+                    holder.classList.add('d-block');
+                    return;
+                }
+                const el = field(name);
+                if (!el) {
+                    unplaced.push(message);
+                    return;
+                }
+                el.classList.add('is-invalid');
+                const feedback = document.createElement('div');
+                feedback.className = 'invalid-feedback d-block';
+                feedback.textContent = message;
+                (el.closest('.input-group') || el).insertAdjacentElement('afterend', feedback);
+            });
+
+            if (unplaced.length) {
+                const alert = document.createElement('div');
+                alert.className = 'alert alert-danger small';
+                alert.textContent = unplaced.join(' ');
+                form.prepend(alert);
+            }
+
+            const modal = form.closest('.modal');
+            if (modal) {
+                new bootstrap.Modal(modal).show();
+            } else {
+                form.scrollIntoView({behavior: 'smooth', block: 'center'});
+            }
+        });
+    </script>
+</th:block>
+</body>
+</html>

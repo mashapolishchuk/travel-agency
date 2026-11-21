@@ -15,7 +15,7 @@ import java.lang.annotation.Target;
 @Target(ElementType.FIELD)
 @Retention(RetentionPolicy.RUNTIME)
 public @interface RoutePathConstraint {
-    String message() default "Invalid geometry types: Only point or linestring is applicable here";
+    String message() default "{tour.routePath.invalid}";
     Class<?>[] groups() default {};
     Class<? extends Payload>[] payload() default {};
 }

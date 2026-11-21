@@ -19,7 +19,14 @@ public class RoutePathValidator implements ConstraintValidator<RoutePathConstrai
 
     @Override
     public boolean isValid(String value, ConstraintValidatorContext context) {
-        Geometry geometry = wktParser.parseWkt(value);
-        return geometry instanceof LineString || geometry instanceof Point;
+        if (value == null || value.isBlank()) {
+            return true;
+        }
+        try {
+            Geometry geometry = wktParser.parseWkt(value);
+            return geometry instanceof LineString || geometry instanceof Point;
+        } catch (RuntimeException e) {
+            return false;
+        }
     }
 }

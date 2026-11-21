@@ -10,33 +10,33 @@
 <div class="card shadow-sm p-4" style="max-width: 500px; width: 100%;">
     <h3 class="text-center mb-4 fw-bold">Створення акаунту</h3>
 
-      <form th:action="@{/register}" th:object="${user}" method="post">
+      <form th:action="@{/register}" th:object="${user}" method="post" novalidate>
 
         <div class="row g-3 mb-3">
 
             <div class="col-md-6">
                 <label class="form-label small text-muted">Ім'я</label>
-                <input type="text" class="form-control" th:field="*{firstName}" placeholder="Наприклад, Марія">
-                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('firstName')}" th:errors="*{firstName}"></div>
+                <input type="text" class="form-control" th:field="*{firstName}" th:errorclass="is-invalid" placeholder="Наприклад, Марія">
+                <div class="invalid-feedback" th:errors="*{firstName}"></div>
             </div>
 
             <div class="col-md-6">
                 <label class="form-label small text-muted">Прізвище</label>
-                <input type="text" class="form-control" th:field="*{lastName}" placeholder="Наприклад, Поліщук">
-                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('lastName')}" th:errors="*{lastName}"></div>
+                <input type="text" class="form-control" th:field="*{lastName}" th:errorclass="is-invalid" placeholder="Наприклад, Поліщук">
+                <div class="invalid-feedback" th:errors="*{lastName}"></div>
             </div>
         </div>
 
         <div class="mb-3">
             <label class="form-label small text-muted">Email</label>
-            <input type="email" class="form-control" th:field="*{email}" placeholder="your@email.com">
-            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+            <input type="email" class="form-control" th:field="*{email}" th:errorclass="is-invalid" placeholder="your@email.com">
+            <div class="invalid-feedback" th:errors="*{email}"></div>
         </div>
 
         <div class="mb-3">
             <label class="form-label small text-muted">Номер телефону</label>
-           <input type="tel" class="form-control" th:field="*{phoneNumber}" placeholder="+380671234567">
-            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('phoneNumber')}" th:errors="*{phoneNumber}"></div>
+           <input type="tel" class="form-control" th:field="*{phoneNumber}" th:errorclass="is-invalid" placeholder="+380671234567">
+            <div class="invalid-feedback" th:errors="*{phoneNumber}"></div>
             <div class="form-text small text-muted" th:unless="${#fields.hasErrors('phoneNumber')}">
                 У міжнародному форматі (починається з +)
             </div>
@@ -44,14 +44,15 @@
 
         <div class="mb-4">
             <label class="form-label small text-muted">Пароль</label>
-            <input type="password" class="form-control" th:field="*{password}">
-            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+            <input type="password" class="form-control" th:field="*{password}" th:errorclass="is-invalid">
+            <div class="invalid-feedback" th:errors="*{password}"></div>
         </div>
 
         <div class="mb-4">
-            <label class="form-label small text-muted">Пароль</label>
-            <input type="password" class="form-control" th:field="*{confirmPassword}">
-            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></div>
+            <label class="form-label small text-muted">Повторіть пароль</label>
+            <input type="password" class="form-control" th:field="*{confirmPassword}" th:classappend="${#fields.hasErrors('passwordsMatch')} ? 'is-invalid'" th:errorclass="is-invalid">
+            <div class="invalid-feedback" th:errors="*{confirmPassword}"></div>
+            <div class="invalid-feedback" th:errors="*{passwordsMatch}"></div>
         </div>
 
         <button type="submit" class="btn btn-primary w-100 mb-3">Зареєструватися</button>

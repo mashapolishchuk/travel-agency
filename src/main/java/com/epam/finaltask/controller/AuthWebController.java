@@ -1,6 +1,7 @@
 package com.epam.finaltask.controller;
 
 
+import com.epam.finaltask.dto.user.LoginRequestDto;
 import com.epam.finaltask.dto.user.RegisterRequestDto;
 import com.epam.finaltask.security.JwtService;
 import com.epam.finaltask.security.SecurityUtil;
@@ -16,7 +17,6 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 
 import java.time.Duration;
 
@@ -28,16 +28,20 @@ public class AuthWebController {
 
 
     @GetMapping("/login")
-    public String showLoginPage(){
+    public String showLoginPage(Model model){
+        model.addAttribute("loginForm", new LoginRequestDto());
         return "auth/login";
     }
 
     @PostMapping("/login")
-    public String login(@RequestParam("email") String email,
-                        @RequestParam("password") String password,
+    public String login(@Valid @ModelAttribute("loginForm") LoginRequestDto loginForm,
+                        BindingResult bindingResult,
                         HttpServletResponse response) {
+        if (bindingResult.hasErrors()) {
+            return "auth/login";
+        }
         try {
-            String token = authService.login(email, password);
+            String token = authService.login(loginForm.getEmail(), loginForm.getPassword());
             SecurityUtil.addAccessTokenCookie(response, token, Duration.ofMillis(jwtService.getExpirationMs()));
             return "redirect:/";
         } catch (DisabledException e) {
@@ -61,12 +65,7 @@ public class AuthWebController {
     }
 
     @PostMapping("/register")
-    public String registerNewUser(@Valid @ModelAttribute RegisterRequestDto registerRequestDto, BindingResult bindingResult,
-                                  Model model){
-        model.addAttribute("user", registerRequestDto);
-        if (!registerRequestDto.getPassword().equals(registerRequestDto.getConfirmPassword())){
-            bindingResult.rejectValue("confirmPassword", "error.user", "Паролі не збігаються");
-        }
+    public String registerNewUser(@Valid @ModelAttribute("user") RegisterRequestDto registerRequestDto, BindingResult bindingResult){
         if (bindingResult.hasErrors()) {
             return "auth/register";
         }

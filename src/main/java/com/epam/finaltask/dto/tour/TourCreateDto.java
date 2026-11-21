@@ -28,42 +28,42 @@ import java.time.LocalDate;
 @AllArgsConstructor
 public class TourCreateDto {
 
-    @NotBlank(message = "Назва туру обов'язкова")
-    @Size(max = 255, message = "Назва не довша за 255 символів")
+    @NotBlank(message = "{tour.title.required}")
+    @Size(max = 255, message = "{tour.title.size}")
     private String title;
 
-    @NotBlank(message = "Опис туру обов'язковий")
+    @NotBlank(message = "{tour.description.required}")
     private String description;
 
-    @NotNull(message = "Ціна за ніч обов'язкова")
-    @DecimalMin(value = "0.01", message = "Ціна має бути більшою за 0")
-    @Digits(integer = 8, fraction = 2, message = "Ціна: до 8 цифр і 2 знаки після коми")
+    @NotNull(message = "{tour.price.required}")
+    @DecimalMin(value = "0.01", message = "{tour.price.min}")
+    @Digits(integer = 8, fraction = 2, message = "{tour.price.digits}")
     private BigDecimal pricePerNight;
 
-    @NotNull(message = "Тривалість обов'язкова")
-    @Min(value = 1, message = "Тривалість щонайменше 1 день")
+    @NotNull(message = "{tour.duration.required}")
+    @Min(value = 1, message = "{tour.duration.min}")
     private Integer defaultDurationDays;
 
-    @NotNull(message = "Макс. кількість осіб обов'язкова")
-    @Min(value = 1, message = "Щонайменше 1 особа")
+    @NotNull(message = "{tour.people.required}")
+    @Min(value = 1, message = "{tour.people.min}")
     private Integer maxAmountOfPeople;
 
-    @NotNull(message = "Країна обов'язкова")
+    @NotNull(message = "{tour.country.required}")
     private CountryType country;
 
-    @NotNull(message = "Тип туру обов'язковий")
+    @NotNull(message = "{tour.type.required}")
     private TourType typeOfTour;
 
-    @NotNull(message = "Тип трансферу обов'язковий")
+    @NotNull(message = "{tour.transfer.required}")
     private TransferType typeOfTransfer;
 
-    @NotNull(message = "Тип харчування обов'язковий")
+    @NotNull(message = "{tour.meal.required}")
     private HotelMealPlan typeOfMealPlan;
 
-    @NotNull(message = "Зірковість готелю обов'язкова")
+    @NotNull(message = "{tour.rating.required}")
     private HotelRating hotelRating;
 
-    @Size(max = 255, message = "Назва фото не довша за 255 символів")
+    @Size(max = 255, message = "{tour.photo.size}")
     private String photoName;
 
     @RoutePathConstraint
@@ -71,15 +71,15 @@ public class TourCreateDto {
 
     private Boolean isHot = false;
 
-    @DecimalMin(value = "0.01", message = "Знижка має бути більшою за 0")
-    @DecimalMax(value = "100", message = "Знижка не більша за 100")
-    @Digits(integer = 3, fraction = 2, message = "Знижка: до 2 знаків після коми")
+    @DecimalMin(value = "0.01", message = "{tour.discount.min}")
+    @DecimalMax(value = "100", message = "{tour.discount.max}")
+    @Digits(integer = 3, fraction = 2, message = "{tour.discount.digits}")
     private BigDecimal hotDiscountPercentage;
 
     private LocalDate fixedStartDate;
     private LocalDate fixedEndDate;
 
-    @AssertTrue(message = "Для гарячого туру потрібні знижка та обидві дати, початок не пізніше завершення")
+    @AssertTrue(message = "{tour.hot.invalid}")
     public boolean isHotDataValid() {
         if (!Boolean.TRUE.equals(isHot)) {
             return true;

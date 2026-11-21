@@ -136,6 +136,7 @@
         <div sec:authorize="hasRole('ADMIN')" class="modal fade" th:id="'editTour-' + ${tour.id}" tabindex="-1" aria-hidden="true">
             <div class="modal-dialog modal-lg modal-dialog-scrollable">
                 <form class="modal-content" th:action="@{/management/tours/{id}(id=${tour.id})}" th:method="patch"
+                      th:id="'editTourForm-' + ${tour.id}" novalidate
                       th:attr="data-has-vouchers=${tour.hasVouchers}" data-edit-form>
                     <div class="modal-header">
                         <h5 class="modal-title">Редагування туру</h5>
@@ -252,6 +253,7 @@
                                 <input type="date" name="fixedEndDate" class="form-control hot-input locked-field"
                                        th:value="${tour.fixedEndDate}">
                             </div>
+                            <div class="col-12 invalid-feedback d-none" data-error-for="hotDataValid"></div>
                         </div>
                     </div>
                     <div class="modal-footer">
@@ -265,7 +267,8 @@
         <!-- Гарячий тур (ADMIN і MANAGER) -->
         <div class="modal fade" th:id="'hotTour-' + ${tour.id}" tabindex="-1" aria-hidden="true">
             <div class="modal-dialog">
-                <form class="modal-content" th:action="@{/management/tours/{id}/hot(id=${tour.id})}" th:method="patch">
+                <form class="modal-content" th:action="@{/management/tours/{id}/hot(id=${tour.id})}" th:method="patch"
+                      th:id="'hotTourForm-' + ${tour.id}" novalidate>
                     <div class="modal-header">
                         <h5 class="modal-title">Гарячий тур: <span th:text="${tour.title}"></span></h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрити"></button>
@@ -297,6 +300,7 @@
                             </div>
                         </div>
                         <div class="form-text mt-2">Для гарячого туру знижка та обидві дати обов'язкові.</div>
+                        <div class="invalid-feedback d-none mt-2" data-error-for="hotDataValid"></div>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-light" data-bs-dismiss="modal">Скасувати</button>
@@ -356,5 +360,6 @@
         }
     });
 </script>
+<th:block th:replace="~{fragments/form-errors :: script}"></th:block>
 </body>
 </html>
