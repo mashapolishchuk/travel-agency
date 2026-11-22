@@ -3,6 +3,7 @@ package com.epam.finaltask.controller;
 
 import com.epam.finaltask.dto.user.LoginRequestDto;
 import com.epam.finaltask.dto.user.RegisterRequestDto;
+import com.epam.finaltask.exception.EmailAlreadyExistsException;
 import com.epam.finaltask.security.JwtService;
 import com.epam.finaltask.security.SecurityUtil;
 import com.epam.finaltask.service.AuthService;
@@ -71,7 +72,7 @@ public class AuthWebController {
         }
         try{
             authService.register(registerRequestDto);
-        }catch (RuntimeException exception){
+        }catch (EmailAlreadyExistsException exception){
             bindingResult.rejectValue("email", "error.user", exception.getMessage());
             return "auth/register";
         }

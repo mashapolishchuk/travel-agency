@@ -33,12 +33,7 @@ public class VoucherWebController {
             formErrorFlash.add(redirectAttributes, bindingResult, formData, "bookingForm");
             return "redirect:/tours/" + bookVoucherDto.getTourId();
         }
-        try {
-            voucherService.createVoucher(bookVoucherDto);
-        } catch (RuntimeException e) {
-            redirectAttributes.addFlashAttribute("error", e.getMessage());
-            return "redirect:/tours/" + bookVoucherDto.getTourId();
-        }
+        voucherService.createVoucher(bookVoucherDto);
         return "redirect:/my-vouchers";
     }
 
@@ -47,12 +42,8 @@ public class VoucherWebController {
     public String payForVoucher(@PathVariable("id") UUID id,
                                 RedirectAttributes redirectAttributes
     ){
-        try {
-            voucherService.payVoucher(id);
-            redirectAttributes.addFlashAttribute("successMessage", "Ваучер успішно оплачено!");
-        } catch (RuntimeException e) {
-            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
-        }
+        voucherService.payVoucher(id);
+        redirectAttributes.addFlashAttribute("successMessage", "Ваучер успішно оплачено!");
         return "redirect:/my-vouchers";
     }
 

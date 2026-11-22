@@ -27,19 +27,18 @@ public class ProfileWebController {
     }
 
     @GetMapping
-    public String getProfilePage(
-            Model model){
+    public String getProfilePage(){
         return "user/profile";
     }
 
 
     @PostMapping("/top-up")
     public String topUpBalance(
-            @RequestParam("amount")BigDecimal amount,
+            @RequestParam("amount") BigDecimal amount,
             RedirectAttributes redirectAttributes
     ){
         userService.topUpBalance(amount);
-        redirectAttributes.addFlashAttribute("success", "Баланс поповнено на " + amount);
+        redirectAttributes.addFlashAttribute("successMessage", "Баланс поповнено на " + amount);
         return "redirect:/profile";
     }
 

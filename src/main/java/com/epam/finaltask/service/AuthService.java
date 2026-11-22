@@ -40,10 +40,6 @@ public class AuthService {
         userRepository.save(user);
     }
 
-    /**
-     * @throws org.springframework.security.core.AuthenticationException якщо облікові дані невірні
-     *                                                                   або акаунт заблокований
-     */
     public String login(String email, String password) {
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(email, password));

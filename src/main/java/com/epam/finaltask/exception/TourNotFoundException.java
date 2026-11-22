@@ -1,8 +1,10 @@
 package com.epam.finaltask.exception;
 
 
-public class TourNotFoundException extends RuntimeException {
+import org.springframework.http.HttpStatus;
+
+public class TourNotFoundException extends BusinessException {
     public TourNotFoundException(String message) {
-        super(message);
+        super(message, HttpStatus.NOT_FOUND);
     }
 }

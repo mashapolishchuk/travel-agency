@@ -1,7 +1,9 @@
 package com.epam.finaltask.exception;
 
-public class VoucherNotFoundException extends RuntimeException {
+import org.springframework.http.HttpStatus;
+
+public class VoucherNotFoundException extends BusinessException {
     public VoucherNotFoundException(String message) {
-        super(message);
+        super(message, HttpStatus.NOT_FOUND);
     }
 }

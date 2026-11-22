@@ -1,7 +1,9 @@
 package com.epam.finaltask.exception;
 
-public class UserBlockedException extends RuntimeException {
+import org.springframework.http.HttpStatus;
+
+public class UserBlockedException extends BusinessException {
     public UserBlockedException(String message) {
-        super(message);
+        super(message, HttpStatus.FORBIDDEN);
     }
 }

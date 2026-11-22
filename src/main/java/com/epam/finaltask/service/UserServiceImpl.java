@@ -2,7 +2,9 @@ package com.epam.finaltask.service;
 
 import com.epam.finaltask.dto.user.UserProfileDto;
 import com.epam.finaltask.dto.user.UserResponseDto;
+import com.epam.finaltask.exception.InvalidAmountException;
 import com.epam.finaltask.exception.UserNotFoundException;
+import com.epam.finaltask.exception.UserStatusChangeNotAllowedException;
 import com.epam.finaltask.mapper.UserMapper;
 import com.epam.finaltask.model.User;
 import com.epam.finaltask.model.enums.UserRole;
@@ -36,7 +38,7 @@ public class UserServiceImpl implements UserService {
     public User getUserByEmail() {
         String email = SecurityUtil.getCurrentUserEmail();
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new IllegalStateException("User not found: " + email));
+                .orElseThrow(() -> new UserNotFoundException("User is not found"));
         return user;
     }
 
@@ -46,7 +48,7 @@ public class UserServiceImpl implements UserService {
     public UserProfileDto getUserProfileByEmail() {
         String email = SecurityUtil.getCurrentUserEmail();
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new IllegalStateException("User not found: " + email));
+                .orElseThrow(() -> new UserNotFoundException("User is not found"));
         return userMapper.toProfileDto(user);
     }
 
@@ -56,7 +58,7 @@ public class UserServiceImpl implements UserService {
         User user = userRepository.findByEmail(SecurityUtil.getCurrentUserEmail())
                 .orElseThrow(() -> new UserNotFoundException("The user is not found"));
         if (amount.compareTo(BigDecimal.ZERO) <= 0){
-            throw new RuntimeException("not enough money to top up, must be > 0");
+            throw new InvalidAmountException("not enough money to top up, must be > 0");
         }
 
         BigDecimal newBalance = user.getBalance().add(amount);
@@ -67,7 +69,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public Boolean isBlocked(String email) {
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("dont have such user in db"));
+                .orElseThrow(() -> new UserNotFoundException("User is not found"));
         return !user.isActive();
     }
 
@@ -92,12 +94,12 @@ public class UserServiceImpl implements UserService {
     public UserResponseDto changeUserStatus(UUID id, boolean active) {
         String currentUserEmail = SecurityUtil.getCurrentUserEmail();
         User userToChangeStatus = userRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("user not found"));
+                .orElseThrow(() -> new UserNotFoundException("User is not found"));
         if (userToChangeStatus.getEmail().equals(currentUserEmail)) {
-            throw new RuntimeException("you cannot block yourself");
+            throw new UserStatusChangeNotAllowedException("you cannot block yourself");
         }
         if (userToChangeStatus.getRole() == UserRole.ADMIN) {
-            throw new RuntimeException("you cannot block admin");
+            throw new UserStatusChangeNotAllowedException("you cannot block admin");
         }
         userToChangeStatus.setActive(active);
         return userMapper.toResponseDto(userToChangeStatus);

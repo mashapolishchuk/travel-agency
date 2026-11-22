@@ -42,7 +42,7 @@ public class HomeController {
 
 
     @GetMapping("/about-us")
-    public String showAboutUsPage(Model model){
+    public String showAboutUsPage(){
         return "tours/about-us";
     }
 

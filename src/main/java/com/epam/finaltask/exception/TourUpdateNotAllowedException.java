@@ -1,7 +1,9 @@
 package com.epam.finaltask.exception;
 
-public class TourUpdateNotAllowedException extends RuntimeException {
+import org.springframework.http.HttpStatus;
+
+public class TourUpdateNotAllowedException extends BusinessException {
     public TourUpdateNotAllowedException(String message) {
-        super(message);
+        super(message, HttpStatus.CONFLICT);
     }
 }

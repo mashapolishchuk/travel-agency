@@ -3,6 +3,8 @@ package com.epam.finaltask.service;
 
 import com.epam.finaltask.dto.review.ReviewRequestDto;
 import com.epam.finaltask.dto.review.ReviewResponseDto;
+import com.epam.finaltask.exception.ReviewAlreadyExistsException;
+import com.epam.finaltask.exception.ReviewNotAllowedException;
 import com.epam.finaltask.mapper.ReviewMapper;
 import com.epam.finaltask.model.Review;
 import com.epam.finaltask.model.User;
@@ -31,10 +33,10 @@ public class ReviewServiceImpl implements ReviewService {
         User user = userService.getUserByEmail();
 
         if (reviewRepository.existsByUserIdAndTourId(user.getId(), reviewDto.getTourId())) {
-            throw new IllegalStateException("Ви вже залишили відгук на цей тур");
+            throw new ReviewAlreadyExistsException("Ви вже залишили відгук на цей тур");
         }
         if (!voucherService.hasCompletedPaidVoucher(email, reviewDto.getTourId())) {
-            throw new IllegalStateException("Відгук можна залишити лише після завершення подорожі з оплаченою путівкою");
+            throw new ReviewNotAllowedException("Відгук можна залишити лише після завершення подорожі з оплаченою путівкою");
         }
 
         Review review = new Review();

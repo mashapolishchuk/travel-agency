@@ -7,9 +7,6 @@ import com.epam.finaltask.dto.tour.TourManagementRequestDto;
 import com.epam.finaltask.dto.tour.TourUpdateHotDto;
 import com.epam.finaltask.dto.user.UserResponseDto;
 import com.epam.finaltask.dto.voucher.VoucherFilterDto;
-import com.epam.finaltask.exception.TourNotFoundException;
-import com.epam.finaltask.exception.TourUpdateNotAllowedException;
-import com.epam.finaltask.exception.UserBlockedException;
 import com.epam.finaltask.model.enums.UserRole;
 import com.epam.finaltask.model.enums.VoucherStatus;
 import com.epam.finaltask.service.TourService;
@@ -55,7 +52,8 @@ public class ManagementWebController {
             RedirectAttributes redirectAttributes
     ) {
         if (bindingResult.hasErrors()) {
-            redirectAttributes.addFlashAttribute("error", bindingResult.getFieldError());return "redirect:/management/vouchers";
+            redirectAttributes.addFlashAttribute("errorMessage", bindingResult.getFieldError().getDefaultMessage());
+            return "redirect:/management/vouchers";
         }
         model.addAttribute("vouchersPage", voucherService.getAllVouchers(voucherFilterDto, pageable));
         model.addAttribute("pendingCount", voucherService.countByStatus(VoucherStatus.PENDING));
@@ -96,12 +94,8 @@ public class ManagementWebController {
             @RequestParam("active") boolean active,
             RedirectAttributes redirectAttributes
     ) {
-        try {
-            userService.changeUserStatus(id, active);
-            redirectAttributes.addFlashAttribute("success", "Статус користувача оновлено");
-        } catch (RuntimeException e) {
-            redirectAttributes.addFlashAttribute("error", e.getMessage());
-        }
+        userService.changeUserStatus(id, active);
+        redirectAttributes.addFlashAttribute("successMessage", "Статус користувача оновлено");
         return "redirect:/management/users";
     }
 
@@ -133,12 +127,8 @@ public class ManagementWebController {
                     "editTourForm-" + tourManagementDto.getId());
             return "redirect:/management/tours";
         }
-        try {
-            tourService.updateTourInfo(tourManagementDto);
-            redirectAttributes.addFlashAttribute("successMessage", "Тур успішно оновлено");
-        } catch (TourUpdateNotAllowedException | TourNotFoundException | UserBlockedException e) {
-            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
-        }
+        tourService.updateTourInfo(tourManagementDto);
+        redirectAttributes.addFlashAttribute("successMessage", "Тур успішно оновлено");
         return "redirect:/management/tours";
     }
 
@@ -192,12 +182,4 @@ public class ManagementWebController {
         redirectAttributes.addFlashAttribute("successMessage", "You have successfully added a new tour");
         return "redirect:/management/tours";
     }
-
-
-
-
-
-
-
-
 }

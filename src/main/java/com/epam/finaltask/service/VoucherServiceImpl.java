@@ -4,6 +4,10 @@ import com.epam.finaltask.dto.voucher.AdminVoucherDto;
 import com.epam.finaltask.dto.voucher.BookVoucherDto;
 import com.epam.finaltask.dto.voucher.VoucherFilterDto;
 import com.epam.finaltask.dto.voucher.VoucherResponseDto;
+import com.epam.finaltask.exception.InsufficientBalanceException;
+import com.epam.finaltask.exception.VoucherAccessDeniedException;
+import com.epam.finaltask.exception.VoucherNotFoundException;
+import com.epam.finaltask.exception.VoucherStatusChangeNotAllowedException;
 import com.epam.finaltask.mapper.TourMapper;
 import com.epam.finaltask.mapper.UserMapper;
 import com.epam.finaltask.mapper.VoucherMapper;
@@ -72,12 +76,12 @@ public class VoucherServiceImpl implements VoucherService {
     @Transactional
     public VoucherResponseDto changeVoucherStatus(UUID idOfVoucher, VoucherStatus voucherStatus) {
         if (voucherStatus.equals(VoucherStatus.PAID)) {
-            throw new IllegalStateException("you cannot switch to Paid");
+            throw new VoucherStatusChangeNotAllowedException("you cannot switch to Paid");
         }
         Voucher voucher = voucherRepository.findById(idOfVoucher)
-                .orElseThrow(() -> new RuntimeException("dont have such voucher"));
+                .orElseThrow(() -> new VoucherNotFoundException("Voucher is not found"));
         if (voucher.getStatus() == VoucherStatus.PAID) {
-            throw new IllegalStateException("Статус оплаченої путівки змінювати не можна");
+            throw new VoucherStatusChangeNotAllowedException("Статус оплаченої путівки змінювати не можна");
         }
         voucher.setStatus(voucherStatus);
         return voucherMapper.toDto(voucher);
@@ -95,17 +99,17 @@ public class VoucherServiceImpl implements VoucherService {
         String emailOfTheUser = SecurityUtil.getCurrentUserEmail();
         User user = userService.getUserByEmail();
         Voucher voucher = voucherRepository.findByIdForUpdate(voucherId)
-                .orElseThrow(() -> new RuntimeException("dont have such a voucher"));
+                .orElseThrow(() -> new VoucherNotFoundException("Voucher is not found"));
 
         if (!voucher.getUser().getEmail().equals(emailOfTheUser)) {
-            throw new RuntimeException("Ви не можете оплатити чужу путівку!");
+            throw new VoucherAccessDeniedException("Ви не можете оплатити чужу путівку!");
         }
         if (voucher.getStatus() != VoucherStatus.REGISTERED) {
-            throw new IllegalStateException("Цю путівку вже не можна оплатити");
+            throw new VoucherStatusChangeNotAllowedException("Цю путівку вже не можна оплатити");
         }
 
         if (user.getBalance().compareTo(voucher.getFinalPrice()) < 0){
-            throw new RuntimeException("Top up balance");
+            throw new InsufficientBalanceException("Top up balance");
         }
         user.setBalance(user.getBalance().subtract(voucher.getFinalPrice()));
         voucher.setStatus(VoucherStatus.PAID);
@@ -155,6 +159,4 @@ public class VoucherServiceImpl implements VoucherService {
         return voucherRepository.findAll(VoucherSpecification.withFilter(voucherFilterDto), safe)
                 .map(voucherMapper::toAdminDto);
     }
-
-
 }

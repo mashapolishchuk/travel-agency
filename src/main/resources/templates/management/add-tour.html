@@ -27,10 +27,7 @@
         </a>
     </div>
 
-    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
-        <span th:text="${errorMessage}"></span>
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Закрити"></button>
-    </div>
+    <th:block th:replace="~{fragments/flash-messages :: alerts}"></th:block>
 
     <div class="card shadow-sm border-0">
         <div class="card-body p-4">
