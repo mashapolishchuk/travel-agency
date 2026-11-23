@@ -10,6 +10,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 import java.util.Objects;
 
@@ -33,6 +34,8 @@ public class RegisterRequestDto {
     @Email(message = "{user.email.invalid}")
     private String email;
 
+
+    @ToString.Exclude
     @NotBlank(message = "{user.password.required}")
     @Pattern(
             regexp = "^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[@#$%^&+=!])(?=\\S+$).{8,64}$",
@@ -45,6 +48,7 @@ public class RegisterRequestDto {
     @Pattern(regexp = "^\\+[1-9]\\d{1,14}$", message = "{user.phone.pattern}")
     private String phoneNumber;
 
+    @ToString.Exclude
     @NotBlank(message = "{user.confirmPassword.required}")
     private String confirmPassword;
 

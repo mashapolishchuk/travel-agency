@@ -1,0 +1,101 @@
+package com.epam.finaltask.aspect;
+
+
+import jakarta.servlet.ServletRequest;
+import jakarta.servlet.ServletResponse;
+import org.aspectj.lang.ProceedingJoinPoint;
+import org.aspectj.lang.annotation.Around;
+import org.aspectj.lang.annotation.Aspect;
+import org.aspectj.lang.annotation.Pointcut;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+
+import java.security.Principal;
+import java.util.Arrays;
+import java.util.stream.Collectors;
+
+
+@Aspect
+@Component
+public class LoggingAspect {
+
+
+
+
+    @Pointcut("within(com.epam.finaltask.service..*)  && !within(com.epam.finaltask.service.AuthService)")
+    public void serviceLayer() {}
+
+    @Pointcut("within(com.epam.finaltask.controller..*) || within(com.epam.finaltask.restcontroller..*)")
+    public void controllerLayer() {}
+
+
+
+
+    @Around("serviceLayer()")
+    public Object logServiceMethods(ProceedingJoinPoint joinPoint) throws Throwable {
+        Logger targetLogger = LoggerFactory.getLogger(joinPoint.getTarget().getClass());
+        String methodName = joinPoint.getSignature().getName();
+
+        if (targetLogger.isDebugEnabled()) {
+            targetLogger.debug("-> {}() with args = [{}]", methodName, joinPoint.getArgs());
+        }
+        long startTime = System.currentTimeMillis();
+        try {
+            Object result = joinPoint.proceed();
+            long executionTime = System.currentTimeMillis() - startTime;
+
+            if (targetLogger.isDebugEnabled()) {
+                targetLogger.debug("<- {}(), execution time: {}ms", methodName, executionTime);
+            }
+            return result;
+        }catch (Throwable ex) {
+            long executionTime = System.currentTimeMillis() - startTime;
+            targetLogger.warn("<! {} with args = [{}] failed after {} ms", methodName, joinPoint.getArgs(), executionTime);
+            throw ex;
+        }
+    }
+
+
+    @Around("controllerLayer()")
+    public Object logControllerMethods(ProceedingJoinPoint joinPoint) throws Throwable {
+        Logger targetLogger = LoggerFactory.getLogger(joinPoint.getTarget().getClass());
+        String methodName = joinPoint.getSignature().getName();
+        String args = formatMethodArgs(joinPoint.getArgs());
+        if (targetLogger.isDebugEnabled()) {
+            targetLogger.debug("-> {}() with args = [{}]", methodName, args);
+        }
+        Object viewResult = joinPoint.proceed();
+
+        if (targetLogger.isDebugEnabled()) {
+            targetLogger.debug("<- {}() returned = '{}'", methodName, viewResult);
+        }
+
+        return viewResult;
+    }
+
+    private String formatMethodArgs(Object[] args) {
+        if (args == null || args.length == 0){
+            return "";
+        }
+        return Arrays.stream(args)
+                .map(arg -> {
+                    if (arg == null) return "null";
+                    if (arg instanceof Model) return "[Model]";
+                    if (arg instanceof BindingResult br) return "[BindingResult: errors=" + br.hasErrors() + "]";
+                    if (arg instanceof ServletRequest) return "[HttpServletRequest]";
+                    if (arg instanceof ServletResponse) return "[HttpServletResponse]";
+                    if (arg instanceof Principal p) return "[Principal: " + p.getName() + "]";
+                    return arg.toString();
+                })
+                .collect(Collectors.joining(", "));
+
+    }
+
+
+
+
+
+}
