@@ -11,9 +11,11 @@ import com.epam.finaltask.model.User;
 import com.epam.finaltask.repository.ReviewRepository;
 import com.epam.finaltask.security.SecurityUtil;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class ReviewServiceImpl implements ReviewService {
@@ -45,6 +47,9 @@ public class ReviewServiceImpl implements ReviewService {
         review.setUser(user);
         review.setTour(tourService.getTourById(reviewDto.getTourId()));
 
-        return reviewMapper.toDto(reviewRepository.save(review));
+        Review savedReview = reviewRepository.save(review);
+        log.info("Review created: reviewId={}, tourId={}, userId={}, stars={}",
+                savedReview.getId(), reviewDto.getTourId(), user.getId(), savedReview.getAmountOfStars());
+        return reviewMapper.toDto(savedReview);
     }
 }

@@ -1,6 +1,7 @@
 package com.epam.finaltask.config;
 
 
+import com.epam.finaltask.exception.InvalidRoutePathException;
 import lombok.RequiredArgsConstructor;
 import org.locationtech.jts.geom.Geometry;
 import org.locationtech.jts.io.ParseException;
@@ -22,7 +23,7 @@ public class WktParser {
         try {
             geometry = wktReaderProvider.getObject().read(wkt);
         } catch (ParseException e) {
-            throw new RuntimeException(e);
+            throw new InvalidRoutePathException("Invalid route path format (WKT expected)", e);
         }
         return geometry;
     }

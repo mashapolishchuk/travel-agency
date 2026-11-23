@@ -19,6 +19,7 @@ import com.epam.finaltask.repository.VoucherRepository;
 import com.epam.finaltask.repository.specification.VoucherSpecification;
 import com.epam.finaltask.security.SecurityUtil;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -33,6 +34,7 @@ import java.util.List;
 import java.util.UUID;
 
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class VoucherServiceImpl implements VoucherService {
@@ -62,14 +64,18 @@ public class VoucherServiceImpl implements VoucherService {
     @Transactional
     public VoucherResponseDto createVoucher(BookVoucherDto voucherDto){
         User user = userService.getUserByEmail();
-        Tour tour = tourService.reserveSeats(voucherDto.getTourId(), voucherDto.getAmountOfPeople());
+        Tour tour = tourService.reserveSeats(voucherDto.getTourId(), user.getId(), voucherDto.getAmountOfPeople());
         BigDecimal finalPrice = computeVoucherPrice(voucherDto, tour);
         Voucher voucher = voucherMapper.toEntity(voucherDto);
         voucher.setUser(user);
         voucher.setTour(tour);
         voucher.setFinalPrice(finalPrice);
         voucher.setStatus(VoucherStatus.PENDING);
-        return voucherMapper.toDto(voucherRepository.save(voucher));
+        Voucher savedVoucher = voucherRepository.save(voucher);
+        log.info("Voucher created: voucherId={}, tourId={}, userId={}, people={}, price={}, status={}",
+                savedVoucher.getId(), tour.getId(), user.getId(), voucherDto.getAmountOfPeople(),
+                savedVoucher.getFinalPrice(), savedVoucher.getStatus());
+        return voucherMapper.toDto(savedVoucher);
     }
 
     @Override
@@ -83,7 +89,9 @@ public class VoucherServiceImpl implements VoucherService {
         if (voucher.getStatus() == VoucherStatus.PAID) {
             throw new VoucherStatusChangeNotAllowedException("Статус оплаченої путівки змінювати не можна");
         }
+        VoucherStatus oldStatus = voucher.getStatus();
         voucher.setStatus(voucherStatus);
+        log.info("Voucher status changed: voucherId={}, {} -> {}", idOfVoucher, oldStatus, voucherStatus);
         return voucherMapper.toDto(voucher);
     }
 
@@ -113,6 +121,8 @@ public class VoucherServiceImpl implements VoucherService {
         }
         user.setBalance(user.getBalance().subtract(voucher.getFinalPrice()));
         voucher.setStatus(VoucherStatus.PAID);
+        log.info("Voucher paid: voucherId={}, userId={}, amount={}, remainingBalance={}",
+                voucherId, user.getId(), voucher.getFinalPrice(), user.getBalance());
 
         return voucherMapper.toDto(voucher);
     }

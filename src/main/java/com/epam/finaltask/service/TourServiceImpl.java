@@ -22,6 +22,7 @@ import com.epam.finaltask.repository.ReviewRepository;
 import com.epam.finaltask.repository.TourRepository;
 import com.epam.finaltask.repository.specification.TourSpecification;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.locationtech.jts.geom.Geometry;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -36,6 +37,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class TourServiceImpl implements TourService {
@@ -95,6 +97,7 @@ public class TourServiceImpl implements TourService {
         if (!hasVouchers) {
             tourMapper.updateDetails(tourRequestDto, tour);
         }
+        log.info("Tour updated: tourId={}, userId={}, fullUpdate={}", tour.getId(), user.getId(), !hasVouchers);
         return tourMapper.toManagementDto(tour);
     }
 
@@ -145,7 +148,7 @@ public class TourServiceImpl implements TourService {
 
     @Override
     @Transactional
-    public Tour reserveSeats(UUID tourId, int amountOfPeople) {
+    public Tour reserveSeats(UUID tourId, UUID userId, int amountOfPeople) {
         Tour tour = tourRepository.findWithLockById(tourId)
                 .orElseThrow(() -> new TourNotFoundException("Тур не знайдений"));
         if (!tour.isAvailable()) {
@@ -155,6 +158,8 @@ public class TourServiceImpl implements TourService {
             throw new TourCapacityExceededException("Amount of people exceeds the max amount for this tour");
         }
         tour.setMaxAmountOfPeople(tour.getMaxAmountOfPeople() - amountOfPeople);
+        log.info("Reserved {} seats for tourId={} by userId={} (remaining seats={})",
+                amountOfPeople, tourId, userId, tour.getMaxAmountOfPeople());
         return tour;
     }
 
@@ -184,6 +189,8 @@ public class TourServiceImpl implements TourService {
             tour.setHotDiscountPercentage(null);
             tour.setHot(false);
         }
+        log.info("Tour hot status updated: tourId={}, hot={}, discountPercentage={}",
+                tourId, tour.isHot(), tour.getHotDiscountPercentage());
         return tourMapper.toManagementDto(tour);
     }
 
@@ -193,6 +200,7 @@ public class TourServiceImpl implements TourService {
         Tour tour = tourRepository.getTourById(tourId)
                 .orElseThrow(() -> new TourNotFoundException("Tour is not in db"));
         tour.setAvailable(status);
+        log.info("Tour availability changed: tourId={}, available={}", tourId, status);
         return tourMapper.toManagementDto(tour);
     }
 
@@ -204,8 +212,10 @@ public class TourServiceImpl implements TourService {
             Geometry geometryRoute = wktParser.parseWkt(dto.getRoutePath());
             tour.setRoutePath(geometryRoute);
         }
-        tourRepository.save(tour);
-        return tourMapper.toManagementDto(tour);
+        Tour savedTour = tourRepository.save(tour);
+        log.info("Tour created: tourId={}, pricePerNight={}, maxAmountOfPeople={}",
+                savedTour.getId(), savedTour.getPricePerNight(), savedTour.getMaxAmountOfPeople());
+        return tourMapper.toManagementDto(savedTour);
     }
 
 

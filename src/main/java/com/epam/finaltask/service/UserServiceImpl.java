@@ -12,6 +12,7 @@ import com.epam.finaltask.repository.UserRepository;
 import com.epam.finaltask.repository.specification.UserSpecification;
 import com.epam.finaltask.security.SecurityUtil;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -25,6 +26,7 @@ import java.util.List;
 import java.util.UUID;
 
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
@@ -58,11 +60,12 @@ public class UserServiceImpl implements UserService {
         User user = userRepository.findByEmail(SecurityUtil.getCurrentUserEmail())
                 .orElseThrow(() -> new UserNotFoundException("The user is not found"));
         if (amount.compareTo(BigDecimal.ZERO) <= 0){
-            throw new InvalidAmountException("not enough money to top up, must be > 0");
+            throw new InvalidAmountException("Not enough money to top up, must be > 0");
         }
 
         BigDecimal newBalance = user.getBalance().add(amount);
         user.setBalance(newBalance);
+        log.info("Balance topped up: userId={}, amount={}, newBalance={}", user.getId(), amount, newBalance);
         return newBalance;
     }
 
@@ -102,6 +105,7 @@ public class UserServiceImpl implements UserService {
             throw new UserStatusChangeNotAllowedException("you cannot block admin");
         }
         userToChangeStatus.setActive(active);
+        log.info("User status changed: userId={}, active={}", id, active);
         return userMapper.toResponseDto(userToChangeStatus);
     }
 

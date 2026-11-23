@@ -81,14 +81,14 @@ public class LoggingAspect {
             return "";
         }
         return Arrays.stream(args)
-                .map(arg -> {
-                    if (arg == null) return "null";
-                    if (arg instanceof Model) return "[Model]";
-                    if (arg instanceof BindingResult br) return "[BindingResult: errors=" + br.hasErrors() + "]";
-                    if (arg instanceof ServletRequest) return "[HttpServletRequest]";
-                    if (arg instanceof ServletResponse) return "[HttpServletResponse]";
-                    if (arg instanceof Principal p) return "[Principal: " + p.getName() + "]";
-                    return arg.toString();
+                .map(arg -> switch (arg) {
+                    case null -> "null";
+                    case Model ignored -> "[Model]";
+                    case BindingResult br -> "[BindingResult: errors=" + br.hasErrors() + "]";
+                    case ServletRequest ignored -> "[HttpServletRequest]";
+                    case ServletResponse ignored -> "[HttpServletResponse]";
+                    case Principal p -> "[Principal: " + p.getName() + "]";
+                    default -> arg.toString();
                 })
                 .collect(Collectors.joining(", "));
 

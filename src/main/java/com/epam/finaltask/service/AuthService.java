@@ -8,6 +8,7 @@ import com.epam.finaltask.model.enums.UserRole;
 import com.epam.finaltask.repository.UserRepository;
 import com.epam.finaltask.security.JwtService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -17,6 +18,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 
+
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class AuthService {
@@ -37,7 +40,8 @@ public class AuthService {
         user.setActive(true);
         user.setBalance(BigDecimal.ZERO);
         user.setRole(UserRole.USER);
-        userRepository.save(user);
+        User savedUser = userRepository.save(user);
+        log.info("User registered: userId={}, role={}", savedUser.getId(), savedUser.getRole());
     }
 
     public String login(String email, String password) {

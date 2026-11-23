@@ -12,4 +12,9 @@ public abstract class BusinessException extends RuntimeException {
         super(message);
         this.status = status;
     }
+
+    protected BusinessException(String message, HttpStatus status, Throwable cause) {
+        super(message, cause);
+        this.status = status;
+    }
 }
