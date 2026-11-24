@@ -1,64 +1,66 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Реєстрація | Travel Agency</title>
+    <title th:text="#{auth.register.title} + ' | ' + #{common.appName}"></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body class="bg-light d-flex align-items-center justify-content-center min-vh-100">
 
+<div class="position-absolute top-0 end-0 p-4">
+    <th:block th:replace="~{fragments/language-switcher :: switcher}"></th:block>
+</div>
+
 <div class="card shadow-sm p-4" style="max-width: 500px; width: 100%;">
-    <h3 class="text-center mb-4 fw-bold">Створення акаунту</h3>
+    <h3 class="text-center mb-4 fw-bold" th:text="#{auth.register.heading}"></h3>
 
       <form th:action="@{/register}" th:object="${user}" method="post" novalidate>
 
         <div class="row g-3 mb-3">
 
             <div class="col-md-6">
-                <label class="form-label small text-muted">Ім'я</label>
-                <input type="text" class="form-control" th:field="*{firstName}" th:errorclass="is-invalid" placeholder="Наприклад, Марія">
+                <label class="form-label small text-muted" th:text="#{auth.register.firstName}"></label>
+                <input type="text" class="form-control" th:field="*{firstName}" th:errorclass="is-invalid">
                 <div class="invalid-feedback" th:errors="*{firstName}"></div>
             </div>
 
             <div class="col-md-6">
-                <label class="form-label small text-muted">Прізвище</label>
-                <input type="text" class="form-control" th:field="*{lastName}" th:errorclass="is-invalid" placeholder="Наприклад, Поліщук">
+                <label class="form-label small text-muted" th:text="#{auth.register.lastName}"></label>
+                <input type="text" class="form-control" th:field="*{lastName}" th:errorclass="is-invalid">
                 <div class="invalid-feedback" th:errors="*{lastName}"></div>
             </div>
         </div>
 
         <div class="mb-3">
-            <label class="form-label small text-muted">Email</label>
-            <input type="email" class="form-control" th:field="*{email}" th:errorclass="is-invalid" placeholder="your@email.com">
+            <label class="form-label small text-muted" th:text="#{auth.register.email}"></label>
+            <input type="email" class="form-control" th:field="*{email}" th:errorclass="is-invalid">
             <div class="invalid-feedback" th:errors="*{email}"></div>
         </div>
 
         <div class="mb-3">
-            <label class="form-label small text-muted">Номер телефону</label>
-           <input type="tel" class="form-control" th:field="*{phoneNumber}" th:errorclass="is-invalid" placeholder="+380671234567">
+            <label class="form-label small text-muted" th:text="#{auth.register.phone}"></label>
+           <input type="tel" class="form-control" th:field="*{phoneNumber}" th:errorclass="is-invalid">
             <div class="invalid-feedback" th:errors="*{phoneNumber}"></div>
-            <div class="form-text small text-muted" th:unless="${#fields.hasErrors('phoneNumber')}">
-                У міжнародному форматі (починається з +)
-            </div>
+            <div class="form-text small text-muted" th:unless="${#fields.hasErrors('phoneNumber')}" th:text="#{auth.register.phoneHint}"></div>
         </div>
 
         <div class="mb-4">
-            <label class="form-label small text-muted">Пароль</label>
+            <label class="form-label small text-muted" th:text="#{auth.register.password}"></label>
             <input type="password" class="form-control" th:field="*{password}" th:errorclass="is-invalid">
             <div class="invalid-feedback" th:errors="*{password}"></div>
         </div>
 
         <div class="mb-4">
-            <label class="form-label small text-muted">Повторіть пароль</label>
+            <label class="form-label small text-muted" th:text="#{auth.register.confirmPassword}"></label>
             <input type="password" class="form-control" th:field="*{confirmPassword}" th:classappend="${#fields.hasErrors('passwordsMatch')} ? 'is-invalid'" th:errorclass="is-invalid">
             <div class="invalid-feedback" th:errors="*{confirmPassword}"></div>
             <div class="invalid-feedback" th:errors="*{passwordsMatch}"></div>
         </div>
 
-        <button type="submit" class="btn btn-primary w-100 mb-3">Зареєструватися</button>
+        <button type="submit" class="btn btn-primary w-100 mb-3" th:text="#{auth.register.submit}"></button>
 
         <div class="text-center small">
-            Вже маєте акаунт? <a th:href="@{/login}">Увійти</a>
+            <span th:text="#{auth.register.haveAccount}"></span> <a th:href="@{/login}" th:text="#{auth.register.signIn}"></a>
         </div>
     </form>
 </div>

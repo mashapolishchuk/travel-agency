@@ -73,7 +73,7 @@ public class AuthWebController {
         try{
             authService.register(registerRequestDto);
         }catch (EmailAlreadyExistsException exception){
-            bindingResult.rejectValue("email", "error.user", exception.getMessage());
+            bindingResult.rejectValue("email", "error.business.email.exists");
             return "auth/register";
         }
         return "redirect:/login?registered=true";

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Створення туру | Адмінка</title>
+    <title th:text="#{management.addTour.title} + ' | ' + #{common.appName}"></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -14,16 +14,16 @@
 
 <div th:replace="~{fragments/navbar :: nav}">
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark p-3">
-        <div class="container"><a class="navbar-brand" href="#">TravelAgency | Адмінка</a></div>
+        <div class="container"><a class="navbar-brand" href="#">TravelAgency</a></div>
     </nav>
 </div>
 
 <main class="container my-5 flex-grow-1">
 
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2 class="fw-bold mb-0">Створити новий тур</h2>
+        <h2 class="fw-bold mb-0" th:text="#{management.addTour.heading}"></h2>
         <a th:href="@{/management/tours}" class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left"></i> Назад до списку
+            <i class="bi bi-arrow-left"></i> <span th:text="#{management.addTour.backToList}"></span>
         </a>
     </div>
 
@@ -34,32 +34,32 @@
             <form th:action="@{/management/tours/new}" th:object="${tourCreateDto}" method="post" id="addTourForm" novalidate>
 
                 <div th:if="${#fields.hasErrors('*')}" class="alert alert-danger" role="alert"
-                     th:text="#{validation.form.invalid}">Перевірте правильність заповнення форми</div>
+                     th:text="#{validation.form.invalid}"></div>
 
                 <!-- ОСНОВНА ІНФОРМАЦІЯ -->
-                <h5 class="fw-semibold pb-2 mb-3 border-bottom">Основна інформація</h5>
+                <h5 class="fw-semibold pb-2 mb-3 border-bottom" th:text="#{management.addTour.section.basic}"></h5>
                 <div class="row g-3 mb-4">
                     <div class="col-12">
-                        <label class="form-label fw-semibold" for="title">Назва туру <span class="text-danger">*</span></label>
+                        <label class="form-label fw-semibold" for="title"><span th:text="#{management.addTour.field.title}"></span> <span class="text-danger">*</span></label>
                         <input type="text" id="title" th:field="*{title}" th:errorclass="is-invalid" class="form-control" required
-                               placeholder="Наприклад: Романтичний Париж">
+                               th:placeholder="#{management.addTour.field.titlePlaceholder}">
                         <div class="invalid-feedback" th:errors="*{title}"></div>
                     </div>
                     <div class="col-12">
-                        <label class="form-label fw-semibold" for="description">Опис туру <span class="text-danger">*</span></label>
+                        <label class="form-label fw-semibold" for="description"><span th:text="#{management.addTour.field.description}"></span> <span class="text-danger">*</span></label>
                         <textarea id="description" th:field="*{description}" th:errorclass="is-invalid" rows="5" class="form-control" required></textarea>
                         <div class="invalid-feedback" th:errors="*{description}"></div>
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label fw-semibold" for="country">Країна <span class="text-danger">*</span></label>
+                        <label class="form-label fw-semibold" for="country"><span th:text="#{management.addTour.field.country}"></span> <span class="text-danger">*</span></label>
                         <select id="country" th:field="*{country}" th:errorclass="is-invalid" class="form-select" required>
                             <option th:each="e : ${T(com.epam.finaltask.model.enums.CountryType).values()}"
-                                    th:value="${e.name()}" th:text="${e.displayName}"></option>
+                                    th:value="${e.name()}" th:text="#{|enum.country.${e.name()}|}"></option>
                         </select>
                         <div class="invalid-feedback" th:errors="*{country}"></div>
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label fw-semibold" for="photoName">Назва фото файлу / URL</label>
+                        <label class="form-label fw-semibold" for="photoName" th:text="#{management.addTour.field.photoName}"></label>
                         <input type="text" id="photoName" th:field="*{photoName}" th:errorclass="is-invalid" class="form-control"
                                placeholder="paris_tour_1.jpg">
                         <div class="invalid-feedback" th:errors="*{photoName}"></div>
@@ -67,81 +67,78 @@
                 </div>
 
                 <!-- ДЕТАЛІ ТА ЦІНИ -->
-                <h5 class="fw-semibold pb-2 mb-3 border-bottom">Деталі та ціни</h5>
+                <h5 class="fw-semibold pb-2 mb-3 border-bottom" th:text="#{management.addTour.section.details}"></h5>
                 <div class="row g-3 mb-4">
                     <div class="col-md-4">
-                        <label class="form-label fw-semibold" for="pricePerNight">Ціна за ніч ($) <span class="text-danger">*</span></label>
+                        <label class="form-label fw-semibold" for="pricePerNight"><span th:text="#{management.addTour.field.pricePerNight}"></span> <span class="text-danger">*</span></label>
                         <input type="number" step="0.01" min="0.01" id="pricePerNight" th:field="*{pricePerNight}"
                                th:errorclass="is-invalid" class="form-control" required>
                         <div class="invalid-feedback" th:errors="*{pricePerNight}"></div>
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label fw-semibold" for="defaultDurationDays">Тривалість за зам. (днів) <span class="text-danger">*</span></label>
+                        <label class="form-label fw-semibold" for="defaultDurationDays"><span th:text="#{management.addTour.field.duration}"></span> <span class="text-danger">*</span></label>
                         <input type="number" min="1" id="defaultDurationDays" th:field="*{defaultDurationDays}"
                                th:errorclass="is-invalid" class="form-control" required>
                         <div class="invalid-feedback" th:errors="*{defaultDurationDays}"></div>
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label fw-semibold" for="maxAmountOfPeople">Макс. кількість осіб <span class="text-danger">*</span></label>
+                        <label class="form-label fw-semibold" for="maxAmountOfPeople"><span th:text="#{management.addTour.field.maxPeople}"></span> <span class="text-danger">*</span></label>
                         <input type="number" min="1" id="maxAmountOfPeople" th:field="*{maxAmountOfPeople}"
                                th:errorclass="is-invalid" class="form-control" required>
                         <div class="invalid-feedback" th:errors="*{maxAmountOfPeople}"></div>
                     </div>
 
                     <div class="col-md-4">
-                        <label class="form-label fw-semibold" for="typeOfTour">Тип туру <span class="text-danger">*</span></label>
+                        <label class="form-label fw-semibold" for="typeOfTour"><span th:text="#{management.addTour.field.tourType}"></span> <span class="text-danger">*</span></label>
                         <select id="typeOfTour" th:field="*{typeOfTour}" th:errorclass="is-invalid" class="form-select" required>
                             <option th:each="e : ${T(com.epam.finaltask.model.enums.TourType).values()}"
-                                    th:value="${e.name()}" th:text="${e.displayName}"></option>
+                                    th:value="${e.name()}" th:text="#{|enum.tourType.${e.name()}|}"></option>
                         </select>
                         <div class="invalid-feedback" th:errors="*{typeOfTour}"></div>
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label fw-semibold" for="typeOfMealPlan">Тип харчування <span class="text-danger">*</span></label>
+                        <label class="form-label fw-semibold" for="typeOfMealPlan"><span th:text="#{management.addTour.field.mealPlan}"></span> <span class="text-danger">*</span></label>
                         <select id="typeOfMealPlan" th:field="*{typeOfMealPlan}" th:errorclass="is-invalid" class="form-select" required>
                             <option th:each="e : ${T(com.epam.finaltask.model.enums.HotelMealPlan).values()}"
-                                    th:value="${e.name()}" th:text="${e.displayName}"></option>
+                                    th:value="${e.name()}" th:text="#{|enum.mealPlan.${e.name()}|}"></option>
                         </select>
                         <div class="invalid-feedback" th:errors="*{typeOfMealPlan}"></div>
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label fw-semibold" for="hotelRating">Зірковість готелю <span class="text-danger">*</span></label>
+                        <label class="form-label fw-semibold" for="hotelRating"><span th:text="#{management.addTour.field.hotelRating}"></span> <span class="text-danger">*</span></label>
                         <select id="hotelRating" th:field="*{hotelRating}" th:errorclass="is-invalid" class="form-select" required>
                             <option th:each="e : ${T(com.epam.finaltask.model.enums.HotelRating).values()}"
-                                    th:value="${e.name()}" th:text="${e.displayName}"></option>
+                                    th:value="${e.name()}" th:text="#{|enum.hotelRating.${e.name()}|}"></option>
                         </select>
                         <div class="invalid-feedback" th:errors="*{hotelRating}"></div>
                     </div>
 
                     <div class="col-md-4">
-                        <label class="form-label fw-semibold" for="typeOfTransfer">Тип трансферу <span class="text-danger">*</span></label>
+                        <label class="form-label fw-semibold" for="typeOfTransfer"><span th:text="#{management.addTour.field.transfer}"></span> <span class="text-danger">*</span></label>
                         <select id="typeOfTransfer" th:field="*{typeOfTransfer}" th:errorclass="is-invalid" class="form-select" required>
                             <option th:each="e : ${T(com.epam.finaltask.model.enums.TransferType).values()}"
-                                    th:value="${e.name()}" th:text="${e.displayName}"></option>
+                                    th:value="${e.name()}" th:text="#{|enum.transfer.${e.name()}|}"></option>
                         </select>
                         <div class="invalid-feedback" th:errors="*{typeOfTransfer}"></div>
                     </div>
                 </div>
 
                 <!-- МАРШРУТ -->
-                <h5 class="fw-semibold pb-2 mb-3 border-bottom">Маршрут</h5>
+                <h5 class="fw-semibold pb-2 mb-3 border-bottom" th:text="#{management.addTour.section.route}"></h5>
                 <div class="row g-3 mb-4">
                     <div class="col-12">
-                        <label class="form-label fw-semibold">Маршрут на карті</label>
+                        <label class="form-label fw-semibold" th:text="#{management.addTour.field.routeOnMap}"></label>
                         <div id="routeMap" class="border rounded" style="height: 400px;"></div>
                         <input type="hidden" id="routePath" th:field="*{routePath}">
                         <div class="d-flex justify-content-between align-items-start mt-2">
-                            <div class="form-text">
-                                Намалюйте лінію маршруту інструментами зліва. Можна залишити порожнім.
-                                Зберігається як WKT (SRID 4326).
-                            </div>
+                            <div class="form-text" th:text="#{management.addTour.route.hint}"></div>
                             <button type="button" class="btn btn-sm btn-outline-secondary" id="clearRoute">
-                                <i class="bi bi-trash"></i> Очистити
+                                <i class="bi bi-trash"></i> <span th:text="#{management.addTour.route.clear}"></span>
                             </button>
                         </div>
                         <textarea id="routeWktPreview" class="form-control mt-2" rows="2"
                                   th:classappend="${#fields.hasErrors('routePath')} ? 'is-invalid'"
-                                  placeholder="POINT(31.0 48.5) або LINESTRING(...)"></textarea>
+                                  th:placeholder="#{management.addTour.route.wktPlaceholder}"></textarea>
                         <div class="invalid-feedback" th:errors="*{routePath}"></div>
                     </div>
                 </div>
@@ -151,27 +148,23 @@
                     <div class="form-check form-switch">
                         <input class="form-check-input hot-toggle" type="checkbox" name="isHot" value="true" id="isHot"
                                th:checked="${tourCreateDto.isHot != null and tourCreateDto.isHot}">
-                        <label class="form-check-label fw-bold text-danger" for="isHot">
-                            Зробити тур "Гарячим" (Фіксовані дати)
-                        </label>
-                        <div class="small text-warning-emphasis">
-                            Якщо вибрано, користувачі не зможуть обирати власні дати, а ціна буде знижена.
-                        </div>
+                        <label class="form-check-label fw-bold text-danger" for="isHot" th:text="#{management.addTour.hot.toggle}"></label>
+                        <div class="small text-warning-emphasis" th:text="#{management.addTour.hot.hint}"></div>
                     </div>
                     <div class="row g-3 mt-1">
                         <div class="col-md-4 hot-field">
-                            <label class="form-label fw-semibold" for="hotDiscountPercentage">Знижка (%)</label>
+                            <label class="form-label fw-semibold" for="hotDiscountPercentage" th:text="#{management.addTour.hot.discount}"></label>
                             <input type="number" step="0.01" min="0.01" max="100" id="hotDiscountPercentage"
                                    th:field="*{hotDiscountPercentage}" th:errorclass="is-invalid" class="form-control hot-input">
                             <div class="invalid-feedback" th:errors="*{hotDiscountPercentage}"></div>
                         </div>
                         <div class="col-md-4 hot-field">
-                            <label class="form-label fw-semibold" for="fixedStartDate">Дата початку</label>
+                            <label class="form-label fw-semibold" for="fixedStartDate" th:text="#{management.addTour.hot.startDate}"></label>
                             <input type="date" id="fixedStartDate" th:field="*{fixedStartDate}" th:errorclass="is-invalid" class="form-control hot-input">
                             <div class="invalid-feedback" th:errors="*{fixedStartDate}"></div>
                         </div>
                         <div class="col-md-4 hot-field">
-                            <label class="form-label fw-semibold" for="fixedEndDate">Дата завершення</label>
+                            <label class="form-label fw-semibold" for="fixedEndDate" th:text="#{management.addTour.hot.endDate}"></label>
                             <input type="date" id="fixedEndDate" th:field="*{fixedEndDate}" th:errorclass="is-invalid" class="form-control hot-input">
                             <div class="invalid-feedback" th:errors="*{fixedEndDate}"></div>
                         </div>
@@ -182,8 +175,8 @@
 
                 <hr>
                 <div class="d-flex justify-content-end gap-2">
-                    <a th:href="@{/management/tours}" class="btn btn-light border">Скасувати</a>
-                    <button type="submit" class="btn btn-primary">Зберегти Тур</button>
+                    <a th:href="@{/management/tours}" class="btn btn-light border" th:text="#{common.cancel}"></a>
+                    <button type="submit" class="btn btn-primary" th:text="#{management.addTour.submit}"></button>
                 </div>
             </form>
         </div>
@@ -193,8 +186,9 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
-<script>
+<script th:inline="javascript">
     // Карта маршруту: намальовані фігури зберігаються у прихованому полі у форматі WKT
+    const wktInvalidMessage = /*[[#{management.addTour.js.wktInvalid}]]*/ 'msg';
     const map = L.map('routeMap').setView([48.5, 31.0], 5);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19,
@@ -247,7 +241,7 @@
         const text = wktInput.value.trim();
         const layers = text ? parseWkt(text) : [];
         if (text && layers.length === 0) {
-            alert('Невірний формат WKT');
+            alert(wktInvalidMessage);
             return;
         }
         drawnItems.clearLayers();

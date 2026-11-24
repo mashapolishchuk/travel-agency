@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:lang="${#locale.language}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Заявки на бронювання (Ваучери) | Адмінка</title>
+    <title th:text="#{management.vouchers.title} + ' | ' + #{common.appName}"></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
     <style>
@@ -20,7 +20,7 @@
 
 <div th:replace="~{fragments/navbar :: nav}">
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark p-3">
-        <div class="container"><a class="navbar-brand" href="#">TravelAgency | Адмінка</a></div>
+        <div class="container"><a class="navbar-brand" href="#" th:text="#{management.vouchers.navbarFallback}"></a></div>
     </nav>
 </div>
 
@@ -28,32 +28,32 @@
     <th:block th:replace="~{fragments/flash-messages :: alerts}"></th:block>
 
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2 class="fw-bold mb-0">Заявки на бронювання (Ваучери)</h2>
+        <h2 class="fw-bold mb-0" th:text="#{management.vouchers.heading}"></h2>
         <div class="d-flex gap-2">
             <span class="badge bg-warning text-dark fs-6 px-3 py-2 border border-warning"
-                  th:text="'Очікують: ' + (${pendingCount != null ? pendingCount : 0})">Очікують: 2</span>
+                  th:text="#{management.vouchers.pending(${pendingCount != null ? pendingCount : 0})}"></span>
             <span class="badge bg-success bg-opacity-25 text-success fs-6 px-3 py-2 border border-success"
-                  th:text="'Оплачені: ' + (${paidCount != null ? paidCount : 0})">Оплачені: 1</span>
+                  th:text="#{management.vouchers.paid(${paidCount != null ? paidCount : 0})}"></span>
         </div>
     </div>
 
     <!-- Сортування за датою та фільтр за статусом -->
     <form th:action="@{/management/vouchers}" method="get" class="d-flex flex-wrap justify-content-end gap-2 mb-3">
-        <select name="status" class="form-select w-auto" aria-label="Фільтр за статусом" onchange="this.form.submit()">
-            <option value="">Усі статуси</option>
+        <select name="status" class="form-select w-auto" th:aria-label="#{management.vouchers.statusFilterLabel}" onchange="this.form.submit()">
+            <option value="" th:text="#{management.vouchers.allStatuses}"></option>
             <option th:each="stat : ${T(com.epam.finaltask.model.enums.VoucherStatus).values()}"
                     th:value="${stat.name()}"
-                    th:text="${stat.name()}"
+                    th:text="#{|enum.voucherStatus.${stat.name()}|}"
                     th:selected="${param.status != null and param.status[0] == stat.name()}"></option>
         </select>
 
-        <select name="sort" class="form-select w-auto" aria-label="Сортування за датою" onchange="this.form.submit()">
-            <option value="createdAt,desc" th:selected="${param.sort == null or param.sort[0] == 'createdAt,desc'}">Дата замовлення: спочатку нові</option>
-            <option value="createdAt,asc" th:selected="${param.sort != null and param.sort[0] == 'createdAt,asc'}">Дата замовлення: спочатку старі</option>
+        <select name="sort" class="form-select w-auto" th:aria-label="#{management.vouchers.sortLabel}" onchange="this.form.submit()">
+            <option value="createdAt,desc" th:selected="${param.sort == null or param.sort[0] == 'createdAt,desc'}" th:text="#{management.vouchers.sort.newest}"></option>
+            <option value="createdAt,asc" th:selected="${param.sort != null and param.sort[0] == 'createdAt,asc'}" th:text="#{management.vouchers.sort.oldest}"></option>
         </select>
 
         <a th:if="${param.status != null or param.sort != null}" th:href="@{/management/vouchers}"
-           class="btn btn-outline-secondary">Скинути</a>
+           class="btn btn-outline-secondary" th:text="#{common.reset}"></a>
     </form>
 
     <!-- ТАБЛИЦЯ ВАУЧЕРІВ -->
@@ -62,21 +62,19 @@
             <table class="table table-hover align-middle mb-0">
                 <thead class="table-light text-muted small">
                 <tr>
-                    <th scope="col" class="ps-4 py-3 fw-semibold">ДАТА СТВОРЕННЯ</th>
-                    <th scope="col" class="py-3 fw-semibold">КЛІЄНТ (USER)</th>
-                    <th scope="col" class="py-3 fw-semibold">ТУР (TOUR)</th>
-                    <th scope="col" class="py-3 fw-semibold">ДАТИ ПОЇЗДКИ</th>
-                    <th scope="col" class="py-3 fw-semibold">ОСІБ / ЦІНА</th>
-                    <th scope="col" class="pe-4 py-3 fw-semibold">СТАТУС ТА ДІЯ</th>
+                    <th scope="col" class="ps-4 py-3 fw-semibold" th:text="#{management.vouchers.col.created}"></th>
+                    <th scope="col" class="py-3 fw-semibold" th:text="#{management.vouchers.col.client}"></th>
+                    <th scope="col" class="py-3 fw-semibold" th:text="#{management.vouchers.col.tour}"></th>
+                    <th scope="col" class="py-3 fw-semibold" th:text="#{management.vouchers.col.dates}"></th>
+                    <th scope="col" class="py-3 fw-semibold" th:text="#{management.vouchers.col.peoplePrice}"></th>
+                    <th scope="col" class="pe-4 py-3 fw-semibold" th:text="#{management.vouchers.col.statusAction}"></th>
                 </tr>
                 </thead>
                 <tbody class="border-top-0">
 
                 <!-- Заглушка, якщо список порожній -->
                 <tr th:if="${vouchersPage == null or #lists.isEmpty(vouchersPage.content)}">
-                    <td colspan="6" class="text-center py-5 text-muted">
-                        Немає заявок на бронювання.
-                    </td>
+                    <td colspan="6" class="text-center py-5 text-muted" th:text="#{management.vouchers.empty}"></td>
                 </tr>
 
                 <!-- Цикл виводу ваучерів -->
@@ -91,16 +89,15 @@
 
                     <!-- Клієнт -->
                     <td>
-                        <div class="fw-bold text-dark" th:text="${voucher.userFullName}">Іван Франко</div>
+                        <div class="fw-bold text-dark" th:text="${voucher.userFullName}">John Doe</div>
                         <div class="text-muted small" th:text="${voucher.userEmail}">ivan@example.com</div>
                     </td>
 
                     <!-- Тур -->
                     <td>
-                        <div class="fw-bold text-dark" th:text="${voucher.tourTitle}">Відпочинок у Карпатах</div>
-                        <a th:href="@{/tours/{id}(id=${voucher.tourId})}" class="text-primary text-decoration-none small">
-                            Переглянути тур
-                        </a>
+                        <div class="fw-bold text-dark" th:text="${voucher.tourTitle}">Mountain Retreat</div>
+                        <a th:href="@{/tours/{id}(id=${voucher.tourId})}" class="text-primary text-decoration-none small"
+                           th:text="#{management.vouchers.viewTour}"></a>
                     </td>
 
                     <!-- Дати поїздки -->
@@ -111,7 +108,7 @@
 
                     <!-- Кількість осіб та ціна -->
                     <td>
-                        <div class="fw-bold text-dark"><span th:text="${voucher.amountOfPeople}">2</span> особи</div>
+                        <div class="fw-bold text-dark" th:text="#{management.vouchers.people(${voucher.amountOfPeople})}"></div>
                         <div class="text-success fw-bold">
                             <!-- У макеті використовується $, якщо в тебе гривні, зміни на грн -->
                             $ <span th:text="${voucher.finalPrice}">500.00</span>
@@ -124,7 +121,7 @@
                         <!-- Оплачений ваучер: статус лише для перегляду -->
                         <span th:if="${voucher.status.name() == 'PAID'}"
                               class="badge rounded-pill fw-semibold px-3 py-2"
-                              style="background-color: #d4edda; color: #155724;">PAID</span>
+                              style="background-color: #d4edda; color: #155724;" th:text="#{enum.voucherStatus.PAID}"></span>
 
                         <form th:unless="${voucher.status.name() == 'PAID'}"
                               th:action="@{/management/vouchers/{id}/status(id=${voucher.id})}" th:method="patch" class="d-flex align-items-center gap-2">
@@ -137,12 +134,12 @@
                                 <option th:each="stat : ${T(com.epam.finaltask.model.enums.VoucherStatus).values()}"
                                         th:if="${stat != T(com.epam.finaltask.model.enums.VoucherStatus).PAID or voucher.status == T(com.epam.finaltask.model.enums.VoucherStatus).PAID}"
                                         th:value="${stat.name()}"
-                                        th:text="${stat.name()}"
+                                        th:text="#{|enum.voucherStatus.${stat.name()}|}"
                                         th:selected="${stat == voucher.status}">
                                 </option>
                             </select>
 
-                            <button type="submit" class="btn btn-sm btn-outline-secondary rounded-circle" title="Зберегти зміну статусу">
+                            <button type="submit" class="btn btn-sm btn-outline-secondary rounded-circle" th:title="#{management.vouchers.saveStatusTitle}">
                                 <i class="bi bi-check-lg"></i>
                             </button>
                         </form>
@@ -151,9 +148,7 @@
                         <div class="mt-1" th:if="${voucher.status.name() != 'CANCELED' and voucher.status.name() != 'PAID'}">
                             <form th:action="@{/management/vouchers/{id}/status(id=${voucher.id})}" th:method="patch">
                                 <input type="hidden" name="status" value="CANCELED">
-                                <button type="submit" class="btn btn-link btn-sm text-danger p-0 text-decoration-none small">
-                                    Скасувати
-                                </button>
+                                <button type="submit" class="btn btn-link btn-sm text-danger p-0 text-decoration-none small" th:text="#{common.cancel}"></button>
                             </form>
                         </div>
                     </td>
@@ -164,10 +159,10 @@
     </div>
 
     <!-- СЕРВЕРНА ПАГІНАЦІЯ -->
-    <nav aria-label="Page navigation" th:if="${vouchersPage != null and vouchersPage.totalPages > 1}">
+    <nav th:aria-label="#{common.pagination}" th:if="${vouchersPage != null and vouchersPage.totalPages > 1}">
         <ul class="pagination justify-content-center mb-0">
             <li class="page-item" th:classappend="${vouchersPage.first} ? 'disabled' : ''">
-                <a class="page-link" th:href="@{/management/vouchers(page=${vouchersPage.number - 1}, sort=${param.sort}, status=${param.status})}">Попередня</a>
+                <a class="page-link" th:href="@{/management/vouchers(page=${vouchersPage.number - 1}, sort=${param.sort}, status=${param.status})}" th:text="#{management.vouchers.pagination.prev}"></a>
             </li>
 
             <li class="page-item"
@@ -177,7 +172,7 @@
             </li>
 
             <li class="page-item" th:classappend="${vouchersPage.last} ? 'disabled' : ''">
-                <a class="page-link" th:href="@{/management/vouchers(page=${vouchersPage.number + 1}, sort=${param.sort}, status=${param.status})}">Наступна</a>
+                <a class="page-link" th:href="@{/management/vouchers(page=${vouchersPage.number + 1}, sort=${param.sort}, status=${param.status})}" th:text="#{management.vouchers.pagination.next}"></a>
             </li>
         </ul>
     </nav>

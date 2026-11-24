@@ -1,6 +1,7 @@
 package com.epam.finaltask.controller;
 
 
+import com.epam.finaltask.config.MessageResolver;
 import com.epam.finaltask.dto.voucher.BookVoucherDto;
 import com.epam.finaltask.service.VoucherService;
 import jakarta.validation.Valid;
@@ -24,6 +25,7 @@ import java.util.UUID;
 public class VoucherWebController {
     private final VoucherService voucherService;
     private final FormErrorFlash formErrorFlash;
+    private final MessageResolver messages;
 
     @PostMapping("/book")
     public String bookTour(@Valid @ModelAttribute BookVoucherDto bookVoucherDto, BindingResult bindingResult,
@@ -43,7 +45,7 @@ public class VoucherWebController {
                                 RedirectAttributes redirectAttributes
     ){
         voucherService.payVoucher(id);
-        redirectAttributes.addFlashAttribute("successMessage", "Ваучер успішно оплачено!");
+        redirectAttributes.addFlashAttribute("successMessage", messages.get("flash.voucher.paid"));
         return "redirect:/my-vouchers";
     }
 

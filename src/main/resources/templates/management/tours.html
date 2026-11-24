@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org"
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Керування турами | Адмінка</title>
+    <title th:text="#{management.tours.title} + ' | ' + #{common.appName}"></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
     <style>
@@ -16,33 +16,36 @@
 
 <div th:replace="~{fragments/navbar :: nav}">
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark p-3">
-        <div class="container"><a class="navbar-brand" href="#">TravelAgency | Адмінка</a></div>
+        <div class="container"><a class="navbar-brand" href="#">TravelAgency</a></div>
     </nav>
 </div>
 
 <main class="container my-5 flex-grow-1">
 
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2 class="fw-bold mb-0">Керування турами</h2>
+        <h2 class="fw-bold mb-0" th:text="#{management.tours.heading}"></h2>
         <a th:href="@{/management/tours/new}" class="btn btn-primary">
-            <i class="bi bi-plus-lg"></i> Додати тур
+            <i class="bi bi-plus-lg"></i> <span th:text="#{management.tours.add}"></span>
         </a>
     </div>
 
     <th:block th:replace="~{fragments/flash-messages :: alerts}"></th:block>
     <form class="row g-2 mb-3" method="get" th:action="@{/management/tours}">
         <div class="col-md-6">
-            <input type="text" name="search" class="form-control" placeholder="Пошук за назвою туру"
+            <input type="text" name="search" class="form-control" th:placeholder="#{management.tours.search.placeholder}"
+                   th:aria-label="#{management.tours.search.placeholder}"
                    th:value="${search}">
         </div>
         <div class="col-md-4">
-            <select name="sort" class="form-select">
-                <option value="createdAt,desc" th:selected="${sortDir == 'desc'}">Спочатку нові</option>
-                <option value="createdAt,asc" th:selected="${sortDir == 'asc'}">Спочатку старі</option>
+            <select name="sort" class="form-select" th:aria-label="#{management.tours.sort.label}">
+                <option value="createdAt,desc" th:selected="${sortDir == 'desc'}" th:text="#{management.tours.sort.newest}"></option>
+                <option value="createdAt,asc" th:selected="${sortDir == 'asc'}" th:text="#{management.tours.sort.oldest}"></option>
             </select>
         </div>
-        <div class="col-md-2 d-grid">
-            <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> Знайти</button>
+        <div class="col-md-2 d-grid gap-1">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> <span th:text="#{management.tours.search.submit}"></span></button>
+            <a th:if="${search != null and !#strings.isEmpty(search)}" th:href="@{/management/tours}"
+               class="btn btn-outline-secondary btn-sm" th:text="#{common.reset}"></a>
         </div>
     </form>
 
@@ -52,20 +55,20 @@
             <table class="table table-hover align-middle mb-0">
                 <thead class="table-light text-muted small">
                 <tr>
-                    <th scope="col" class="ps-4 py-3 fw-semibold">ДАТА І ЧАС СТВОРЕННЯ</th>
-                    <th scope="col" class="ps-4 py-3 fw-semibold">ТУР</th>
-                    <th scope="col" class="py-3 fw-semibold">КРАЇНА / ТИП</th>
-                    <th scope="col" class="py-3 fw-semibold">ЦІНА / НІЧ</th>
-                    <th scope="col" class="py-3 fw-semibold">ВАУЧЕРИ</th>
-                    <th scope="col" class="py-3 fw-semibold">ГАРЯЧИЙ</th>
-                    <th scope="col" class="py-3 fw-semibold">СТАТУС</th>
-                    <th scope="col" class="pe-4 py-3 fw-semibold text-end">ДІЇ</th>
+                    <th scope="col" class="ps-4 py-3 fw-semibold" th:text="#{management.tours.col.createdAt}"></th>
+                    <th scope="col" class="ps-4 py-3 fw-semibold" th:text="#{management.tours.col.tour}"></th>
+                    <th scope="col" class="py-3 fw-semibold" th:text="#{management.tours.col.countryType}"></th>
+                    <th scope="col" class="py-3 fw-semibold" th:text="#{management.tours.col.pricePerNight}"></th>
+                    <th scope="col" class="py-3 fw-semibold" th:text="#{management.tours.col.vouchers}"></th>
+                    <th scope="col" class="py-3 fw-semibold" th:text="#{management.tours.col.hot}"></th>
+                    <th scope="col" class="py-3 fw-semibold" th:text="#{management.tours.col.status}"></th>
+                    <th scope="col" class="pe-4 py-3 fw-semibold text-end" th:text="#{management.tours.col.actions}"></th>
                 </tr>
                 </thead>
                 <tbody class="border-top-0">
 
                 <tr th:if="${toursPage == null or #lists.isEmpty(toursPage.content)}">
-                    <td colspan="8" class="text-center py-5 text-muted">Турів не знайдено.</td>
+                    <td colspan="8" class="text-center py-5 text-muted" th:text="#{management.tours.empty}"></td>
                 </tr>
 
                 <tr th:each="tour : ${toursPage?.content}">
@@ -75,13 +78,13 @@
                         <div class="text-dark" th:text="${tour.title}"></div>
                     </td>
                     <td>
-                        <div class="text-dark" th:text="${tour.country.displayName}">Ukraine</div>
-                        <div class="text-muted small" th:text="${tour.typeOfTour.displayName}">Eco</div>
+                        <div class="text-dark" th:text="#{|enum.country.${tour.country.name()}|}"></div>
+                        <div class="text-muted small" th:text="#{|enum.tourType.${tour.typeOfTour.name()}|}"></div>
                     </td>
                     <td class="text-success fw-bold">$ <span th:text="${tour.pricePerNight}">100.00</span></td>
                     <td>
-                        <span th:if="${tour.hasVouchers}" class="badge bg-warning text-dark">Є ваучери</span>
-                        <span th:unless="${tour.hasVouchers}" class="badge bg-light text-muted border">Немає</span>
+                        <span th:if="${tour.hasVouchers}" class="badge bg-warning text-dark" th:text="#{management.tours.badge.hasVouchers}"></span>
+                        <span th:unless="${tour.hasVouchers}" class="badge bg-light text-muted border" th:text="#{management.tours.badge.noVouchers}"></span>
                     </td>
                     <td>
                         <span th:if="${tour.hot}" class="badge bg-danger">
@@ -90,8 +93,8 @@
                         <span th:unless="${tour.hot}" class="text-muted">—</span>
                     </td>
                     <td>
-                        <span th:if="${tour.isAvailable}" class="badge bg-success">Доступний</span>
-                        <span th:unless="${tour.isAvailable}" class="badge bg-secondary">Недоступний</span>
+                        <span th:if="${tour.isAvailable}" class="badge bg-success" th:text="#{management.tours.badge.available}"></span>
+                        <span th:unless="${tour.isAvailable}" class="badge bg-secondary" th:text="#{management.tours.badge.unavailable}"></span>
                     </td>
                     <td class="pe-4 text-end">
                         <form class="d-inline" th:action="@{/management/tours/{id}/availability(id=${tour.id})}"
@@ -100,18 +103,18 @@
                             <button sec:authorize="hasRole('ADMIN')" type="submit" class="btn btn-sm"
                                     th:classappend="${tour.isAvailable} ? 'btn-outline-secondary' : 'btn-outline-success'">
                                 <i class="bi" th:classappend="${tour.isAvailable} ? 'bi-eye-slash' : 'bi-eye'"></i>
-                                <span th:text="${tour.isAvailable} ? 'Зробити недоступним' : 'Зробити доступним'"></span>
+                                <span th:text="${tour.isAvailable} ? #{management.tours.action.makeUnavailable} : #{management.tours.action.makeAvailable}"></span>
                             </button>
                         </form>
                         <button sec:authorize="hasRole('ADMIN')" type="button" class="btn btn-sm btn-outline-primary"
                                 data-bs-toggle="modal" th:attr="data-bs-target='#editTour-' + ${tour.id}">
-                            <i class="bi bi-pencil"></i> Редагувати
+                            <i class="bi bi-pencil"></i> <span th:text="#{common.edit}"></span>
                         </button>
                         <button type="button" class="btn btn-sm"
                                 th:classappend="${tour.hot} ? 'btn-outline-secondary' : 'btn-outline-danger'"
                                 data-bs-toggle="modal" th:attr="data-bs-target='#hotTour-' + ${tour.id}">
                             <i class="bi bi-fire"></i>
-                            <span th:text="${tour.hot} ? 'Зробити звичайним' : 'Зробити гарячим'"></span>
+                            <span th:text="${tour.hot} ? #{management.tours.action.makeRegular} : #{management.tours.action.makeHot}"></span>
                         </button>
                     </td>
                 </tr>
@@ -130,90 +133,89 @@
                       th:id="'editTourForm-' + ${tour.id}" novalidate
                       th:attr="data-has-vouchers=${tour.hasVouchers}" data-edit-form>
                     <div class="modal-header">
-                        <h5 class="modal-title">Редагування туру</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрити"></button>
+                        <h5 class="modal-title" th:text="#{management.tours.edit.title}"></h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" th:aria-label="#{common.close}"></button>
                     </div>
                     <div class="modal-body">
                         <div th:if="${tour.hasVouchers}" class="alert alert-warning small">
                             <i class="bi bi-lock-fill"></i>
-                            На цей тур вже є ваучери, тому можна змінювати лише <b>назву</b> та <b>фото</b>.
-                            Решта полів заблокована.
+                            <span th:text="#{management.tours.edit.lockedNotice}"></span>
                         </div>
 
                         <div class="row g-3">
                             <!-- Редагуються завжди -->
                             <div class="col-md-8">
-                                <label class="form-label fw-semibold">Назва</label>
+                                <label class="form-label fw-semibold" th:text="#{management.tours.field.title}"></label>
                                 <input type="text" name="title" class="form-control" required
                                        th:value="${tour.title}">
                             </div>
                             <div class="col-md-4">
-                                <label class="form-label fw-semibold">Назва фото</label>
+                                <label class="form-label fw-semibold" th:text="#{management.tours.field.photoName}"></label>
                                 <input type="text" name="photoName" class="form-control"
                                        th:value="${tour.photoName}">
                             </div>
 
                             <!-- Блокуються, якщо є ваучери -->
                             <div class="col-12">
-                                <label class="form-label fw-semibold">Опис</label>
+                                <label class="form-label fw-semibold" th:text="#{management.tours.field.description}"></label>
                                 <textarea name="description" rows="3" class="form-control locked-field" required
                                           th:text="${tour.description}"></textarea>
                             </div>
 
                             <div class="col-md-4">
-                                <label class="form-label fw-semibold">Ціна за ніч</label>
+                                <label class="form-label fw-semibold" th:text="#{management.tours.field.pricePerNight}"></label>
                                 <input type="number" step="0.01" min="0" name="pricePerNight"
                                        class="form-control locked-field" required th:value="${tour.pricePerNight}">
                             </div>
                             <div class="col-md-4">
-                                <label class="form-label fw-semibold">Тривалість (днів)</label>
+                                <label class="form-label fw-semibold" th:text="#{management.tours.field.duration}"></label>
                                 <input type="number" min="1" name="defaultDurationDays"
                                        class="form-control locked-field" required th:value="${tour.defaultDurationDays}">
                             </div>
                             <div class="col-md-4">
-                                <label class="form-label fw-semibold">Макс. кількість людей</label>
+                                <label class="form-label fw-semibold" th:text="#{management.tours.field.maxPeople}"></label>
                                 <input type="number" min="1" name="maxAmountOfPeople"
                                        class="form-control locked-field" required th:value="${tour.maxAmountOfPeople}">
                             </div>
 
                             <div class="col-md-4">
-                                <label class="form-label fw-semibold">Країна</label>
+                                <label class="form-label fw-semibold" th:text="#{management.tours.field.country}"></label>
                                 <select name="country" class="form-select locked-field" required>
                                     <option th:each="e : ${T(com.epam.finaltask.model.enums.CountryType).values()}"
-                                            th:value="${e.name()}" th:text="${e.displayName}"
+                                            th:value="${e.name()}" th:text="#{|enum.country.${e.name()}|}"
                                             th:selected="${e == tour.country}"></option>
                                 </select>
                             </div>
                             <div class="col-md-4">
-                                <label class="form-label fw-semibold">Тип туру</label>
+                                <label class="form-label fw-semibold" th:text="#{management.tours.field.tourType}"></label>
                                 <select name="typeOfTour" class="form-select locked-field" required>
                                     <option th:each="e : ${T(com.epam.finaltask.model.enums.TourType).values()}"
-                                            th:value="${e.name()}" th:text="${e.displayName}"
+                                            th:value="${e.name()}" th:text="#{|enum.tourType.${e.name()}|}"
                                             th:selected="${e == tour.typeOfTour}"></option>
                                 </select>
                             </div>
                             <div class="col-md-4">
-                                <label class="form-label fw-semibold">Трансфер</label>
+                                <label class="form-label fw-semibold" th:text="#{management.tours.field.transfer}"></label>
                                 <select name="typeOfTransfer" class="form-select locked-field" required>
                                     <option th:each="e : ${T(com.epam.finaltask.model.enums.TransferType).values()}"
-                                            th:value="${e.name()}" th:text="${e.displayName}"
+                                            th:value="${e.name()}" th:text="#{|enum.transfer.${e.name()}|}"
                                             th:selected="${e == tour.typeOfTransfer}"></option>
                                 </select>
                             </div>
 
                             <div class="col-md-6">
-                                <label class="form-label fw-semibold">Харчування</label>
+                                <label class="form-label fw-semibold" th:text="#{management.tours.field.mealPlan}"></label>
                                 <select name="typeOfMealPlan" class="form-select locked-field" required>
                                     <option th:each="e : ${T(com.epam.finaltask.model.enums.HotelMealPlan).values()}"
-                                            th:value="${e.name()}" th:text="${e.displayName}"
+                                            th:value="${e.name()}" th:text="#{|enum.mealPlan.${e.name()}|}"
                                             th:selected="${e == tour.typeOfMealPlan}"></option>
                                 </select>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label fw-semibold">Рейтинг готелю</label>
+                                <label class="form-label fw-semibold" th:text="#{management.tours.field.hotelRating}"></label>
                                 <select name="hotelRating" class="form-select locked-field" required>
                                     <option th:each="e : ${T(com.epam.finaltask.model.enums.HotelRating).values()}"
-                                            th:value="${e.name()}" th:text="${e.displayName}"
+                                            th:value="${e.name()}" th:text="#{|enum.hotelRating.${e.name()}|}"
                                             th:selected="${e == tour.hotelRating}"></option>
                                 </select>
                             </div>
@@ -223,24 +225,22 @@
                                 <div class="form-check form-switch">
                                     <input class="form-check-input hot-toggle locked-field" type="checkbox" name="hot"
                                            value="true" th:id="'editHot-' + ${tour.id}" th:checked="${tour.hot}">
-                                    <label class="form-check-label fw-semibold" th:for="'editHot-' + ${tour.id}">
-                                        Гарячий тур
-                                    </label>
+                                    <label class="form-check-label fw-semibold" th:for="'editHot-' + ${tour.id}" th:text="#{management.tours.field.hotTour}"></label>
                                 </div>
                             </div>
                             <div class="col-md-4 hot-field">
-                                <label class="form-label fw-semibold">Знижка, %</label>
+                                <label class="form-label fw-semibold" th:text="#{management.tours.field.discount}"></label>
                                 <input type="number" step="0.01" min="0.01" max="100" name="hotDiscountPercentage"
                                        class="form-control hot-input locked-field"
                                        th:value="${tour.hotDiscountPercentage}">
                             </div>
                             <div class="col-md-4 hot-field">
-                                <label class="form-label fw-semibold">Початок</label>
+                                <label class="form-label fw-semibold" th:text="#{management.tours.field.start}"></label>
                                 <input type="date" name="fixedStartDate" class="form-control hot-input locked-field"
                                        th:value="${tour.fixedStartDate}">
                             </div>
                             <div class="col-md-4 hot-field">
-                                <label class="form-label fw-semibold">Кінець</label>
+                                <label class="form-label fw-semibold" th:text="#{management.tours.field.end}"></label>
                                 <input type="date" name="fixedEndDate" class="form-control hot-input locked-field"
                                        th:value="${tour.fixedEndDate}">
                             </div>
@@ -248,8 +248,8 @@
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Скасувати</button>
-                        <button type="submit" class="btn btn-primary">Зберегти</button>
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal" th:text="#{common.cancel}"></button>
+                        <button type="submit" class="btn btn-primary" th:text="#{common.save}"></button>
                     </div>
                 </form>
             </div>
@@ -261,41 +261,39 @@
                 <form class="modal-content" th:action="@{/management/tours/{id}/hot(id=${tour.id})}" th:method="patch"
                       th:id="'hotTourForm-' + ${tour.id}" novalidate>
                     <div class="modal-header">
-                        <h5 class="modal-title">Гарячий тур: <span th:text="${tour.title}"></span></h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрити"></button>
+                        <h5 class="modal-title" th:text="#{management.tours.hot.title(${tour.title})}"></h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" th:aria-label="#{common.close}"></button>
                     </div>
                     <div class="modal-body">
                         <div class="form-check form-switch mb-3">
                             <input class="form-check-input hot-toggle" type="checkbox" name="hot" value="true"
                                    th:id="'hot-' + ${tour.id}" th:checked="${tour.hot}">
                             <input type="hidden" name="hot" value="false">
-                            <label class="form-check-label fw-semibold" th:for="'hot-' + ${tour.id}">
-                                Позначити як гарячий
-                            </label>
+                            <label class="form-check-label fw-semibold" th:for="'hot-' + ${tour.id}" th:text="#{management.tours.hot.mark}"></label>
                         </div>
                         <div class="row g-3">
                             <div class="col-12 hot-field">
-                                <label class="form-label fw-semibold">Знижка, % <span class="text-danger">*</span></label>
+                                <label class="form-label fw-semibold"><span th:text="#{management.tours.field.discount}"></span> <span class="text-danger">*</span></label>
                                 <input type="number" step="0.01" min="0.01" max="100" name="hotDiscountPercentage"
                                        class="form-control hot-input" th:value="${tour.hotDiscountPercentage}">
                             </div>
                             <div class="col-md-6 hot-field">
-                                <label class="form-label fw-semibold">Дата початку <span class="text-danger">*</span></label>
+                                <label class="form-label fw-semibold"><span th:text="#{management.tours.hot.startDate}"></span> <span class="text-danger">*</span></label>
                                 <input type="date" name="fixedStartDate" class="form-control hot-input"
                                        th:value="${tour.fixedStartDate}">
                             </div>
                             <div class="col-md-6 hot-field">
-                                <label class="form-label fw-semibold">Дата завершення <span class="text-danger">*</span></label>
+                                <label class="form-label fw-semibold"><span th:text="#{management.tours.hot.endDate}"></span> <span class="text-danger">*</span></label>
                                 <input type="date" name="fixedEndDate" class="form-control hot-input"
                                        th:value="${tour.fixedEndDate}">
                             </div>
                         </div>
-                        <div class="form-text mt-2">Для гарячого туру знижка та обидві дати обов'язкові.</div>
+                        <div class="form-text mt-2" th:text="#{management.tours.hot.hint}"></div>
                         <div class="invalid-feedback d-none mt-2" data-error-for="hotDataValid"></div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Скасувати</button>
-                        <button type="submit" class="btn btn-danger">Зберегти</button>
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal" th:text="#{common.cancel}"></button>
+                        <button type="submit" class="btn btn-danger" th:text="#{common.save}"></button>
                     </div>
                 </form>
             </div>
@@ -303,17 +301,17 @@
     </th:block>
 
     <!-- ПАГІНАЦІЯ -->
-    <nav aria-label="Page navigation" th:if="${toursPage != null and toursPage.totalPages > 1}">
+    <nav th:aria-label="#{common.pagination}" th:if="${toursPage != null and toursPage.totalPages > 1}">
         <ul class="pagination justify-content-center mb-0">
             <li class="page-item" th:classappend="${toursPage.first} ? 'disabled' : ''">
-                <a class="page-link" th:href="@{/management/tours(page=${toursPage.number - 1}, search=${search}, sort='createdAt,' + ${sortDir})}">Попередня</a>
+                <a class="page-link" th:href="@{/management/tours(page=${toursPage.number - 1}, search=${search}, sort='createdAt,' + ${sortDir})}" th:text="#{common.prev}"></a>
             </li>
             <li class="page-item" th:each="i : ${#numbers.sequence(0, toursPage.totalPages - 1)}"
                 th:classappend="${toursPage.number == i} ? 'active' : ''">
                 <a class="page-link" th:href="@{/management/tours(page=${i}, search=${search}, sort='createdAt,' + ${sortDir})}" th:text="${i + 1}">1</a>
             </li>
             <li class="page-item" th:classappend="${toursPage.last} ? 'disabled' : ''">
-                <a class="page-link" th:href="@{/management/tours(page=${toursPage.number + 1}, search=${search}, sort='createdAt,' + ${sortDir})}">Наступна</a>
+                <a class="page-link" th:href="@{/management/tours(page=${toursPage.number + 1}, search=${search}, sort='createdAt,' + ${sortDir})}" th:text="#{common.next}"></a>
             </li>
         </ul>
     </nav>

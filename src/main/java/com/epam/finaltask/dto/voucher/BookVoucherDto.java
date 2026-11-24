@@ -15,20 +15,20 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 public class BookVoucherDto {
-    @NotNull(message = "{voucher.tour.required}")
+    @NotNull(message = "{validation.voucher.tour.required}")
     private UUID tourId;
-    @NotNull(message = "{voucher.people.required}")
-    @Min(value = 1, message = "{voucher.people.min}")
+    @NotNull(message = "{validation.voucher.people.required}")
+    @Min(value = 1, message = "{validation.voucher.people.min}")
     private Integer amountOfPeople;
-    @Future(message = "{voucher.arrival.future}")
-    @NotNull(message = "{voucher.arrival.required}")
+    @Future(message = "{validation.voucher.arrival.future}")
+    @NotNull(message = "{validation.voucher.arrival.required}")
     private LocalDate arrivalDate;
-    @NotNull(message = "{voucher.eviction.required}")
+    @NotNull(message = "{validation.voucher.eviction.required}")
     private LocalDate evictionDate;
 
 
 
-    @AssertTrue(message = "{voucher.dates.invalid}")
+    @AssertTrue(message = "{validation.voucher.dates.invalid}")
     public boolean isDatesValid(){
         if (arrivalDate == null || evictionDate == null) {
             return true;

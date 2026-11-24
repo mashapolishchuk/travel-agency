@@ -3,7 +3,7 @@ package com.epam.finaltask.exception;
 import org.springframework.http.HttpStatus;
 
 public class UserNotFoundException extends BusinessException {
-    public UserNotFoundException(String message) {
-        super(message, HttpStatus.NOT_FOUND);
+    public UserNotFoundException(String messageKey, Object... args) {
+        super(messageKey, HttpStatus.NOT_FOUND, args);
     }
 }

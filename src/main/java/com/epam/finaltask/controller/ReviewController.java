@@ -1,6 +1,7 @@
 package com.epam.finaltask.controller;
 
 
+import com.epam.finaltask.config.MessageResolver;
 import com.epam.finaltask.dto.review.ReviewRequestDto;
 import com.epam.finaltask.service.ReviewService;
 import jakarta.validation.Valid;
@@ -22,6 +23,7 @@ public class ReviewController {
 
     private final ReviewService reviewService;
     private final FormErrorFlash formErrorFlash;
+    private final MessageResolver messages;
 
     @PostMapping
     public String leaveReview(
@@ -34,7 +36,7 @@ public class ReviewController {
             return "redirect:/tours/" + reviewDto.getTourId();
         }
         reviewService.createReview(reviewDto);
-        redirectAttributes.addFlashAttribute("successMessage", "Дякуємо! Ваш відгук успішно додано.");
+        redirectAttributes.addFlashAttribute("successMessage", messages.get("flash.review.added"));
         return "redirect:/tours/" + reviewDto.getTourId();
     }
 }

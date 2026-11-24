@@ -1,26 +1,26 @@
 package com.epam.finaltask.exception;
 
-import java.util.Map;
+import com.epam.finaltask.config.MessageResolver;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
+
+import java.util.Set;
 
 /**
- * Безпечні для користувача повідомлення за HTTP-статусом: без деталей реалізації та stacktrace.
+ * Безпечні користувацькі описи HTTP-статусів, локалізовані за поточним запитом (error.http.*).
  */
-public final class ErrorMessages {
+@Component
+@RequiredArgsConstructor
+public class ErrorMessages {
 
-    public static final String SERVER_ERROR = "Сталася внутрішня помилка. Спробуйте пізніше.";
+    private static final Set<Integer> KNOWN_STATUSES = Set.of(400, 401, 403, 404, 405, 415);
 
-    private static final Map<Integer, String> BY_STATUS = Map.of(
-            400, "Некоректний запит.",
-            403, "У вас немає доступу до цієї сторінки.",
-            404, "Сторінку не знайдено.",
-            405, "Цей метод запиту не підтримується.",
-            415, "Непідтримуваний формат запиту."
-    );
+    private final MessageResolver messages;
 
-    private ErrorMessages() {
-    }
-
-    public static String forStatus(int status) {
-        return BY_STATUS.getOrDefault(status, status >= 500 ? SERVER_ERROR : "Не вдалося обробити запит.");
+    public String forStatus(int status) {
+        if (KNOWN_STATUSES.contains(status)) {
+            return messages.get("error.http." + status);
+        }
+        return messages.get(status >= 500 ? "error.http.500" : "error.http.default");
     }
 }

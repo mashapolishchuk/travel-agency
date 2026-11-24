@@ -82,12 +82,12 @@ public class VoucherServiceImpl implements VoucherService {
     @Transactional
     public VoucherResponseDto changeVoucherStatus(UUID idOfVoucher, VoucherStatus voucherStatus) {
         if (voucherStatus.equals(VoucherStatus.PAID)) {
-            throw new VoucherStatusChangeNotAllowedException("you cannot switch to Paid");
+            throw new VoucherStatusChangeNotAllowedException("error.business.voucher.cannotSwitchToPaid");
         }
         Voucher voucher = voucherRepository.findById(idOfVoucher)
-                .orElseThrow(() -> new VoucherNotFoundException("Voucher is not found"));
+                .orElseThrow(() -> new VoucherNotFoundException("error.business.voucher.notFound"));
         if (voucher.getStatus() == VoucherStatus.PAID) {
-            throw new VoucherStatusChangeNotAllowedException("Статус оплаченої путівки змінювати не можна");
+            throw new VoucherStatusChangeNotAllowedException("error.business.voucher.paidStatusLocked");
         }
         VoucherStatus oldStatus = voucher.getStatus();
         voucher.setStatus(voucherStatus);
@@ -107,17 +107,17 @@ public class VoucherServiceImpl implements VoucherService {
         String emailOfTheUser = SecurityUtil.getCurrentUserEmail();
         User user = userService.getUserByEmail();
         Voucher voucher = voucherRepository.findByIdForUpdate(voucherId)
-                .orElseThrow(() -> new VoucherNotFoundException("Voucher is not found"));
+                .orElseThrow(() -> new VoucherNotFoundException("error.business.voucher.notFound"));
 
         if (!voucher.getUser().getEmail().equals(emailOfTheUser)) {
-            throw new VoucherAccessDeniedException("Ви не можете оплатити чужу путівку!");
+            throw new VoucherAccessDeniedException("error.business.voucher.notOwner");
         }
         if (voucher.getStatus() != VoucherStatus.REGISTERED) {
-            throw new VoucherStatusChangeNotAllowedException("Цю путівку вже не можна оплатити");
+            throw new VoucherStatusChangeNotAllowedException("error.business.voucher.notPayable");
         }
 
         if (user.getBalance().compareTo(voucher.getFinalPrice()) < 0){
-            throw new InsufficientBalanceException("Top up balance");
+            throw new InsufficientBalanceException("error.business.voucher.insufficientBalance");
         }
         user.setBalance(user.getBalance().subtract(voucher.getFinalPrice()));
         voucher.setStatus(VoucherStatus.PAID);

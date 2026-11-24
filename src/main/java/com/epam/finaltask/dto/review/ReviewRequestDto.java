@@ -11,14 +11,14 @@ import java.util.UUID;
 @Data
 public class ReviewRequestDto {
 
-    @NotNull(message = "{review.tour.required}")
+    @NotNull(message = "{validation.review.tour.required}")
     private UUID tourId;
 
-    @NotNull(message = "{review.stars.required}")
-    @Min(value = 1, message = "{review.stars.min}")
-    @Max(value = 5, message = "{review.stars.max}")
+    @NotNull(message = "{validation.review.stars.required}")
+    @Min(value = 1, message = "{validation.review.stars.min}")
+    @Max(value = 5, message = "{validation.review.stars.max}")
     private Integer amountOfStars;
 
-    @NotBlank(message = "{review.text.required}")
+    @NotBlank(message = "{validation.review.text.required}")
     private String text;
 }

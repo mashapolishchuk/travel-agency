@@ -1,17 +1,17 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org"
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>500 | Travel Agency</title>
+    <title th:text="'500 | ' + #{common.appName}"></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
 </head>
 <body class="bg-light d-flex flex-column min-vh-100">
 <div th:replace="~{fragments/navbar :: nav}"></div>
 <!-- Текст фіксований: message не показуємо, щоб не витікали внутрішні деталі -->
-<th:block th:replace="~{fragments/error-card :: card('bi-exclamation-octagon', 'Внутрішня помилка сервера',
-        'Сталася внутрішня помилка. Спробуйте пізніше.')}"></th:block>
+<th:block th:replace="~{fragments/error-card :: card('bi-exclamation-octagon', #{error.page.title.500},
+        #{error.http.500})}"></th:block>
 </body>
 </html>

@@ -35,10 +35,10 @@ public class ReviewServiceImpl implements ReviewService {
         User user = userService.getUserByEmail();
 
         if (reviewRepository.existsByUserIdAndTourId(user.getId(), reviewDto.getTourId())) {
-            throw new ReviewAlreadyExistsException("Ви вже залишили відгук на цей тур");
+            throw new ReviewAlreadyExistsException("error.business.review.exists");
         }
         if (!voucherService.hasCompletedPaidVoucher(email, reviewDto.getTourId())) {
-            throw new ReviewNotAllowedException("Відгук можна залишити лише після завершення подорожі з оплаченою путівкою");
+            throw new ReviewNotAllowedException("error.business.review.notAllowed");
         }
 
         Review review = new Review();

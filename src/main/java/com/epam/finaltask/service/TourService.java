@@ -26,7 +26,7 @@ public interface TourService {
 
     Tour reserveSeats(UUID tourId, UUID userId, int amountOfPeople);
 
-    Page<TourManagementDto> getToursForManagement(Pageable pageable);
+    Page<TourManagementDto> getToursForManagement(String search, Pageable pageable);
 
     TourManagementDto updateHotStatus(UUID tourId, TourUpdateHotDto tourUpdateHotDto);
 

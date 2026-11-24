@@ -1,5 +1,6 @@
 package com.epam.finaltask.service;
 
+import com.epam.finaltask.config.MessageResolver;
 import com.epam.finaltask.config.WktParser;
 import com.epam.finaltask.dto.tour.TourCreateDto;
 import com.epam.finaltask.dto.tour.TourDetailsDto;
@@ -18,8 +19,10 @@ import com.epam.finaltask.mapper.TourMapper;
 import com.epam.finaltask.model.Review;
 import com.epam.finaltask.model.Tour;
 import com.epam.finaltask.model.User;
+import com.epam.finaltask.model.enums.CountryType;
 import com.epam.finaltask.repository.ReviewRepository;
 import com.epam.finaltask.repository.TourRepository;
+import com.epam.finaltask.repository.specification.TourSearchSpecification;
 import com.epam.finaltask.repository.specification.TourSpecification;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -28,10 +31,12 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -51,13 +56,14 @@ public class TourServiceImpl implements TourService {
     private final ReviewMapper reviewMapper;
     private final UserService userService;
     private final WktParser wktParser;
+    private final MessageResolver messages;
 
     @Override
     @Transactional(readOnly = true)
     public TourDetailsDto getTourDetails(UUID id) {
         TourDetailsDto dto = tourRepository.findById(id)
                 .map(tourMapper::toDetailsDto)
-                .orElseThrow(() -> new TourNotFoundException("Тур не знайдений"));
+                .orElseThrow(() -> new TourNotFoundException("error.business.tour.notFound"));
 
         List<Review> reviews = reviewRepository.findAllByTourIdOrderByCreatedAtDesc(id);
         dto.setReviews(reviews.stream().map(reviewMapper::toDto).toList());
@@ -75,7 +81,7 @@ public class TourServiceImpl implements TourService {
     @Override
     public Tour getTourById(UUID id) {
         return tourRepository.findById(id)
-                .orElseThrow(() -> new TourNotFoundException("Тур не знайдений"));
+                .orElseThrow(() -> new TourNotFoundException("error.business.tour.notFound"));
     }
 
     @Override
@@ -83,14 +89,14 @@ public class TourServiceImpl implements TourService {
     public TourManagementDto updateTourInfo(TourManagementRequestDto tourRequestDto) {
         User user = userService.getUserByEmail();
         if (!user.isActive()) {
-            throw new UserBlockedException("You are blocked and cannot update tours");
+            throw new UserBlockedException("error.business.tour.userBlocked");
         }
         Tour tour = tourRepository.getTourById(tourRequestDto.getId())
-                .orElseThrow(() -> new TourNotFoundException("Tour is not in db"));
+                .orElseThrow(() -> new TourNotFoundException("error.business.tour.notFound"));
 
         boolean hasVouchers = !tour.getVouchers().isEmpty();
         if (hasVouchers && hasRestrictedChanges(tourRequestDto, tour)) {
-            throw new TourUpdateNotAllowedException("The tour already has vouchers - only title and photo can be changed");
+            throw new TourUpdateNotAllowedException("error.business.tour.updateRestricted");
         }
 
         tourMapper.updateBasicInfo(tourRequestDto, tour);
@@ -150,12 +156,12 @@ public class TourServiceImpl implements TourService {
     @Transactional
     public Tour reserveSeats(UUID tourId, UUID userId, int amountOfPeople) {
         Tour tour = tourRepository.findWithLockById(tourId)
-                .orElseThrow(() -> new TourNotFoundException("Тур не знайдений"));
+                .orElseThrow(() -> new TourNotFoundException("error.business.tour.notFound"));
         if (!tour.isAvailable()) {
-            throw new TourNotAvailableException("This tour is not available");
+            throw new TourNotAvailableException("error.business.tour.notAvailable");
         }
         if (amountOfPeople > tour.getMaxAmountOfPeople()) {
-            throw new TourCapacityExceededException("Amount of people exceeds the max amount for this tour");
+            throw new TourCapacityExceededException("error.business.tour.capacityExceeded");
         }
         tour.setMaxAmountOfPeople(tour.getMaxAmountOfPeople() - amountOfPeople);
         log.info("Reserved {} seats for tourId={} by userId={} (remaining seats={})",
@@ -165,18 +171,29 @@ public class TourServiceImpl implements TourService {
 
     @Override
     @Transactional(readOnly = true)
-    public Page<TourManagementDto> getToursForManagement(Pageable pageable) {
-        return tourRepository.findAllToursWithAllData(pageable)
+    public Page<TourManagementDto> getToursForManagement(String search, Pageable pageable) {
+        return tourRepository.findAll(TourSearchSpecification.withFilter(search, matchCountries(search)), pageable)
                 .map(tourMapper::toManagementDto);
+    }
+
+    private List<CountryType> matchCountries(String search) {
+        if (search == null || search.isBlank()) {
+            return List.of();
+        }
+        String term = search.trim().toLowerCase(LocaleContextHolder.getLocale());
+        return Arrays.stream(CountryType.values())
+                .filter(c -> messages.get("enum.country." + c.name())
+                        .toLowerCase(LocaleContextHolder.getLocale()).contains(term))
+                .toList();
     }
 
     @Override
     @Transactional
     public TourManagementDto updateHotStatus(UUID tourId, TourUpdateHotDto tourUpdateHotDto) {
         Tour tour = tourRepository.getTourById(tourId)
-                .orElseThrow(() -> new TourNotFoundException("Тур не знайдений"));
+                .orElseThrow(() -> new TourNotFoundException("error.business.tour.notFound"));
         if (!tour.getVouchers().isEmpty()){
-            throw new TourUpdateNotAllowedException("The tour already has vouchers - you cannot change sensible data");
+            throw new TourUpdateNotAllowedException("error.business.tour.updateHotRestricted");
         }
         if (tourUpdateHotDto.isHot()){
             tour.setHot(true);
@@ -198,7 +215,7 @@ public class TourServiceImpl implements TourService {
     @Transactional
     public TourManagementDto updateAvailabilityStatus(UUID tourId, Boolean status) {
         Tour tour = tourRepository.getTourById(tourId)
-                .orElseThrow(() -> new TourNotFoundException("Tour is not in db"));
+                .orElseThrow(() -> new TourNotFoundException("error.business.tour.notFound"));
         tour.setAvailable(status);
         log.info("Tour availability changed: tourId={}, available={}", tourId, status);
         return tourMapper.toManagementDto(tour);

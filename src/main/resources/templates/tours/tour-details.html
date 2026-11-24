@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:lang="${#locale.language}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title th:text="${tour.title} + ' | Travel Agency'">Деталі туру</title>
+    <title th:text="${tour.title} + ' | ' + #{common.appName}"></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -25,31 +26,30 @@
 
     <!-- ЗАГОЛОВОК, ФОТО ТА ОПИС -->
     <div class="mb-5">
-        <h1 class="display-6 fw-bold mb-4" th:text="${tour.title}">Назва туру</h1>
+        <h1 class="display-6 fw-bold mb-4" th:text="${tour.title}"></h1>
 
         <div class="row g-4">
             <div class="col-lg-6">
                 <img th:src="${!#strings.isEmpty(tour.imageUrl) ? tour.imageUrl : '/images/tour-placeholder.jpg'}"
                      class="img-fluid rounded shadow-sm w-100 object-fit-cover"
                      style="height: 400px;"
-                     alt="Фото туру">
+                     th:alt="#{tours.details.photoAlt}">
             </div>
 
             <div class="col-lg-6">
                 <div class="card shadow-sm h-100 border-0">
                     <div class="card-body p-4">
-                        <h4 class="card-title mb-3">Опис</h4>
+                        <h4 class="card-title mb-3" th:text="#{tours.details.description}"></h4>
                         <p class="card-text text-muted" th:text="${tour.description}">
-                            Тут буде детальний опис туру.
                         </p>
                         <hr class="my-4">
                         <ul class="list-unstyled mb-0">
-                            <li class="mb-2"><strong>Країна:</strong> <span th:text="${tour.country.displayName}">Туреччина</span></li>
-                            <li class="mb-2"><strong>Тип туру:</strong> <span th:text="${tour.tourType.displayName}">Пляжний</span></li>
-                            <li class="mb-2"><strong>⭐ Рейтинг готелю:</strong> <span th:text="${tour.hotelRating.displayName}">5 Зірок</span></li>
-                            <li class="mb-2"><strong>Трансфер:</strong> <span th:text="${tour.transferType.displayName}">Включено</span></li>
+                            <li class="mb-2"><strong th:text="#{tours.details.country}"></strong> <span th:text="#{|enum.country.${tour.country.name()}|}"></span></li>
+                            <li class="mb-2"><strong th:text="#{tours.details.tourType}"></strong> <span th:text="#{|enum.tourType.${tour.tourType.name()}|}"></span></li>
+                            <li class="mb-2"><strong th:text="#{tours.details.hotelRating}"></strong> <span th:text="#{|enum.hotelRating.${tour.hotelRating.name()}|}"></span></li>
+                            <li class="mb-2"><strong th:text="#{tours.details.transfer}"></strong> <span th:text="#{|enum.transfer.${tour.transferType.name()}|}"></span></li>
                             <li class="mb-2 text-primary fs-5 mt-3">
-                                <strong>Ціна за ніч: </strong> <span th:text="${tour.pricePerNight} + ' грн'">1500 грн</span>
+                                <strong th:text="#{tours.details.pricePerNight}"></strong> <span th:text="|${tour.pricePerNight} #{common.currency}|"></span>
                             </li>
                         </ul>
                     </div>
@@ -61,23 +61,23 @@
     <!-- ФОРМА БРОНЮВАННЯ -->
     <section class="card shadow-sm border-0 mb-5">
         <div class="card-body p-4 p-md-5">
-            <h5 class="card-title text-center mb-4 fw-bold">Оберіть параметри туру</h5>
+            <h5 class="card-title text-center mb-4 fw-bold" th:text="#{tours.details.booking.title}"></h5>
             <form id="bookingForm" th:action="@{/vouchers/book}" method="post">
                 <input type="hidden" name="tourId" th:value="${tour.id}">
                 <div class="row g-3 justify-content-center align-items-end mb-4">
                     <div class="col-md-3">
-                        <label for="amountOfPeople" class="form-label text-muted small">Кількість людей</label>
+                        <label for="amountOfPeople" class="form-label text-muted small" th:text="#{tours.details.booking.people}"></label>
                         <input type="number" class="form-control" id="amountOfPeople" name="amountOfPeople" min="1" value="1" required>
                     </div>
                     <div class="col-md-3">
-                        <label for="arrivalDate" class="form-label text-muted small">Дата заїзду (з)</label>
+                        <label for="arrivalDate" class="form-label text-muted small" th:text="#{tours.details.booking.arrivalDate}"></label>
                         <div class="input-group">
                             <input type="date" class="form-control" id="arrivalDate" name="arrivalDate" required>
                             <span class="input-group-text"><i class="bi bi-calendar"></i></span>
                         </div>
                     </div>
                     <div class="col-md-3">
-                        <label for="evictionDate" class="form-label text-muted small">Дата виїзду (по)</label>
+                        <label for="evictionDate" class="form-label text-muted small" th:text="#{tours.details.booking.evictionDate}"></label>
                         <div class="input-group">
                             <input type="date" class="form-control" id="evictionDate" name="evictionDate" required>
                             <span class="input-group-text"><i class="bi bi-calendar"></i></span>
@@ -86,7 +86,7 @@
                 </div>
                 <div class="invalid-feedback d-none text-center mb-3" data-error-for="datesValid"></div>
                 <div class="text-center">
-                    <button type="button" id="openConfirmModalBtn" class="btn btn-primary btn-lg px-5">Відправити заявку</button>
+                    <button type="button" id="openConfirmModalBtn" class="btn btn-primary btn-lg px-5" th:text="#{tours.details.booking.submit}"></button>
                 </div>
             </form>
         </div>
@@ -94,7 +94,7 @@
 
     <!-- МАПА ТУРУ -->
     <section class="mb-5" th:unless="${#strings.isEmpty(tour.routePath)}">
-        <h4 class="fw-bold mb-3 text-center">Мапа туру</h4>
+        <h4 class="fw-bold mb-3 text-center" th:text="#{tours.details.map}"></h4>
         <div class="card shadow-sm border-0">
             <div id="tourMap" class="rounded" style="height: 400px; width: 100%;"
                  th:attr="data-wkt=${tour.routePath}"></div>
@@ -104,35 +104,34 @@
     <!-- ВІДГУКИ ТА КНОПКА ВИКЛИКУ МОДАЛКИ -->
     <section>
         <div class="d-flex flex-column align-items-center mb-4">
-            <h4 class="fw-bold mb-2">Відгуки</h4>
+            <h4 class="fw-bold mb-2" th:text="#{tours.details.reviews}"></h4>
             <div class="d-inline-flex align-items-center justify-content-center bg-primary text-white rounded-circle shadow-sm mb-2"
                  style="width: 70px; height: 70px; font-size: 1.8rem; font-weight: bold;">
-                <span th:text="${tour.averageRating != null ? tour.averageRating : '0.0'}">4.2</span>
+                <span th:text="${tour.averageRating != null ? tour.averageRating : '0.0'}"></span>
             </div>
-            <span class="text-muted small">Середнє значення по відгукам</span>
+            <span class="text-muted small" th:text="#{tours.details.averageRating}"></span>
 
             <!-- Кнопка відкриття модального вікна (видно лише авторизованим) -->
 <!--            sec:authorize="isAuthenticated()"-->
             <button type="button" class="btn btn-outline-primary mt-3" data-bs-toggle="modal" data-bs-target="#reviewModal">
-                <i class="bi bi-pencil-square me-1"></i> Написати відгук
+                <i class="bi bi-pencil-square me-1"></i> <span th:text="#{tours.details.writeReview}"></span>
             </button>
         </div>
 
         <div class="row justify-content-center">
             <div class="col-lg-8">
-                <div th:if="${tour.reviews == null or tour.reviews.isEmpty()}" class="text-center text-muted p-4">
-                    Поки що немає відгуків. Будьте першим, хто залишить враження!
+                <div th:if="${tour.reviews == null or tour.reviews.isEmpty()}" class="text-center text-muted p-4" th:text="#{tours.details.noReviews}">
                 </div>
 
                 <div th:each="review : ${tour.reviews}" class="card shadow-sm border-0 mb-3">
                     <div class="card-body">
                         <div class="d-flex justify-content-between align-items-center mb-2">
-                            <h6 class="card-title fw-bold mb-0" th:text="${review.authorName}">Ім'я Користувача</h6>
-                            <span class="badge bg-warning text-dark"><i class="bi bi-star-fill"></i> <span th:text="${review.amountOfStars}">5</span>/5</span>
+                            <h6 class="card-title fw-bold mb-0" th:text="${review.authorName}"></h6>
+                            <span class="badge bg-warning text-dark"><i class="bi bi-star-fill"></i> <span th:text="${review.amountOfStars}"></span>/5</span>
                         </div>
-                        <p class="card-text text-muted mb-0" th:text="${review.text}">Дуже класний тур!</p>
+                        <p class="card-text text-muted mb-0" th:text="${review.text}"></p>
                         <div class="text-end mt-2">
-                            <small class="text-muted" th:text="${#temporals.format(review.createdAt, 'dd.MM.yyyy HH:mm')}">01.11.2026</small>
+                            <small class="text-muted" th:text="${#temporals.format(review.createdAt, 'dd.MM.yyyy HH:mm')}"></small>
                         </div>
                     </div>
                 </div>
@@ -152,33 +151,33 @@
                 <input type="hidden" name="tourId" th:value="${tour.id}">
 
                 <div class="modal-header bg-light">
-                    <h5 class="modal-title fw-bold" id="reviewModalLabel">Ваш відгук про тур</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <h5 class="modal-title fw-bold" id="reviewModalLabel" th:text="#{tours.details.reviewModal.title}"></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" th:aria-label="#{common.close}"></button>
                 </div>
 
                 <div class="modal-body p-4">
                     <!-- Оцінка -->
                     <div class="mb-3">
-                        <label for="amountOfStars" class="form-label text-muted small fw-bold">Оцінка (1-5)</label>
+                        <label for="amountOfStars" class="form-label text-muted small fw-bold" th:text="#{tours.details.reviewModal.rating}"></label>
                         <select class="form-select form-select-lg" id="amountOfStars" name="amountOfStars" required>
-                            <option value="5" selected>⭐⭐⭐⭐⭐ (5/5) Відмінно</option>
-                            <option value="4">⭐⭐⭐⭐ (4/5) Добре</option>
-                            <option value="3">⭐⭐⭐ (3/5) Нормально</option>
-                            <option value="2">⭐⭐ (2/5) Погано</option>
-                            <option value="1">⭐ (1/5) Жахливо</option>
+                            <option value="5" selected th:text="#{tours.details.reviewModal.stars5}"></option>
+                            <option value="4" th:text="#{tours.details.reviewModal.stars4}"></option>
+                            <option value="3" th:text="#{tours.details.reviewModal.stars3}"></option>
+                            <option value="2" th:text="#{tours.details.reviewModal.stars2}"></option>
+                            <option value="1" th:text="#{tours.details.reviewModal.stars1}"></option>
                         </select>
                     </div>
 
                     <!-- Текст коментаря -->
                     <div class="mb-3">
-                        <label for="text" class="form-label text-muted small fw-bold">Коментар</label>
-                        <textarea class="form-control" id="text" name="text" rows="4" required placeholder="Що вам найбільше сподобалося в цьому турі?"></textarea>
+                        <label for="text" class="form-label text-muted small fw-bold" th:text="#{tours.details.reviewModal.comment}"></label>
+                        <textarea class="form-control" id="text" name="text" rows="4" required th:placeholder="#{tours.details.reviewModal.commentPlaceholder}"></textarea>
                     </div>
                 </div>
 
                 <div class="modal-footer border-0 pt-0">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Скасувати</button>
-                    <button type="submit" class="btn btn-primary px-4">Відправити</button>
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" th:text="#{common.cancel}"></button>
+                    <button type="submit" class="btn btn-primary px-4" th:text="#{tours.details.reviewModal.submit}"></button>
                 </div>
             </form>
         </div>
@@ -193,38 +192,38 @@
 
             <div class="modal-header bg-primary text-white">
                 <h5 class="modal-title fw-bold" id="bookingConfirmModalLabel">
-                    <i class="bi bi-check2-circle me-2"></i>Підтвердження замовлення
+                    <i class="bi bi-check2-circle me-2"></i><span th:text="#{tours.details.confirm.title}"></span>
                 </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" th:aria-label="#{common.close}"></button>
             </div>
 
             <div class="modal-body p-4">
-                <p class="text-muted small mb-3">Будь ласка, перевірте деталі вашої заявки перед відправкою:</p>
+                <p class="text-muted small mb-3" th:text="#{tours.details.confirm.intro}"></p>
 
                 <div class="card bg-light border-0 mb-3">
                     <div class="card-body">
                         <!-- Назва туру (підставляється сервером через Thymeleaf) -->
-                        <h6 class="fw-bold text-dark mb-3" th:text="${tour.title}">Назва туру</h6>
+                        <h6 class="fw-bold text-dark mb-3" th:text="${tour.title}"></h6>
 
                         <ul class="list-unstyled mb-0 small">
                             <li class="d-flex justify-content-between mb-2">
-                                <span class="text-muted">Ціна за ніч (за 1 особу):</span>
-                                <span class="fw-semibold"><span id="modalPricePerNight" th:text="${tour.pricePerNight}">1500</span> грн</span>
+                                <span class="text-muted" th:text="#{tours.details.confirm.pricePerNight}"></span>
+                                <span class="fw-semibold"><span id="modalPricePerNight" th:text="${tour.pricePerNight}"></span> <span th:text="#{common.currency}"></span></span>
                             </li>
                             <li class="d-flex justify-content-between mb-2 text-danger" th:if="${tour.isHot}">
-                                <span>Знижка гарячого туру:</span>
-                                <span class="fw-bold" th:text="'-' + ${tour.hotDiscountPercentage} + '%'">-20%</span>
+                                <span th:text="#{tours.details.confirm.hotDiscount}"></span>
+                                <span class="fw-bold" th:text="'-' + ${tour.hotDiscountPercentage} + '%'"></span>
                             </li>
                             <li class="d-flex justify-content-between mb-2">
-                                <span class="text-muted">Кількість людей:</span>
+                                <span class="text-muted" th:text="#{tours.details.confirm.people}"></span>
                                 <span class="fw-semibold" id="modalAmountOfPeople">1</span>
                             </li>
                             <li class="d-flex justify-content-between mb-2">
-                                <span class="text-muted">Дата заїзду:</span>
+                                <span class="text-muted" th:text="#{tours.details.confirm.arrivalDate}"></span>
                                 <span class="fw-semibold" id="modalArrivalDate">—</span>
                             </li>
                             <li class="d-flex justify-content-between mb-2">
-                                <span class="text-muted">Дата виїзду:</span>
+                                <span class="text-muted" th:text="#{tours.details.confirm.evictionDate}"></span>
                                 <span class="fw-semibold" id="modalEvictionDate">—</span>
                             </li>
                         </ul>
@@ -233,23 +232,22 @@
 
                         <!-- Орієнтовна сума (рахується автоматично на клієнті) -->
                         <div class="d-flex justify-content-between align-items-center">
-                            <span class="fw-bold text-dark">Орієнтовна вартість:</span>
-                            <span class="fs-5 fw-bold text-primary"><span id="modalTotalPrice">0</span> грн</span>
+                            <span class="fw-bold text-dark" th:text="#{tours.details.confirm.estimatedTotal}"></span>
+                            <span class="fs-5 fw-bold text-primary"><span id="modalTotalPrice">0</span> <span th:text="#{common.currency}"></span></span>
                         </div>
                     </div>
                 </div>
 
                 <div class="alert alert-info py-2 px-3 small mb-0 d-flex align-items-center">
                     <i class="bi bi-info-circle me-2 fs-5"></i>
-                    <div>Після підтвердження заявка отримає статус <strong>PENDING</strong> і буде передана менеджеру.</div>
+                    <div th:utext="#{tours.details.confirm.note(|<strong>#{enum.voucherStatus.PENDING}</strong>|)}"></div>
                 </div>
             </div>
 
             <div class="modal-footer border-0 pt-0">
-                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Змінити дані</button>
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" th:text="#{tours.details.confirm.change}"></button>
                 <!-- Ця кнопка реально відправить форму на сервер -->
-                <button type="button" id="confirmBookingBtn" class="btn btn-success px-4 fw-semibold">
-                    Підтвердити бронювання
+                <button type="button" id="confirmBookingBtn" class="btn btn-success px-4 fw-semibold" th:text="#{tours.details.confirm.submit}">
                 </button>
             </div>
 
@@ -286,7 +284,7 @@
 </script>
 
 
-<script>
+<script th:inline="javascript">
     document.addEventListener("DOMContentLoaded", function () {
         const bookingForm = document.getElementById("bookingForm");
         const openModalBtn = document.getElementById("openConfirmModalBtn");
@@ -310,13 +308,13 @@
             const evictionVal = document.getElementById("evictionDate").value;
 
             if (new Date(evictionVal) <= new Date(arrivalVal)) {
-                alert("Дата виїзду повинна бути хоча б на 1 день пізнішою за дату заїзду!");
+                alert(/*[[#{tours.details.js.datesInvalid}]]*/ 'msg');
                 return;
             }
 
             const originalBtnText = openModalBtn.textContent;
             openModalBtn.disabled = true;
-            openModalBtn.textContent = "Розрахунок...";
+            openModalBtn.textContent = /*[[#{tours.details.js.calculating}]]*/ 'msg';
 
             try {
                 const params = new URLSearchParams({
@@ -330,7 +328,7 @@
                 const response = await fetch(`/api/v1/vouchers/calculate-price?${params.toString()}`);
 
                 if (!response.ok) {
-                    throw new Error("Помилка розрахунку вартості на сервері");
+                    throw new Error(/*[[#{tours.details.js.serverError}]]*/ 'msg');
                 }
                 const calculatedPrice = await response.json();
                 document.getElementById("modalAmountOfPeople").textContent = people;
@@ -340,7 +338,7 @@
                 bookingModal.show();
             } catch (error) {
                 console.error(error);
-                alert("Не вдалося розрахувати вартість туру. Перевірте правильність введених дат.");
+                alert(/*[[#{tours.details.js.calcFailed}]]*/ 'msg');
             } finally {
                 openModalBtn.disabled = false;
                 openModalBtn.textContent = originalBtnText;
@@ -350,7 +348,7 @@
         if (confirmBookingBtn) {
             confirmBookingBtn.addEventListener("click", function () {
                 confirmBookingBtn.disabled = true;
-                confirmBookingBtn.textContent = "Відправка...";
+                confirmBookingBtn.textContent = /*[[#{tours.details.js.sending}]]*/ 'msg';
                 bookingForm.submit();
             });
         }

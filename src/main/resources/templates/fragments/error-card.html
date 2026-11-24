@@ -8,13 +8,12 @@
         <div class="card-body p-5">
             <i class="bi display-1 text-danger" th:classappend="${icon}"></i>
             <div class="display-4 fw-bold mt-3" th:text="${status != null} ? ${status} : '500'">500</div>
-            <h1 class="h4 mt-2" th:text="${title}">Помилка</h1>
-            <p class="text-muted mt-3 mb-1" th:text="${text}">Повідомлення</p>
-            <p class="small text-secondary mb-0" th:if="${error != null}" th:text="${error}">Error</p>
+            <h1 class="h4 mt-2" th:text="${title}"></h1>
+            <p class="text-muted mt-3 mb-1" th:text="${text}"></p>
             <p class="small text-secondary" th:if="${timestamp != null}"
                th:text="${#dates.format(timestamp, 'dd.MM.yyyy HH:mm:ss')}">01.01.2025 12:00:00</p>
             <a th:href="@{/}" class="btn btn-primary mt-4">
-                <i class="bi bi-house-door me-1"></i> На головну
+                <i class="bi bi-house-door me-1"></i> <span th:text="#{common.home}"></span>
             </a>
         </div>
     </div>

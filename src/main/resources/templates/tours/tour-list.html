@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Каталог турів | Travel Agency</title>
+    <title th:text="#{tours.list.title} + ' | ' + #{common.appName}"></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 
@@ -26,67 +26,67 @@
             <form id="filterForm" th:action="@{/}" method="get" class="row g-3">
 
                 <div class="col-md-4">
-                    <label for="filterCountry" class="form-label text-muted small">Країна</label>
+                    <label for="filterCountry" class="form-label text-muted small" th:text="#{tours.list.filter.country}"></label>
                     <select id="filterCountry" name="country" class="form-select">
-                        <option value="">Усі країни</option>
+                        <option value="" th:text="#{tours.list.filter.allCountries}"></option>
                         <option th:each="country : ${countries}"
                                 th:value="${country}"
-                                th:text="${country.displayName != null ? country.displayName : country.name()}"
+                                th:text="#{|enum.country.${country.name()}|}"
                                 th:selected="${param.country != null and param.country[0] == country.name()}">
                         </option>
                     </select>
                 </div>
 
                 <div class="col-md-4">
-                    <label for="filterTourType" class="form-label text-muted small">Тип туру</label>
+                    <label for="filterTourType" class="form-label text-muted small" th:text="#{tours.list.filter.tourType}"></label>
                     <select id="filterTourType" name="tourType" class="form-select">
-                        <option value="">Усі типи</option>
+                        <option value="" th:text="#{tours.list.filter.allTypes}"></option>
                         <option th:each="tourType : ${tourTypes}"
                                 th:value="${tourType}"
-                                th:text="${tourType.displayName != null ? tourType.displayName : tourType.name()}"
+                                th:text="#{|enum.tourType.${tourType.name()}|}"
                                 th:selected="${param.tourType != null and param.tourType[0] == tourType.name()}">
                         </option>
                     </select>
                 </div>
 
                 <div class="col-md-4">
-                    <label for="filterHotelType" class="form-label text-muted small">Тип харчування</label>
+                    <label for="filterHotelType" class="form-label text-muted small" th:text="#{tours.list.filter.mealPlan}"></label>
                     <select id="filterHotelType" name="hotelMealPlan" class="form-select">
-                        <option value="">Будь-яке харчування</option>
+                        <option value="" th:text="#{tours.list.filter.anyMealPlan}"></option>
                         <option th:each="hotelMealPlan : ${hotelMealPlans}"
                                 th:value="${hotelMealPlan}"
-                                th:text="${hotelMealPlan.displayName != null ? hotelMealPlan.displayName : hotelMealPlan.name()}"
+                                th:text="#{|enum.mealPlan.${hotelMealPlan.name()}|}"
                                 th:selected="${param.hotelMealPlan != null and param.hotelMealPlan[0] == hotelMealPlan.name()}">
                         </option>
                     </select>
                 </div>
 
                 <div class="col-md-4">
-                    <label for="filterHotelRating" class="form-label text-muted small">Рейтинг готелю</label>
+                    <label for="filterHotelRating" class="form-label text-muted small" th:text="#{tours.list.filter.hotelRating}"></label>
                     <select id="filterHotelRating" name="hotelRating" class="form-select">
-                        <option value="">Будь-який рейтинг</option>
+                        <option value="" th:text="#{tours.list.filter.anyRating}"></option>
                         <option th:each="hotelRating : ${hotelRatings}"
                                 th:value="${hotelRating}"
-                                th:text="${hotelRating.displayName != null ? hotelRating.displayName : hotelRating.name()}"
+                                th:text="#{|enum.hotelRating.${hotelRating.name()}|}"
                                 th:selected="${param.hotelRating != null and param.hotelRating[0] == hotelRating.name()}">
                         </option>
                     </select>
                 </div>
 
                 <div class="col-md-4">
-                    <label for="filterTransferType" class="form-label text-muted small">Трансфер</label>
+                    <label for="filterTransferType" class="form-label text-muted small" th:text="#{tours.list.filter.transfer}"></label>
                     <select id="filterTransferType" name="transferType" class="form-select">
-                        <option value="">Будь-який трансфер</option>
+                        <option value="" th:text="#{tours.list.filter.anyTransfer}"></option>
                         <option th:each="transferType : ${transferTypes}"
                                 th:value="${transferType}"
-                                th:text="${transferType.displayName != null ? transferType.displayName : transferType.name()}"
+                                th:text="#{|enum.transfer.${transferType.name()}|}"
                                 th:selected="${param.transferType != null and param.transferType[0] == transferType.name()}">
                         </option>
                     </select>
                 </div>
 
                 <div class="col-md-4">
-                    <label for="filterMaxPrice" class="form-label text-muted small">Макс. ціна за ніч (грн)</label>
+                    <label for="filterMaxPrice" class="form-label text-muted small" th:text="#{tours.list.filter.maxPrice}"></label>
                     <input type="number"
                            id="filterMaxPrice"
                            name="maxPrice"
@@ -98,21 +98,21 @@
                 </div>
 
                 <div class="col-md-4">
-                    <label for="filterSort" class="form-label text-muted small">Сортувати за</label>
+                    <label for="filterSort" class="form-label text-muted small" th:text="#{tours.list.filter.sortBy}"></label>
                     <select id="filterSort" name="sort" class="form-select">
-                        <option value="pricePerNight,asc" th:selected="${param.sort == null or param.sort[0] == 'pricePerNight,asc'}">Спочатку дешеві</option>
-                        <option value="pricePerNight,desc" th:selected="${param.sort != null and param.sort[0] == 'pricePerNight,desc'}">Спочатку дорогі</option>
-                        <option value="hotelRating,desc" th:selected="${param.sort != null and param.sort[0] == 'hotelRating,desc'}">За рейтингом</option>
-                        <option value="country,asc" th:selected="${param.sort != null and param.sort[0] == 'country,asc'}">За країною</option>
-                        <option value="typeOfTour,asc" th:selected="${param.sort != null and param.sort[0] == 'typeOfTour,asc'}">За типом туру</option>
-                        <option value="typeOfMealPlan,asc" th:selected="${param.sort != null and param.sort[0] == 'typeOfMealPlan,asc'}">За типом харчування</option>
-                        <option value="typeOfTransfer,asc" th:selected="${param.sort != null and param.sort[0] == 'typeOfTransfer,asc'}">За трансфером</option>
+                        <option value="pricePerNight,asc" th:selected="${param.sort == null or param.sort[0] == 'pricePerNight,asc'}" th:text="#{tours.list.sort.cheapestFirst}"></option>
+                        <option value="pricePerNight,desc" th:selected="${param.sort != null and param.sort[0] == 'pricePerNight,desc'}" th:text="#{tours.list.sort.expensiveFirst}"></option>
+                        <option value="hotelRating,desc" th:selected="${param.sort != null and param.sort[0] == 'hotelRating,desc'}" th:text="#{tours.list.sort.byRating}"></option>
+                        <option value="country,asc" th:selected="${param.sort != null and param.sort[0] == 'country,asc'}" th:text="#{tours.list.sort.byCountry}"></option>
+                        <option value="typeOfTour,asc" th:selected="${param.sort != null and param.sort[0] == 'typeOfTour,asc'}" th:text="#{tours.list.sort.byTourType}"></option>
+                        <option value="typeOfMealPlan,asc" th:selected="${param.sort != null and param.sort[0] == 'typeOfMealPlan,asc'}" th:text="#{tours.list.sort.byMealPlan}"></option>
+                        <option value="typeOfTransfer,asc" th:selected="${param.sort != null and param.sort[0] == 'typeOfTransfer,asc'}" th:text="#{tours.list.sort.byTransfer}"></option>
                     </select>
                 </div>
 
                 <div class="col-md-8 d-flex justify-content-end align-items-end gap-2">
-                    <a th:href="@{/}" class="btn btn-outline-secondary px-4">Скинути фільтри</a>
-                    <button type="submit" class="btn btn-primary px-5">Знайти</button>
+                    <a th:href="@{/}" class="btn btn-outline-secondary px-4" th:text="#{tours.list.resetFilters}"></a>
+                    <button type="submit" class="btn btn-primary px-5" th:text="#{tours.list.find}"></button>
                 </div>
             </form>
         </div>
@@ -121,8 +121,8 @@
     <section class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mb-5">
 
         <div class="col-12 text-center text-muted py-5" th:if="${toursPage.isEmpty}">
-            <h4 class="fw-light">За вашим запитом турів не знайдено 🔍</h4>
-            <p class="small text-secondary">Спробуйте змінити критерії пошуку або скинути фільтри.</p>
+            <h4 class="fw-light" th:text="#{tours.list.empty.title}"></h4>
+            <p class="small text-secondary" th:text="#{tours.list.empty.hint}"></p>
         </div>
 
         <div class="col" th:each="tour : ${toursPage.content}">
@@ -131,13 +131,13 @@
 
     </section>
 
-    <nav aria-label="Page navigation" th:if="${toursPage.totalPages > 1}">
+    <nav th:aria-label="#{common.pagination}" th:if="${toursPage.totalPages > 1}">
         <ul class="pagination justify-content-center mb-0">
 
             <li class="page-item" th:classappend="${toursPage.first} ? 'disabled'">
                 <a class="page-link"
-                   th:href="@{/(page=${toursPage.number - 1}, country=${param.country}, tourType=${param.tourType}, hotelMealPlan=${param.hotelMealPlan}, hotelRating=${param.hotelRating}, transferType=${param.transferType}, maxPrice=${param.maxPrice}, sort=${param.sort})}">
-                    Попередня
+                   th:href="@{/(page=${toursPage.number - 1}, country=${param.country}, tourType=${param.tourType}, hotelMealPlan=${param.hotelMealPlan}, hotelRating=${param.hotelRating}, transferType=${param.transferType}, maxPrice=${param.maxPrice}, sort=${param.sort})}"
+                   th:text="#{common.prev}">
                 </a>
             </li>
 
@@ -151,8 +151,8 @@
 
             <li class="page-item" th:classappend="${toursPage.last} ? 'disabled'">
                 <a class="page-link"
-                   th:href="@{/(page=${toursPage.number + 1}, country=${param.country}, tourType=${param.tourType}, hotelMealPlan=${param.hotelMealPlan}, hotelRating=${param.hotelRating}, transferType=${param.transferType}, maxPrice=${param.maxPrice}, sort=${param.sort})}">
-                    Наступна
+                   th:href="@{/(page=${toursPage.number + 1}, country=${param.country}, tourType=${param.tourType}, hotelMealPlan=${param.hotelMealPlan}, hotelRating=${param.hotelRating}, transferType=${param.transferType}, maxPrice=${param.maxPrice}, sort=${param.sort})}"
+                   th:text="#{common.next}">
                 </a>
             </li>
         </ul>

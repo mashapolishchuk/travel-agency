@@ -28,42 +28,42 @@ import java.time.LocalDate;
 @AllArgsConstructor
 public class TourCreateDto {
 
-    @NotBlank(message = "{tour.title.required}")
-    @Size(max = 255, message = "{tour.title.size}")
+    @NotBlank(message = "{validation.tour.title.required}")
+    @Size(max = 255, message = "{validation.tour.title.size}")
     private String title;
 
-    @NotBlank(message = "{tour.description.required}")
+    @NotBlank(message = "{validation.tour.description.required}")
     private String description;
 
-    @NotNull(message = "{tour.price.required}")
-    @DecimalMin(value = "0.01", message = "{tour.price.min}")
-    @Digits(integer = 8, fraction = 2, message = "{tour.price.digits}")
+    @NotNull(message = "{validation.tour.price.required}")
+    @DecimalMin(value = "0.01", message = "{validation.tour.price.min}")
+    @Digits(integer = 8, fraction = 2, message = "{validation.tour.price.digits}")
     private BigDecimal pricePerNight;
 
-    @NotNull(message = "{tour.duration.required}")
-    @Min(value = 1, message = "{tour.duration.min}")
+    @NotNull(message = "{validation.tour.duration.required}")
+    @Min(value = 1, message = "{validation.tour.duration.min}")
     private Integer defaultDurationDays;
 
-    @NotNull(message = "{tour.people.required}")
-    @Min(value = 1, message = "{tour.people.min}")
+    @NotNull(message = "{validation.tour.people.required}")
+    @Min(value = 1, message = "{validation.tour.people.min}")
     private Integer maxAmountOfPeople;
 
-    @NotNull(message = "{tour.country.required}")
+    @NotNull(message = "{validation.tour.country.required}")
     private CountryType country;
 
-    @NotNull(message = "{tour.type.required}")
+    @NotNull(message = "{validation.tour.type.required}")
     private TourType typeOfTour;
 
-    @NotNull(message = "{tour.transfer.required}")
+    @NotNull(message = "{validation.tour.transfer.required}")
     private TransferType typeOfTransfer;
 
-    @NotNull(message = "{tour.meal.required}")
+    @NotNull(message = "{validation.tour.meal.required}")
     private HotelMealPlan typeOfMealPlan;
 
-    @NotNull(message = "{tour.rating.required}")
+    @NotNull(message = "{validation.tour.rating.required}")
     private HotelRating hotelRating;
 
-    @Size(max = 255, message = "{tour.photo.size}")
+    @Size(max = 255, message = "{validation.tour.photo.size}")
     private String photoName;
 
     @RoutePathConstraint
@@ -71,15 +71,15 @@ public class TourCreateDto {
 
     private Boolean isHot = false;
 
-    @DecimalMin(value = "0.01", message = "{tour.discount.min}")
-    @DecimalMax(value = "100", message = "{tour.discount.max}")
-    @Digits(integer = 3, fraction = 2, message = "{tour.discount.digits}")
+    @DecimalMin(value = "0.01", message = "{validation.tour.discount.min}")
+    @DecimalMax(value = "100", message = "{validation.tour.discount.max}")
+    @Digits(integer = 3, fraction = 2, message = "{validation.tour.discount.digits}")
     private BigDecimal hotDiscountPercentage;
 
     private LocalDate fixedStartDate;
     private LocalDate fixedEndDate;
 
-    @AssertTrue(message = "{tour.hot.invalid}")
+    @AssertTrue(message = "{validation.tour.hot.invalid}")
     public boolean isHotDataValid() {
         if (!Boolean.TRUE.equals(isHot)) {
             return true;

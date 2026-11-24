@@ -25,14 +25,14 @@ public class WebServerErrorConfig {
         return factory -> factory.addErrorPages(new ErrorPage(HttpStatus.BAD_REQUEST, "/error"));
     }
 
-    // error/<status>.html, якщо існує, інакше error/error.html; повідомлення контейнера підміняємо безпечним
+    // error/<status>.html, якщо існує, інакше error/error.html; повідомлення контейнера підміняємо безпечним локалізованим
     @Bean
-    public ErrorViewResolver errorViewResolver() {
+    public ErrorViewResolver errorViewResolver(ErrorMessages errorMessages) {
         return (request, status, model) -> {
             String specificView = "error/" + status.value();
             boolean hasSpecificTemplate = new ClassPathResource("templates/" + specificView + ".html").exists();
             Map<String, Object> safeModel = new HashMap<>(model);
-            safeModel.put("message", ErrorMessages.forStatus(status.value()));
+            safeModel.put("message", errorMessages.forStatus(status.value()));
             return new ModelAndView(hasSpecificTemplate ? specificView : GENERIC_ERROR_VIEW, safeModel);
         };
     }

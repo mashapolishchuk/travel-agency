@@ -23,7 +23,7 @@ public class WktParser {
         try {
             geometry = wktReaderProvider.getObject().read(wkt);
         } catch (ParseException e) {
-            throw new InvalidRoutePathException("Invalid route path format (WKT expected)", e);
+            throw new InvalidRoutePathException("error.business.route.invalid", e);
         }
         return geometry;
     }

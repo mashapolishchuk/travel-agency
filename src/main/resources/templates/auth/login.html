@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Вхід | Travel Agency</title>
+    <title th:text="#{auth.login.title} + ' | ' + #{common.appName}"></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
@@ -11,51 +11,47 @@
 
 <div class="position-absolute top-0 start-0 p-4">
     <a th:href="@{/}" class="btn btn-outline-secondary">
-        <i class="bi bi-arrow-left me-2"></i>Повернутися до каталогу
+        <i class="bi bi-arrow-left me-2"></i><span th:text="#{auth.login.backToCatalog}"></span>
     </a>
+</div>
+
+<div class="position-absolute top-0 end-0 p-4">
+    <th:block th:replace="~{fragments/language-switcher :: switcher}"></th:block>
 </div>
 
 <div class="card shadow-sm p-4" style="max-width: 400px; width: 100%;">
     <div class="text-center mb-4">
-        <h3 class="fw-bold mb-2">Вхід</h3>
-        <p class="text-muted small">Будь ласка, введіть ваші дані</p>
+        <h3 class="fw-bold mb-2" th:text="#{auth.login.heading}"></h3>
+        <p class="text-muted small" th:text="#{auth.login.subtitle}"></p>
     </div>
 
-    <div th:if="${param.registered}" class="alert alert-success small py-2 text-center" role="alert">
-        Акаунт успішно створено! Тепер ви можете увійти.
-    </div>
+    <div th:if="${param.registered}" class="alert alert-success small py-2 text-center" role="alert" th:text="#{auth.login.registered}"></div>
 
-    <div th:if="${param.error}" class="alert alert-danger small py-2 text-center" role="alert">
-        Невірний email або пароль.
-    </div>
+    <div th:if="${param.error}" class="alert alert-danger small py-2 text-center" role="alert" th:text="#{auth.login.error}"></div>
 
-    <div th:if="${param.blocked}" class="alert alert-warning small py-2 text-center" role="alert">
-        Ваш акаунт заблоковано.
-    </div>
+    <div th:if="${param.blocked}" class="alert alert-warning small py-2 text-center" role="alert" th:text="#{auth.login.blocked}"></div>
 
-    <div th:if="${param.logout}" class="alert alert-info small py-2 text-center" role="alert">
-        Ви успішно вийшли з системи.
-    </div>
+    <div th:if="${param.logout}" class="alert alert-info small py-2 text-center" role="alert" th:text="#{auth.login.logout}"></div>
 
     <form th:action="@{/login}" th:object="${loginForm}" method="post" novalidate>
 
         <div class="mb-3">
-            <label for="email" class="form-label small text-muted">Email</label>
-            <input type="email" id="email" th:field="*{email}" th:errorclass="is-invalid" class="form-control" placeholder="your@email.com" autofocus>
+            <label for="email" class="form-label small text-muted" th:text="#{auth.login.email}"></label>
+            <input type="email" id="email" th:field="*{email}" th:errorclass="is-invalid" class="form-control" th:placeholder="#{auth.login.emailPlaceholder}" autofocus>
             <div class="invalid-feedback" th:errors="*{email}"></div>
         </div>
 
         <div class="mb-4">
-            <label for="password" class="form-label small text-muted">Пароль</label>
+            <label for="password" class="form-label small text-muted" th:text="#{auth.login.password}"></label>
             <input type="password" id="password" th:field="*{password}" th:errorclass="is-invalid" class="form-control">
             <div class="invalid-feedback" th:errors="*{password}"></div>
         </div>
 
-        <button type="submit" class="btn btn-primary w-100 mb-3 text-uppercase fw-bold rounded-pill">Увійти</button>
+        <button type="submit" class="btn btn-primary w-100 mb-3 text-uppercase fw-bold rounded-pill" th:text="#{auth.login.submit}"></button>
 
         <div class="text-center small mt-3">
-            <span class="text-muted">Ще не маєте акаунту?</span><br>
-            <a th:href="@{/register}" class="btn btn-outline-dark btn-sm mt-2 px-4 rounded-pill">Зареєструватися</a>
+            <span class="text-muted" th:text="#{auth.login.noAccount}"></span><br>
+            <a th:href="@{/register}" class="btn btn-outline-dark btn-sm mt-2 px-4 rounded-pill" th:text="#{auth.login.signUp}"></a>
         </div>
 
     </form>

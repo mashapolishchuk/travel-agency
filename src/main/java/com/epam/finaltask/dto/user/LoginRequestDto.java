@@ -8,11 +8,11 @@ import lombok.ToString;
 @Data
 public class LoginRequestDto {
 
-    @NotBlank(message = "{user.email.required}")
-    @Email(message = "{user.email.invalid}")
+    @NotBlank(message = "{validation.user.email.required}")
+    @Email(message = "{validation.user.email.invalid}")
     private String email;
 
     @ToString.Exclude
-    @NotBlank(message = "{user.password.required}")
+    @NotBlank(message = "{validation.user.password.required}")
     private String password;
 }

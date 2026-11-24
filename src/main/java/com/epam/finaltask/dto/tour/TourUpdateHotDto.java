@@ -20,7 +20,7 @@ public class TourUpdateHotDto {
     private LocalDate fixedEndDate;
 
 
-    @AssertTrue(message = "{tour.hot.invalid}")
+    @AssertTrue(message = "{validation.tour.hot.invalid}")
     public boolean isHotDataValid(){
         if (!hot) return true;
         return fixedStartDate != null

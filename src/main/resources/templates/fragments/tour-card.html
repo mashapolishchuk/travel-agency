@@ -11,7 +11,7 @@
 
     <!-- Бейдж для Гарячих турів -->
     <div th:if="${tour.isHot}" class="position-absolute top-0 start-0 m-2 badge bg-danger fs-6 shadow">
-        🔥 HOT
+        <span th:text="#{tours.card.hot}"></span>
     </div>
 
     <!-- Область зображення туру -->
@@ -20,43 +20,39 @@
              th:src="${tour.imageUrl}"
              class="card-img-top h-100 w-100 object-fit-cover"
              th:alt="${tour.title}">
-        <span th:unless="${tour.imageUrl != null and !#strings.isEmpty(tour.imageUrl)}" class="text-white-50">
-            [ Фото туру ]
-        </span>
+        <span th:unless="${tour.imageUrl != null and !#strings.isEmpty(tour.imageUrl)}" class="text-white-50"
+              th:text="#{tours.card.photoPlaceholder}"></span>
     </div>
 
     <!-- Текстова інформація про тур -->
     <div class="card-body d-flex flex-column">
         <div class="d-flex justify-content-between align-items-center mb-2">
             <span class="badge bg-warning text-dark">
-                ⭐ <span th:text="${tour.hotelRating}">5.0</span>
+                ⭐ <span th:text="${tour.hotelRating != null} ? #{|enum.hotelRating.${tour.hotelRating.name()}|}"></span>
             </span>
             <span class="text-muted small fw-bold"
-                  th:text="${tour.country != null and tour.country.displayName != null ? tour.country.displayName : tour.country}">
-                Іспанія
-            </span>
+                  th:text="${tour.country != null} ? #{|enum.country.${tour.country.name()}|}"></span>
         </div>
 
-        <h5 class="card-title text-dark fw-bold" th:text="${tour.title}">Назва туру</h5>
+        <h5 class="card-title text-dark fw-bold" th:text="${tour.title}"></h5>
 
-        <p class="card-text text-muted small mb-3"
-           th:text="${(tour.transferType != null and tour.transferType.displayName != null ? tour.transferType.displayName : tour.transferType) + ' • ' + (tour.hotelMealPlan != null and tour.hotelMealPlan.displayName != null ? tour.hotelMealPlan.displayName : tour.hotelMealPlan)}">
-            Авіапереліт • All Inclusive
+        <p class="card-text text-muted small mb-3">
+            <span th:text="${tour.transferType != null} ? #{|enum.transfer.${tour.transferType.name()}|}"></span>
+            •
+            <span th:text="${tour.hotelMealPlan != null} ? #{|enum.mealPlan.${tour.hotelMealPlan.name()}|}"></span>
         </p>
 
         <div class="mt-auto">
             <h4 class="text-primary fw-bold mb-0">
-                <span th:text="${tour.pricePerNight}">3500</span> грн
-                <span class="fs-6 text-muted fw-normal">/ ніч</span>
+                <span th:text="${tour.pricePerNight}">3500</span> <span th:text="#{common.currency}"></span>
+                <span class="fs-6 text-muted fw-normal" th:text="#{tours.card.perNight}"></span>
             </h4>
         </div>
     </div>
 
     <!-- Футер картки з кнопкою детальної інформації -->
     <div class="card-footer bg-white border-0 pb-3 pt-0">
-        <a th:href="@{/tours/{id}(id=${tour.id})}" class="btn btn-outline-primary w-100">
-            Детальніше
-        </a>
+        <a th:href="@{/tours/{id}(id=${tour.id})}" class="btn btn-outline-primary w-100" th:text="#{tours.card.details}"></a>
     </div>
 </div>
 

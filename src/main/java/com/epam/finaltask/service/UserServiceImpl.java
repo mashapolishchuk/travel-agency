@@ -40,7 +40,7 @@ public class UserServiceImpl implements UserService {
     public User getUserByEmail() {
         String email = SecurityUtil.getCurrentUserEmail();
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new UserNotFoundException("User is not found"));
+                .orElseThrow(() -> new UserNotFoundException("error.business.user.notFound"));
         return user;
     }
 
@@ -50,7 +50,7 @@ public class UserServiceImpl implements UserService {
     public UserProfileDto getUserProfileByEmail() {
         String email = SecurityUtil.getCurrentUserEmail();
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new UserNotFoundException("User is not found"));
+                .orElseThrow(() -> new UserNotFoundException("error.business.user.notFound"));
         return userMapper.toProfileDto(user);
     }
 
@@ -58,9 +58,9 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public BigDecimal topUpBalance(BigDecimal amount) {
         User user = userRepository.findByEmail(SecurityUtil.getCurrentUserEmail())
-                .orElseThrow(() -> new UserNotFoundException("The user is not found"));
+                .orElseThrow(() -> new UserNotFoundException("error.business.user.notFound"));
         if (amount.compareTo(BigDecimal.ZERO) <= 0){
-            throw new InvalidAmountException("Not enough money to top up, must be > 0");
+            throw new InvalidAmountException("error.business.user.invalidAmount");
         }
 
         BigDecimal newBalance = user.getBalance().add(amount);
@@ -72,7 +72,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public Boolean isBlocked(String email) {
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new UserNotFoundException("User is not found"));
+                .orElseThrow(() -> new UserNotFoundException("error.business.user.notFound"));
         return !user.isActive();
     }
 
@@ -97,12 +97,12 @@ public class UserServiceImpl implements UserService {
     public UserResponseDto changeUserStatus(UUID id, boolean active) {
         String currentUserEmail = SecurityUtil.getCurrentUserEmail();
         User userToChangeStatus = userRepository.findById(id)
-                .orElseThrow(() -> new UserNotFoundException("User is not found"));
+                .orElseThrow(() -> new UserNotFoundException("error.business.user.notFound"));
         if (userToChangeStatus.getEmail().equals(currentUserEmail)) {
-            throw new UserStatusChangeNotAllowedException("you cannot block yourself");
+            throw new UserStatusChangeNotAllowedException("error.business.user.cannotBlockSelf");
         }
         if (userToChangeStatus.getRole() == UserRole.ADMIN) {
-            throw new UserStatusChangeNotAllowedException("you cannot block admin");
+            throw new UserStatusChangeNotAllowedException("error.business.user.cannotBlockAdmin");
         }
         userToChangeStatus.setActive(active);
         log.info("User status changed: userId={}, active={}", id, active);

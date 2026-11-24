@@ -19,7 +19,7 @@ public class TourFilterDto {
     private HotelRating hotelRating;
     private TransferType transferType;
 
-    @DecimalMin(value = "0.01", message = "{tour.maxPrice.min}")
-    @Digits(integer = 8, fraction = 2, message = "{tour.maxPrice.digits}")
+    @DecimalMin(value = "0.01", message = "{validation.tour.maxPrice.min}")
+    @Digits(integer = 8, fraction = 2, message = "{validation.tour.maxPrice.digits}")
     private BigDecimal maxPrice;
 }

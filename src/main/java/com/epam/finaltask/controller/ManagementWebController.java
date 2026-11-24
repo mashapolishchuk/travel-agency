@@ -1,6 +1,7 @@
 package com.epam.finaltask.controller;
 
 
+import com.epam.finaltask.config.MessageResolver;
 import com.epam.finaltask.dto.tour.TourCreateDto;
 import com.epam.finaltask.dto.tour.TourManagementDto;
 import com.epam.finaltask.dto.tour.TourManagementRequestDto;
@@ -42,6 +43,7 @@ public class ManagementWebController {
     private final TourService tourService;
     private final UserService userService;
     private final FormErrorFlash formErrorFlash;
+    private final MessageResolver messages;
 
 
     @GetMapping("/vouchers")
@@ -52,7 +54,7 @@ public class ManagementWebController {
             RedirectAttributes redirectAttributes
     ) {
         if (bindingResult.hasErrors()) {
-            redirectAttributes.addFlashAttribute("errorMessage", bindingResult.getFieldError().getDefaultMessage());
+            redirectAttributes.addFlashAttribute("errorMessage", messages.get(bindingResult.getFieldError()));
             return "redirect:/management/vouchers";
         }
         model.addAttribute("vouchersPage", voucherService.getAllVouchers(voucherFilterDto, pageable));
@@ -68,7 +70,7 @@ public class ManagementWebController {
             RedirectAttributes redirectAttributes
             ){
         redirectAttributes.addFlashAttribute("successMessage",
-                "Статус путівки успішно змінено на " + voucherStatus.name());
+                messages.get("flash.voucher.statusChanged", messages.get("enum.voucherStatus." + voucherStatus.name())));
         voucherService.changeVoucherStatus(id, voucherStatus);
         return "redirect:/management/vouchers";
     }
@@ -95,7 +97,7 @@ public class ManagementWebController {
             RedirectAttributes redirectAttributes
     ) {
         userService.changeUserStatus(id, active);
-        redirectAttributes.addFlashAttribute("successMessage", "Статус користувача оновлено");
+        redirectAttributes.addFlashAttribute("successMessage", messages.get("flash.user.statusUpdated"));
         return "redirect:/management/users";
     }
 
@@ -106,7 +108,7 @@ public class ManagementWebController {
             @PageableDefault(size = 5, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable,
             @RequestParam(required = false) String search,
             Model model){
-        Page<TourManagementDto> page = tourService.getToursForManagement(pageable);
+        Page<TourManagementDto> page = tourService.getToursForManagement(search, pageable);
         Sort.Order order = pageable.getSort().getOrderFor("createdAt");
 
         model.addAttribute("toursPage", page);
@@ -128,7 +130,7 @@ public class ManagementWebController {
             return "redirect:/management/tours";
         }
         tourService.updateTourInfo(tourManagementDto);
-        redirectAttributes.addFlashAttribute("successMessage", "Тур успішно оновлено");
+        redirectAttributes.addFlashAttribute("successMessage", messages.get("flash.tour.updated"));
         return "redirect:/management/tours";
     }
 
@@ -179,7 +181,7 @@ public class ManagementWebController {
             return "management/add-tour";
         }
         tourService.createTour(tourRequestDto);
-        redirectAttributes.addFlashAttribute("successMessage", "You have successfully added a new tour");
+        redirectAttributes.addFlashAttribute("successMessage", messages.get("flash.tour.created"));
         return "redirect:/management/tours";
     }
 }

@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:lang="${#locale.language}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Користувачі | Travel Agency</title>
+    <title th:text="#{management.users.title} + ' | ' + #{common.appName}"></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 
@@ -19,30 +19,30 @@
 <main class="container my-5 flex-grow-1">
 
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
-        <h1 class="h2 fw-bold mb-0">Користувачі та Клієнти</h1>
+        <h1 class="h2 fw-bold mb-0" th:text="#{management.users.heading}"></h1>
 
         <form th:action="@{/management/users}" method="get" class="d-flex flex-wrap gap-2">
-            <select name="sort" class="form-select w-auto" aria-label="Сортування" onchange="this.form.submit()">
-                <option value="createdAt,desc" th:selected="${param.sort == null or param.sort[0] == 'createdAt,desc'}">Спочатку нові</option>
-                <option value="createdAt,asc" th:selected="${param.sort != null and param.sort[0] == 'createdAt,asc'}">Спочатку старі</option>
-                <option value="active,asc" th:selected="${param.sort != null and param.sort[0] == 'active,asc'}">Спочатку заблоковані</option>
-                <option value="active,desc" th:selected="${param.sort != null and param.sort[0] == 'active,desc'}">Спочатку активні</option>
+            <select name="sort" class="form-select w-auto" th:aria-label="#{management.users.sortLabel}" onchange="this.form.submit()">
+                <option value="createdAt,desc" th:selected="${param.sort == null or param.sort[0] == 'createdAt,desc'}" th:text="#{management.users.sort.newest}"></option>
+                <option value="createdAt,asc" th:selected="${param.sort != null and param.sort[0] == 'createdAt,asc'}" th:text="#{management.users.sort.oldest}"></option>
+                <option value="active,asc" th:selected="${param.sort != null and param.sort[0] == 'active,asc'}" th:text="#{management.users.sort.blockedFirst}"></option>
+                <option value="active,desc" th:selected="${param.sort != null and param.sort[0] == 'active,desc'}" th:text="#{management.users.sort.activeFirst}"></option>
             </select>
-            <select name="role" class="form-select w-auto" aria-label="Фільтр за роллю" onchange="this.form.submit()">
-                <option value="" th:selected="${param.role == null or param.role[0] == ''}">Усі ролі</option>
-                <option value="USER" th:selected="${param.role != null and param.role[0] == 'USER'}">USER</option>
-                <option value="MANAGER" th:selected="${param.role != null and param.role[0] == 'MANAGER'}">MANAGER</option>
-                <option value="ADMIN" th:selected="${param.role != null and param.role[0] == 'ADMIN'}">ADMIN</option>
+            <select name="role" class="form-select w-auto" th:aria-label="#{management.users.roleFilterLabel}" onchange="this.form.submit()">
+                <option value="" th:selected="${param.role == null or param.role[0] == ''}" th:text="#{management.users.allRoles}"></option>
+                <option value="USER" th:selected="${param.role != null and param.role[0] == 'USER'}" th:text="#{enum.role.USER}"></option>
+                <option value="MANAGER" th:selected="${param.role != null and param.role[0] == 'MANAGER'}" th:text="#{enum.role.MANAGER}"></option>
+                <option value="ADMIN" th:selected="${param.role != null and param.role[0] == 'ADMIN'}" th:text="#{enum.role.ADMIN}"></option>
             </select>
             <input type="search" name="search" th:value="${param.search}" class="form-control w-auto"
-                   style="min-width: 240px;" placeholder="🔍 Пошук клієнта...">
+                   style="min-width: 240px;" th:placeholder="#{management.users.searchPlaceholder}">
         </form>
     </div>
 
     <th:block th:replace="~{fragments/flash-messages :: alerts}"></th:block>
 
     <div th:if="${#lists.isEmpty(usersPage.content)}" class="card shadow-sm border-0">
-        <div class="card-body text-center text-muted py-5">Користувачів не знайдено.</div>
+        <div class="card-body text-center text-muted py-5" th:text="#{management.users.empty}"></div>
     </div>
 
     <div th:if="${!#lists.isEmpty(usersPage.content)}" class="card shadow-sm border-0">
@@ -50,11 +50,11 @@
             <table class="table table-hover align-middle mb-0">
                 <thead class="table-light text-uppercase small text-muted">
                 <tr>
-                    <th class="px-4 py-3">Користувач</th>
-                    <th class="py-3">Контактна інформація</th>
-                    <th class="py-3">Роль</th>
-                    <th class="py-3">Статус</th>
-                    <th class="py-3">Дії</th>
+                    <th class="px-4 py-3" th:text="#{management.users.col.user}"></th>
+                    <th class="py-3" th:text="#{management.users.col.contact}"></th>
+                    <th class="py-3" th:text="#{management.users.col.role}"></th>
+                    <th class="py-3" th:text="#{common.status}"></th>
+                    <th class="py-3" th:text="#{common.actions}"></th>
                 </tr>
                 </thead>
                 <tbody>
@@ -65,13 +65,13 @@
                             <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold flex-shrink-0"
                                  th:classappend="${user.active} ? 'bg-primary-subtle text-primary' : 'bg-secondary-subtle text-secondary'"
                                  style="width: 42px; height: 42px;"
-                                 th:text="${#strings.toUpperCase(#strings.substring(user.firstName, 0, 1) + #strings.substring(user.lastName, 0, 1))}">МС</div>
+                                 th:text="${#strings.toUpperCase(#strings.substring(user.firstName, 0, 1) + #strings.substring(user.lastName, 0, 1))}">AB</div>
                             <div>
                                 <div class="fw-medium"
                                      th:classappend="${!user.active} ? 'text-decoration-line-through text-muted'"
-                                     th:text="${user.firstName + ' ' + user.lastName}">Михайло Стельмах</div>
+                                     th:text="${user.firstName + ' ' + user.lastName}">John Doe</div>
                                 <div class="small text-muted"
-                                     th:text="'Зареєстрований: ' + ${#temporals.format(user.createdAt, 'dd.MM.yyyy')}">Зареєстрований: 01.11.2026</div>
+                                     th:text="#{management.users.registeredAt(${#temporals.format(user.createdAt, 'dd.MM.yyyy')})}"></div>
                             </div>
                         </div>
                     </td>
@@ -86,14 +86,14 @@
                               th:classappend="${user.role.name() == 'ADMIN'} ? 'bg-danger-subtle text-danger-emphasis'
                                   : (${user.role.name() == 'MANAGER'} ? 'bg-purple-subtle text-purple' : 'bg-secondary-subtle text-secondary-emphasis')"
                               th:style="${user.role.name() == 'MANAGER'} ? 'background-color:#f3e8ff;color:#7e22ce;' : ''"
-                              th:text="${user.role}">USER</span>
+                              th:text="#{|enum.role.${user.role.name()}|}"></span>
                     </td>
 
                     <td>
                         <span class="badge rounded-pill px-3 py-2"
                               th:classappend="${user.active} ? 'bg-success-subtle text-success-emphasis border border-success-subtle'
                                   : 'bg-danger-subtle text-danger-emphasis border border-danger-subtle'"
-                              th:text="${user.active} ? 'Активний' : 'Заблокований'">Активний</span>
+                              th:text="${user.active} ? #{management.users.status.active} : #{management.users.status.blocked}"></span>
                     </td>
 
                     <td>
@@ -103,10 +103,10 @@
                                 <input type="hidden" name="active" th:value="${!user.active}">
                                 <button type="submit" class="btn btn-sm"
                                         th:classappend="${user.active} ? 'btn-danger' : 'btn-success'"
-                                        th:text="${user.active} ? 'Заблокувати' : 'Розблокувати'">Заблокувати</button>
+                                        th:text="${user.active} ? #{management.users.block} : #{management.users.unblock}"></button>
                             </form>
                             <button th:if="${user.role.name() == 'ADMIN'}" type="button"
-                                    class="btn btn-sm btn-outline-secondary" disabled>Недоступно</button>
+                                    class="btn btn-sm btn-outline-secondary" disabled th:text="#{management.users.unavailable}"></button>
                         </th:block>
                     </td>
                 </tr>
@@ -116,15 +116,13 @@
 
         <div class="card-footer bg-white d-flex flex-wrap justify-content-between align-items-center gap-2 py-3 px-4">
             <small class="text-muted"
-                   th:text="'Показано від ' + ${usersPage.number * usersPage.size + 1}
-                       + ' до ' + ${usersPage.number * usersPage.size + usersPage.numberOfElements}
-                       + ' з ' + ${usersPage.totalElements} + ' користувачів'">Показано від 1 до 3 з 97 користувачів</small>
+                   th:text="#{management.users.showing(${usersPage.number * usersPage.size + 1}, ${usersPage.number * usersPage.size + usersPage.numberOfElements}, ${usersPage.totalElements})}"></small>
 
-            <nav th:if="${usersPage.totalPages > 1}">
+            <nav th:if="${usersPage.totalPages > 1}" th:aria-label="#{common.pagination}">
                 <ul class="pagination pagination-sm mb-0">
                     <li class="page-item" th:classappend="${usersPage.first} ? 'disabled'">
                         <a class="page-link"
-                           th:href="@{/management/users(page=${usersPage.number - 1}, search=${param.search}, role=${param.role}, sort=${param.sort})}">Попередня</a>
+                           th:href="@{/management/users(page=${usersPage.number - 1}, search=${param.search}, role=${param.role}, sort=${param.sort})}" th:text="#{management.users.pagination.prev}"></a>
                     </li>
                     <li class="page-item" th:each="i : ${#numbers.sequence(0, usersPage.totalPages - 1)}"
                         th:classappend="${i == usersPage.number} ? 'active'">
@@ -133,7 +131,7 @@
                     </li>
                     <li class="page-item" th:classappend="${usersPage.last} ? 'disabled'">
                         <a class="page-link"
-                           th:href="@{/management/users(page=${usersPage.number + 1}, search=${param.search}, role=${param.role}, sort=${param.sort})}">Наступна</a>
+                           th:href="@{/management/users(page=${usersPage.number + 1}, search=${param.search}, role=${param.role}, sort=${param.sort})}" th:text="#{management.users.pagination.next}"></a>
                     </li>
                 </ul>
             </nav>

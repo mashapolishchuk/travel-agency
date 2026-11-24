@@ -40,7 +40,7 @@ public class LoggingAspect {
         String methodName = joinPoint.getSignature().getName();
 
         if (targetLogger.isDebugEnabled()) {
-            targetLogger.debug("-> {}() with args = [{}]", methodName, joinPoint.getArgs());
+            targetLogger.debug("enter {}() with args = [{}]", methodName, joinPoint.getArgs());
         }
         long startTime = System.currentTimeMillis();
         try {
@@ -48,7 +48,7 @@ public class LoggingAspect {
             long executionTime = System.currentTimeMillis() - startTime;
 
             if (targetLogger.isDebugEnabled()) {
-                targetLogger.debug("<- {}(), execution time: {}ms", methodName, executionTime);
+                targetLogger.debug("exit {}(), execution time: {}ms", methodName, executionTime);
             }
             return result;
         }catch (Throwable ex) {

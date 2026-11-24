@@ -33,7 +33,7 @@ public class AuthService {
     @Transactional
     public void register(RegisterRequestDto registerRequestDto) {
         if (userRepository.existsByEmail(registerRequestDto.getEmail())) {
-            throw new EmailAlreadyExistsException("Email already exists");
+            throw new EmailAlreadyExistsException("error.business.email.exists");
         }
         User user = userMapper.toEntity(registerRequestDto);
         user.setPassword(passwordEncoder.encode(registerRequestDto.getPassword()));

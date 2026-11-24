@@ -1,6 +1,8 @@
 package com.epam.finaltask.exception;
 
+import com.epam.finaltask.config.MessageResolver;
 import jakarta.servlet.http.HttpServletRequest;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -26,18 +28,23 @@ import java.util.Date;
 
 @Slf4j
 @ControllerAdvice(basePackages = "com.epam.finaltask.controller")
+@RequiredArgsConstructor
 public class GlobalExceptionHandler {
 
     private static final String ERROR_MESSAGE_KEY = "errorMessage";
     private static final String GENERIC_ERROR_VIEW = "error/error";
 
+    private final MessageResolver messages;
+    private final ErrorMessages errorMessages;
+
     @ExceptionHandler(BusinessException.class)
     public ModelAndView handleBusinessException(BusinessException ex, HttpServletRequest request) {
         log.warn("Business error on {} {}: {}", request.getMethod(), request.getRequestURI(), ex.getMessage());
+        String localizedMessage = messages.get(ex.getMessageKey(), ex.getArgs());
         if (isReadRequest(request)) {
-            return errorPage(ex.getStatus(), ex.getMessage(), request);
+            return errorPage(ex.getStatus(), localizedMessage, request);
         }
-        return redirectBackWithError(ex.getMessage(), request);
+        return redirectBackWithError(localizedMessage, request);
     }
 
     @ExceptionHandler(AccessDeniedException.class)
@@ -62,7 +69,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler({MethodArgumentTypeMismatchException.class, MissingServletRequestParameterException.class})
     public ModelAndView handleBadRequest(Exception ex, HttpServletRequest request) {
         log.warn("Bad request on {} {}: {}", request.getMethod(), request.getRequestURI(), ex.getMessage());
-        return errorPage(HttpStatus.BAD_REQUEST, "Некоректні параметри запиту.", request);
+        return errorPage(HttpStatus.BAD_REQUEST, messages.get("error.http.400.params"), request);
     }
 
     @ExceptionHandler(Exception.class)
@@ -81,7 +88,7 @@ public class GlobalExceptionHandler {
     }
 
     private ModelAndView errorPage(HttpStatus status, String message, HttpServletRequest request) {
-        String safeMessage = StringUtils.hasText(message) ? message : ErrorMessages.forStatus(status.value());
+        String safeMessage = StringUtils.hasText(message) ? message : errorMessages.forStatus(status.value());
         ModelAndView modelAndView = new ModelAndView(viewFor(status));
         modelAndView.setStatus(status);
         modelAndView.addObject("status", status.value());
@@ -108,7 +115,6 @@ public class GlobalExceptionHandler {
         return new ModelAndView(redirectView);
     }
 
-    // Лише same-origin Referer, у вигляді відносного шляху — щоб не було open redirect
     private String resolveRedirectTarget(HttpServletRequest request) {
         String referer = request.getHeader(HttpHeaders.REFERER);
         if (!StringUtils.hasText(referer)) {

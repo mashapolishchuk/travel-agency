@@ -11,10 +11,10 @@
 
         <a class="navbar-brand d-flex align-items-center gap-2" th:href="@{/}">
             <span class="fs-4">✈️</span>
-            <span class="fw-bold">TravelAgency</span>
+            <span class="fw-bold" th:text="#{nav.brand}"></span>
         </a>
 
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" aria-controls="navbarContent" aria-expanded="false" th:aria-label="#{nav.toggle}">
             <span class="navbar-toggler-icon"></span>
         </button>
 
@@ -22,57 +22,50 @@
 
             <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                 <li class="nav-item">
-                    <a class="nav-link active" th:href="@{/about-us}">Про агенство</a>
+                    <a class="nav-link active" th:href="@{/about-us}" th:text="#{nav.about}"></a>
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link active" th:href="@{/}">Каталог турів</a>
+                    <a class="nav-link active" th:href="@{/}" th:text="#{nav.catalog}"></a>
                 </li>
 
                 <li class="nav-item" sec:authorize="hasRole('USER')">
-                    <a class="nav-link" th:href="@{/my-vouchers}">Мої путівки</a>
+                    <a class="nav-link" th:href="@{/my-vouchers}" th:text="#{nav.myVouchers}"></a>
                 </li>
 
                 <li class="nav-item dropdown" sec:authorize="hasAnyRole('MANAGER', 'ADMIN')">
-                    <a class="nav-link dropdown-toggle text-warning" href="#" id="adminDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                        Управління
-                    </a>
+                    <a class="nav-link dropdown-toggle text-warning" href="#" id="adminDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false" th:text="#{nav.management}"></a>
                     <ul class="dropdown-menu" aria-labelledby="adminDropdown">
-                        <li><a class="dropdown-item" th:href="@{/management/tours}">Управління турами</a></li>
-                        <li><a class="dropdown-item" th:href="@{/management/vouchers}">Заявки та путівки</a></li>
+                        <li><a class="dropdown-item" th:href="@{/management/tours}" th:text="#{nav.manageTours}"></a></li>
+                        <li><a class="dropdown-item" th:href="@{/management/vouchers}" th:text="#{nav.manageVouchers}"></a></li>
                     </ul>
                 </li>
 
                 <li class="nav-item" sec:authorize="hasAnyRole('ADMIN', 'MANAGER')">
-                    <a class="nav-link" th:href="@{/management/users}">Список користувачів</a>
+                    <a class="nav-link" th:href="@{/management/users}" th:text="#{nav.users}"></a>
                 </li>
                 <li class="nav-item" sec:authorize="isAuthenticated()">
-                    <a class="nav-link" th:href="@{/profile}">Профіль</a>
+                    <a class="nav-link" th:href="@{/profile}" th:text="#{nav.profile}"></a>
                 </li>
             </ul>
 
             <div class="d-flex align-items-center gap-3">
 
-                <!-- Перемикач мов (i18n) -->
-                <div class="btn-group btn-group-sm" role="group" aria-label="Language selector">
-                    <a th:href="@{''(lang='uk')}" class="btn btn-outline-light btn-sm px-2">UA</a>
-                    <a th:href="@{''(lang='en')}" class="btn btn-outline-light btn-sm px-2">EN</a>
-                </div>
+                <th:block th:replace="~{fragments/navbar :: language-switcher}"></th:block>
 
                 <div sec:authorize="isAnonymous()" class="d-flex gap-2">
-                    <a th:href="@{/login}" class="btn btn-outline-light btn-sm">Увійти</a>
-                    <a th:href="@{/register}" class="btn btn-primary btn-sm">Реєстрація</a>
+                    <a th:href="@{/login}" class="btn btn-outline-light btn-sm" th:text="#{nav.login}"></a>
+                    <a th:href="@{/register}" class="btn btn-primary btn-sm" th:text="#{nav.register}"></a>
                 </div>
 
                 <div sec:authorize="isAuthenticated()" class="dropdown">
                     <a class="btn btn-outline-light dropdown-toggle btn-sm d-flex align-items-center gap-2" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                        👤 <span sec:authentication="name">Користувач</span>
+                        👤 <span sec:authentication="name"></span>
                     </a>
                     <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="userDropdown">
-<!--                        <li><a class="dropdown-item" th:href="@{/user/profile}">Мій профіль</a></li>-->
                         <li>
                             <form th:action="@{/logout}" method="post" class="m-0">
-                                <button type="submit" class="dropdown-item text-danger">Вийти</button>
+                                <button type="submit" class="dropdown-item text-danger" th:text="#{nav.logout}"></button>
                             </form>
                         </li>
                     </ul>
@@ -82,6 +75,15 @@
         </div>
     </div>
 </nav>
+
+<!-- Перемикач мови: зберігає поточний URL і query-параметри, активна мова підсвічується -->
+<div th:fragment="language-switcher" class="btn-group btn-group-sm" role="group" th:aria-label="#{nav.language}"
+     th:with="ukUrl=${@languageSwitcher.urlFor('uk')}, enUrl=${@languageSwitcher.urlFor('en')}">
+    <a th:href="${ukUrl}" class="btn btn-outline-light btn-sm px-2"
+       th:classappend="${#locale.language == 'uk'} ? 'active'">UA</a>
+    <a th:href="${enUrl}" class="btn btn-outline-light btn-sm px-2"
+       th:classappend="${#locale.language == 'en'} ? 'active'">EN</a>
+</div>
 
 </body>
 </html>

@@ -1,5 +1,6 @@
 package com.epam.finaltask.controller;
 
+import com.epam.finaltask.config.MessageResolver;
 import com.epam.finaltask.dto.user.UserProfileDto;
 import com.epam.finaltask.service.UserService;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +20,7 @@ import java.math.BigDecimal;
 @RequiredArgsConstructor
 public class ProfileWebController {
     private final UserService userService;
+    private final MessageResolver messages;
 
 
     @ModelAttribute("user")
@@ -38,7 +40,8 @@ public class ProfileWebController {
             RedirectAttributes redirectAttributes
     ){
         userService.topUpBalance(amount);
-        redirectAttributes.addFlashAttribute("successMessage", "Баланс поповнено на " + amount);
+        redirectAttributes.addFlashAttribute("successMessage",
+                messages.get("flash.balance.toppedUp", amount.toPlainString()));
         return "redirect:/profile";
     }
 
