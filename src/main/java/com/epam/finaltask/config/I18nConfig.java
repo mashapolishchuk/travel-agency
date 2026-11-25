@@ -2,7 +2,9 @@ package com.epam.finaltask.config;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.i18n.LocaleContext;
@@ -24,12 +26,14 @@ public class I18nConfig implements WebMvcConfigurer {
     public static final Locale DEFAULT_LOCALE = Locale.of("uk");
     public static final List<Locale> SUPPORTED_LOCALES = List.of(Locale.ENGLISH, DEFAULT_LOCALE);
 
-    // Ім'я біна має бути localeResolver, щоб замінити AcceptHeaderLocaleResolver зі Spring Boot
+    @Value("${server.ssl.enabled:false}")
+    private boolean sslEnabled;
+
     @Bean
     public LocaleResolver localeResolver() {
         CookieLocaleResolver resolver = new CookieLocaleResolver(LOCALE_COOKIE) {
             @Override
-            public void setLocaleContext(HttpServletRequest request, @Nullable HttpServletResponse response,
+            public void setLocaleContext(@NonNull HttpServletRequest request, @Nullable HttpServletResponse response,
                                          @Nullable LocaleContext localeContext) {
                 Locale requested = localeContext != null ? localeContext.getLocale() : null;
                 super.setLocaleContext(request, response, requested == null || isSupported(requested)
@@ -40,6 +44,7 @@ public class I18nConfig implements WebMvcConfigurer {
         resolver.setDefaultLocale(DEFAULT_LOCALE);
         resolver.setCookieMaxAge(Duration.ofDays(365));
         resolver.setCookiePath("/");
+        resolver.setCookieSecure(sslEnabled);
         return resolver;
     }
 
@@ -52,6 +57,7 @@ public class I18nConfig implements WebMvcConfigurer {
     }
 
     public static boolean isSupported(Locale locale) {
-        return SUPPORTED_LOCALES.stream().anyMatch(supported -> supported.getLanguage().equals(locale.getLanguage()));
+        return SUPPORTED_LOCALES.stream()
+                .anyMatch(supported -> supported.getLanguage().equals(locale.getLanguage()));
     }
 }

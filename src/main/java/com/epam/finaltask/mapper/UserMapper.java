@@ -5,10 +5,11 @@ import com.epam.finaltask.dto.user.RegisterRequestDto;
 import com.epam.finaltask.dto.user.UserProfileDto;
 import com.epam.finaltask.dto.user.UserResponseDto;
 import com.epam.finaltask.model.User;
+import org.mapstruct.Builder;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
-@Mapper(componentModel = "spring")
+@Mapper(componentModel = "spring", builder = @Builder(disableBuilder = true))
 public interface UserMapper {
 
 

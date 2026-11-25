@@ -1,6 +1,7 @@
 package com.epam.finaltask.dto.tour;
 
 import jakarta.validation.constraints.AssertTrue;
+import jakarta.validation.constraints.Future;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -16,6 +17,8 @@ import java.time.LocalDate;
 public class TourUpdateHotDto {
     private boolean hot;
     private BigDecimal hotDiscountPercentage;
+    //TODO:Validation
+    @Future
     private LocalDate fixedStartDate;
     private LocalDate fixedEndDate;
 

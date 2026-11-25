@@ -81,7 +81,7 @@
                         <div class="text-dark" th:text="#{|enum.country.${tour.country.name()}|}"></div>
                         <div class="text-muted small" th:text="#{|enum.tourType.${tour.typeOfTour.name()}|}"></div>
                     </td>
-                    <td class="text-success fw-bold">$ <span th:text="${tour.pricePerNight}">100.00</span></td>
+                    <td class="text-success fw-bold">₴ <span th:text="${tour.pricePerNight}">100.00</span></td>
                     <td>
                         <span th:if="${tour.hasVouchers}" class="badge bg-warning text-dark" th:text="#{management.tours.badge.hasVouchers}"></span>
                         <span th:unless="${tour.hasVouchers}" class="badge bg-light text-muted border" th:text="#{management.tours.badge.noVouchers}"></span>

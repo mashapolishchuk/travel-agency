@@ -25,7 +25,7 @@ public class LoggingAspect {
 
 
 
-    @Pointcut("within(com.epam.finaltask.service..*)  && !within(com.epam.finaltask.service.AuthService)")
+    @Pointcut("within(com.epam.finaltask.service..*)  && !within(com.epam.finaltask.service.AuthServiceImpl)")
     public void serviceLayer() {}
 
     @Pointcut("within(com.epam.finaltask.controller..*) || within(com.epam.finaltask.restcontroller..*)")
