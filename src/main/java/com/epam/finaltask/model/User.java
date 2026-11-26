@@ -1,5 +1,6 @@
 package com.epam.finaltask.model;
 
+import com.epam.finaltask.model.enums.AuthProvider;
 import com.epam.finaltask.model.enums.UserRole;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -35,14 +36,14 @@ public class User extends AuditableEntity implements UserDetails {
     @Column(name = "first_name", nullable = false, length = 100)
     private String firstName;
 
-    @Column(name = "last_name", nullable = false, length = 100)
+    @Column(name = "last_name", length = 100)
     private String lastName;
 
     @Column(nullable = false, unique = true)
     private String email;
 
     @ToString.Exclude
-    @Column(nullable = false)
+    @Column
     private String password;
 
     @Enumerated(EnumType.STRING)
@@ -61,6 +62,18 @@ public class User extends AuditableEntity implements UserDetails {
 
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal balance = BigDecimal.ZERO;
+
+
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
+    @Column(name = "auth_provider", nullable = false)
+    private AuthProvider provider = AuthProvider.LOCAL;
+
+
+
+    public String getPassword() {
+        return password != null ? password : "";
+    }
 
     @Override
     @NullMarked

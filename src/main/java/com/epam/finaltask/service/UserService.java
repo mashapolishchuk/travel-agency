@@ -26,4 +26,8 @@ public interface UserService {
     UserResponseDto changeUserStatus(UUID id, boolean active);
 
 //    Page<UserResponseDto> getAllUsers(User, Pageable pageable);
+
+
+    User processOAuthPostLogin(String email, String givenName, String familyName);
+
 }

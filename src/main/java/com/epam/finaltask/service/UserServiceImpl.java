@@ -7,6 +7,7 @@ import com.epam.finaltask.exception.UserNotFoundException;
 import com.epam.finaltask.exception.UserStatusChangeNotAllowedException;
 import com.epam.finaltask.mapper.UserMapper;
 import com.epam.finaltask.model.User;
+import com.epam.finaltask.model.enums.AuthProvider;
 import com.epam.finaltask.model.enums.UserRole;
 import com.epam.finaltask.repository.UserRepository;
 import com.epam.finaltask.repository.specification.UserSpecification;
@@ -18,11 +19,14 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 
@@ -39,9 +43,8 @@ public class UserServiceImpl implements UserService {
     @Transactional(readOnly = true)
     public User getUserByEmail() {
         String email = SecurityUtil.getCurrentUserEmail();
-        User user = userRepository.findByEmail(email)
+        return userRepository.findByEmail(email)
                 .orElseThrow(() -> new UserNotFoundException("error.business.user.notFound"));
-        return user;
     }
 
 
@@ -109,5 +112,27 @@ public class UserServiceImpl implements UserService {
         return userMapper.toResponseDto(userToChangeStatus);
     }
 
-
+    @Override
+    @Transactional
+    public User processOAuthPostLogin(String email, String givenName, String familyName) {
+        Optional<User> user = userRepository.findByEmail(email);
+        if (user.isEmpty()) {
+            User newUser = new User();
+            newUser.setEmail(email);
+            newUser.setFirstName(givenName != null && !givenName.isBlank() ? givenName : email.substring(0, email.indexOf("@")));
+            newUser.setLastName(familyName);
+            newUser.setPassword(null);
+            newUser.setRole(UserRole.USER);
+            newUser.setActive(true);
+            newUser.setBalance(BigDecimal.ZERO);
+            newUser.setProvider(AuthProvider.GOOGLE);
+            newUser.setVouchers(new ArrayList<>());
+            userRepository.save(newUser);
+            return newUser;
+        }
+        if (!user.get().isActive()) {
+            throw new DisabledException("The user is blocked!");
+        }
+        return user.get();
+    }
 }

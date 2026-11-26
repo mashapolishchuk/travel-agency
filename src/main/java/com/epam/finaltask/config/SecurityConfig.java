@@ -3,6 +3,9 @@ package com.epam.finaltask.config;
 
 import com.epam.finaltask.security.JwtAuthenticationFilter;
 import com.epam.finaltask.security.JwtService;
+import com.epam.finaltask.security.oauth2.HttpCookieOAuth2AuthorizationRequestRepository;
+import com.epam.finaltask.security.oauth2.OAuth2AuthenticationFailureHandler;
+import com.epam.finaltask.security.oauth2.OAuth2AuthenticationSuccessHandler;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -30,6 +33,9 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http,
                                                    JwtService jwtService,
                                                    UserDetailsService userDetailsService,
+                                                   HttpCookieOAuth2AuthorizationRequestRepository cookieAuthorizationRequestRepository,
+                                                   OAuth2AuthenticationSuccessHandler oAuth2AuthenticationSuccessHandler,
+                                                   OAuth2AuthenticationFailureHandler oAuth2AuthenticationFailureHandler,
                                                    @Value("${server.ssl.enabled:false}") boolean sslEnabled) {
         JwtAuthenticationFilter jwtAuthenticationFilter = new JwtAuthenticationFilter(jwtService, userDetailsService);
 
@@ -41,7 +47,7 @@ public class SecurityConfig {
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .logout(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/login", "/register", "/about-us", "/logout","/error").permitAll()
+                        .requestMatchers("/", "/login", "/register", "/about-us", "/logout","/error", "/oauth2/**", "/login/oauth2/**").permitAll()
                         .requestMatchers(HttpMethod.PATCH, "/management/tours/{id}/hot").hasAnyRole(ADMIN.name(), MANAGER.name())
                         .requestMatchers(HttpMethod.PATCH, "/management/tours/{id}/availability").hasAnyRole(ADMIN.name(), MANAGER.name())
                         .requestMatchers(HttpMethod.PATCH, "/management/tours/{id}").hasAnyRole(ADMIN.name())
@@ -63,9 +69,17 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/reviews").hasRole(USER.name())
 
                         .anyRequest().authenticated())
+                .oauth2Login(oauth -> oauth
+                        .loginPage("/login")
+                        .authorizationEndpoint(authorization -> authorization
+                                .authorizationRequestRepository(cookieAuthorizationRequestRepository))
+                        .successHandler(oAuth2AuthenticationSuccessHandler)
+                        .failureHandler(oAuth2AuthenticationFailureHandler)
+                )
                 .exceptionHandling(ex -> ex
                         .authenticationEntryPoint((request, response, authException) ->
                                 response.sendRedirect(request.getContextPath() + "/login")))
+
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
