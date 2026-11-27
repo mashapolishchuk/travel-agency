@@ -15,8 +15,6 @@ public interface ReviewRepository extends JpaRepository<Review, UUID> {
     List<Review> findAllByTourIdOrderByCreatedAtDesc(UUID tourId);
 
 
-
-
     @Query("select count(r) > 0 from Review r where r.user.id = :userId and r.tour.id = :tourId")
     boolean existsByUserIdAndTourId(
             @Param("userId") UUID userId,

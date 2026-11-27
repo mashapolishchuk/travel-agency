@@ -14,7 +14,7 @@ import java.util.List;
 @NoArgsConstructor
 public final class TourSearchSpecification {
 
-    // matchedCountries рахується сервісом за локалізованими назвами країн (поточна мова), бо колонка є PostgreSQL enum
+
     public static Specification<Tour> withFilter(String search, Collection<CountryType> matchedCountries) {
         return (root, query, cb) -> {
             if (search == null || search.isBlank()) {

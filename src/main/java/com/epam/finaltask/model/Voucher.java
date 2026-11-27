@@ -35,6 +35,7 @@ public class Voucher extends AuditableEntity {
     @JoinColumn(name = "tour_id", nullable = false)
     private Tour tour;
 
+    @Builder.Default
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(nullable = false, columnDefinition = "voucher_status")

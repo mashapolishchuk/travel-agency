@@ -10,7 +10,6 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-// Має пріоритет над GlobalExceptionHandler, щоб fetch-запити отримували JSON, а не HTML/redirect
 @Slf4j
 @Order(Ordered.HIGHEST_PRECEDENCE)
 @RestControllerAdvice(basePackages = "com.epam.finaltask.restcontroller")

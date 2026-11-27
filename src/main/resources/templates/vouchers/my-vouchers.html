@@ -68,7 +68,7 @@
 
                     <td class="text-nowrap">
                         <div th:text="#{orders.people(${voucher.amountOfPeople})}">2</div>
-                        <div class="fw-bold text-success" th:text="'$' + ${#numbers.formatDecimal(voucher.finalPrice, 1, 2)}">$500.00</div>
+                        <div class="fw-bold text-success" th:text="'₴' + ${#numbers.formatDecimal(voucher.finalPrice, 1, 2)}">₴500.00</div>
                     </td>
 
                     <td>

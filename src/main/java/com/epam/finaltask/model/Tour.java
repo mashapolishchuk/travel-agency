@@ -41,6 +41,7 @@ public class Tour extends AuditableEntity {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
+    @Builder.Default
     @Column(name = "is_available", nullable = false)
     private boolean isAvailable = true;
 
@@ -93,6 +94,7 @@ public class Tour extends AuditableEntity {
     @Column(name = "max_amount_of_people", nullable = false)
     private Integer maxAmountOfPeople;
 
+    @Builder.Default
     @Column(name = "is_hot", nullable = false)
     private boolean isHot = false;
 

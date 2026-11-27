@@ -35,7 +35,7 @@ public class HttpCookieOAuth2AuthorizationRequestRepository implements Authoriza
     @Override
     public @Nullable OAuth2AuthorizationRequest loadAuthorizationRequest(@NonNull HttpServletRequest request) {
         Cookie cookie = WebUtils.getCookie(request, OAUTH2_AUTH_REQUEST_COOKIE_NAME);
-        if (cookie == null | cookie.getValue().isBlank()) {
+        if (cookie == null || cookie.getValue().isBlank()) {
             return null;
         }
         return deserialize(cookie.getValue());

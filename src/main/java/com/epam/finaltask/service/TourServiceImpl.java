@@ -32,6 +32,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.context.i18n.LocaleContextHolder;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -59,6 +60,7 @@ public class TourServiceImpl implements TourService {
     private final MessageResolver messages;
 
     @Override
+    @PreAuthorize("hasAuthority('tour:read')")
     @Transactional(readOnly = true)
     public TourDetailsDto getTourDetails(UUID id) {
         TourDetailsDto dto = tourRepository.findById(id)
@@ -85,6 +87,7 @@ public class TourServiceImpl implements TourService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('tour:update')")
     @Transactional
     public TourManagementDto updateTourInfo(TourManagementRequestDto tourRequestDto) {
         User user = userService.getUserByEmail();
@@ -134,6 +137,7 @@ public class TourServiceImpl implements TourService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('tour:read')")
     @Transactional(readOnly = true)
     public Page<TourResponseDto> getToursCatalog(TourFilterDto filter, Pageable pageable) {
         Pageable prioritized = PageRequest.of(
@@ -153,6 +157,7 @@ public class TourServiceImpl implements TourService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('voucher:create')")
     @Transactional
     public Tour reserveSeats(UUID tourId, UUID userId, int amountOfPeople) {
         Tour tour = tourRepository.findWithLockById(tourId)
@@ -170,6 +175,7 @@ public class TourServiceImpl implements TourService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('tour:hot_status_update')")
     @Transactional(readOnly = true)
     public Page<TourManagementDto> getToursForManagement(String search, Pageable pageable) {
         return tourRepository.findAll(TourSearchSpecification.withFilter(search, matchCountries(search)), pageable)
@@ -188,6 +194,7 @@ public class TourServiceImpl implements TourService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('tour:hot_status_update')")
     @Transactional
     public TourManagementDto updateHotStatus(UUID tourId, TourUpdateHotDto tourUpdateHotDto) {
         Tour tour = tourRepository.getTourById(tourId)
@@ -212,6 +219,7 @@ public class TourServiceImpl implements TourService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('tour:availability_update')")
     @Transactional
     public TourManagementDto updateAvailabilityStatus(UUID tourId, Boolean status) {
         Tour tour = tourRepository.getTourById(tourId)
@@ -222,6 +230,7 @@ public class TourServiceImpl implements TourService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('tour:create')")
     @Transactional
     public TourManagementDto createTour(TourCreateDto dto) {
         Tour tour = tourMapper.toEntity(dto);

@@ -3,6 +3,7 @@ package com.epam.finaltask.repository;
 import com.epam.finaltask.model.Voucher;
 import com.epam.finaltask.model.enums.VoucherStatus;
 import jakarta.persistence.LockModeType;
+import org.jspecify.annotations.NullMarked;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -25,6 +26,7 @@ public interface VoucherRepository extends JpaRepository<Voucher, UUID>, JpaSpec
     List<Voucher> findAllByUserEmailOrderByCreatedAtDesc(String email);
 
     @Override
+    @NullMarked
     @EntityGraph(attributePaths = {"user", "tour"})
     Page<Voucher> findAll(Specification<Voucher> spec, Pageable pageable);
 
@@ -46,6 +48,4 @@ public interface VoucherRepository extends JpaRepository<Voucher, UUID>, JpaSpec
             @Param("tourId") UUID tourId,
             @Param("status") VoucherStatus status,
             @Param("evictionDate") LocalDate evictionDate);
-
-
 }

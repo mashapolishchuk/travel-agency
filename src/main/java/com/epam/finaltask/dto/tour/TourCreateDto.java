@@ -87,6 +87,7 @@ public class TourCreateDto {
         return hotDiscountPercentage != null
                 && fixedStartDate != null
                 && fixedEndDate != null
+                && fixedStartDate.isAfter(LocalDate.now())
                 && fixedEndDate.isAfter(fixedStartDate);
     }
 }

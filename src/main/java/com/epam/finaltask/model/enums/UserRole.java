@@ -16,16 +16,25 @@ import static com.epam.finaltask.model.enums.Permission.*;
 @RequiredArgsConstructor
 public enum UserRole {
     USER(Set.of(
-            USER_READ, USER_UPDATE, USER_CREATE, USER_DELETE
+            TOUR_READ,
+            VOUCHER_READ_OWN,
+            VOUCHER_CREATE,
+            VOUCHER_PAY,
+            USER_CHANGE_BALANCE,
+            USER_PROFILE_MANAGE
     )),
     MANAGER(Set.of(
-            MANAGER_UPDATE,
-            USER_READ
+            TOUR_READ,
+            VOUCHER_READ_ALL,
+            VOUCHER_CHANGE_STATUS,
+            TOUR_HOT_STATUS_UPDATE,
+            USER_PROFILE_MANAGE
     )),
     ADMIN(Set.of(
-            ADMIN_READ, ADMIN_UPDATE, ADMIN_CREATE, ADMIN_DELETE,
-            MANAGER_UPDATE,
-            USER_READ, USER_UPDATE, USER_CREATE, USER_DELETE
+            TOUR_READ, TOUR_CREATE, TOUR_UPDATE, TOUR_DELETE,
+            TOUR_AVAILABILITY_UPDATE, TOUR_HOT_STATUS_UPDATE,
+            VOUCHER_READ_ALL, VOUCHER_CHANGE_STATUS,
+            USER_PROFILE_MANAGE, USER_STATUS_MANAGE
     ));
 
     private final Set<Permission> permissions;

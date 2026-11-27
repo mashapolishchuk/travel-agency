@@ -46,6 +46,8 @@ public class User extends AuditableEntity implements UserDetails {
     @Column
     private String password;
 
+
+    @Builder.Default
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(nullable = false, columnDefinition = "user_role")
@@ -60,10 +62,11 @@ public class User extends AuditableEntity implements UserDetails {
     @Column(name = "phone_number", unique = true, length = 35)
     private String phoneNumber;
 
+    @Builder.Default
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal balance = BigDecimal.ZERO;
 
-
+    @Builder.Default
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(name = "auth_provider", nullable = false)

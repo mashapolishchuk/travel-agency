@@ -17,8 +17,6 @@ import java.time.LocalDate;
 public class TourUpdateHotDto {
     private boolean hot;
     private BigDecimal hotDiscountPercentage;
-    //TODO:Validation
-    @Future
     private LocalDate fixedStartDate;
     private LocalDate fixedEndDate;
 
@@ -29,6 +27,7 @@ public class TourUpdateHotDto {
         return fixedStartDate != null
                 && fixedEndDate != null
                 && hotDiscountPercentage != null
+                && fixedStartDate.isAfter(LocalDate.now())
                 && fixedEndDate.isAfter(fixedStartDate);
     }
 }

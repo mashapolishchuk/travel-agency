@@ -54,6 +54,18 @@
             <a th:href="@{/register}" class="btn btn-outline-dark btn-sm mt-2 px-4 rounded-pill" th:text="#{auth.login.signUp}"></a>
         </div>
 
+        <hr class="my-3">
+
+        <div class="d-grid">
+            <a th:href="@{/oauth2/authorization/google}" class="btn btn-outline-dark">
+                Увійти через Google
+            </a>
+        </div>
+
+        <div th:if="${param.oauthError != null}" class="alert alert-danger" role="alert">
+            Не вдалося увійти через Google. Спробуйте ще раз або використайте email та пароль.
+        </div>
+
     </form>
 </div>
 

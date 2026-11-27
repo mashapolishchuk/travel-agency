@@ -55,7 +55,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 SecurityContextHolder.getContext().setAuthentication(authentication);
             }
         } catch (JwtException | IllegalArgumentException | UsernameNotFoundException e) {
-            // Недійсний токен: запит лишається анонімним, далі вирішує авторизація
             logger.debug("JWT authentication skipped: " + e.getMessage());
         }
     }

@@ -24,6 +24,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -50,6 +51,7 @@ public class VoucherServiceImpl implements VoucherService {
 
 
     @Override
+    @PreAuthorize("hasAuthority('voucher:read_own')")
     @Transactional(readOnly = true)
     public List<VoucherResponseDto> getUserVouchers(){
         String emailOfUser = SecurityUtil.getCurrentUserEmail();
@@ -59,8 +61,8 @@ public class VoucherServiceImpl implements VoucherService {
     }
 
 
-
     @Override
+    @PreAuthorize("hasAuthority('voucher:create')")
     @Transactional
     public VoucherResponseDto createVoucher(BookVoucherDto voucherDto){
         User user = userService.getUserByEmail();
@@ -79,6 +81,7 @@ public class VoucherServiceImpl implements VoucherService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('voucher:change_voucher_status')")
     @Transactional
     public VoucherResponseDto changeVoucherStatus(UUID idOfVoucher, VoucherStatus voucherStatus) {
         if (voucherStatus.equals(VoucherStatus.PAID)) {
@@ -102,6 +105,7 @@ public class VoucherServiceImpl implements VoucherService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('voucher:pay_for_voucher')")
     @Transactional
     public VoucherResponseDto payVoucher(UUID voucherId) {
         String emailOfTheUser = SecurityUtil.getCurrentUserEmail();
@@ -156,6 +160,7 @@ public class VoucherServiceImpl implements VoucherService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('voucher:read_all')")
     @Transactional(readOnly = true)
     public Page<AdminVoucherDto> getAllVouchers(VoucherFilterDto voucherFilterDto, Pageable pageable) {
         Sort sort = Sort.by(pageable.getSort().stream()

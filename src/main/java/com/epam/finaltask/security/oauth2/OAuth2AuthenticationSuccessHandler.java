@@ -34,7 +34,12 @@ public class OAuth2AuthenticationSuccessHandler extends SimpleUrlAuthenticationS
     public void onAuthenticationSuccess(HttpServletRequest request,
                                         HttpServletResponse response,
                                         Authentication authentication) throws IOException {
-        OAuth2User oAuth2User = (OAuth2User) authentication.getPrincipal();
+
+        if (!(authentication.getPrincipal() instanceof OAuth2User oAuth2User)) {
+            throw new IllegalStateException("Expected OAuth2User principal");
+        }
+
+//        OAuth2User oAuth2User = (OAuth2User) authentication.getPrincipal();
 
         String email = oAuth2User.getAttribute("email");
         String givenName = oAuth2User.getAttribute("given_name");

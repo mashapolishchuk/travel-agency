@@ -9,7 +9,8 @@ import lombok.ToString;
 public class LoginRequestDto {
 
     @NotBlank(message = "{validation.user.email.required}")
-    @Email(message = "{validation.user.email.invalid}")
+    @Email(regexp = "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$",
+            message = "{validation.user.email.invalid}")
     private String email;
 
     @ToString.Exclude

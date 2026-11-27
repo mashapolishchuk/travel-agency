@@ -30,10 +30,7 @@ public interface TourService {
 
     TourManagementDto updateHotStatus(UUID tourId, TourUpdateHotDto tourUpdateHotDto);
 
-
-
     TourManagementDto updateAvailabilityStatus(UUID tourId, Boolean status);
-
 
     TourManagementDto createTour(TourCreateDto dto);
 

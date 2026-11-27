@@ -7,17 +7,22 @@ import lombok.RequiredArgsConstructor;
 @Getter
 @RequiredArgsConstructor
 public enum Permission {
-    ADMIN_READ("admin:read"),
-    ADMIN_UPDATE("admin:update"),
-    ADMIN_CREATE("admin:create"),
-    ADMIN_DELETE("admin:delete"),
+    TOUR_READ("tour:read"),
+    TOUR_CREATE("tour:create"),
+    TOUR_UPDATE("tour:update"),
+    TOUR_DELETE("tour:delete"),
+    TOUR_AVAILABILITY_UPDATE("tour:availability_update"),
+    TOUR_HOT_STATUS_UPDATE("tour:hot_status_update"),
 
-    MANAGER_UPDATE("manager:update"),
+    VOUCHER_CREATE("voucher:create"),
+    VOUCHER_READ_OWN("voucher:read_own"),
+    VOUCHER_READ_ALL("voucher:read_all"),
+    VOUCHER_CHANGE_STATUS("voucher:change_voucher_status"),
+    VOUCHER_PAY("voucher:pay_for_voucher"),
 
-    USER_READ("user:read"),
-    USER_UPDATE("user:update"),
-    USER_CREATE("user:create"),
-    USER_DELETE("user:delete");
+    USER_PROFILE_MANAGE("user:profile_manage"),
+    USER_CHANGE_BALANCE("user:change_balance"),
+    USER_STATUS_MANAGE("user:status_manage");
 
     private final String permission;
 }
