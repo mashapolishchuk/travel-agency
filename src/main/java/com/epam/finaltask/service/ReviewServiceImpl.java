@@ -9,7 +9,6 @@ import com.epam.finaltask.mapper.ReviewMapper;
 import com.epam.finaltask.model.Review;
 import com.epam.finaltask.model.User;
 import com.epam.finaltask.repository.ReviewRepository;
-import com.epam.finaltask.security.SecurityUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -33,13 +32,12 @@ public class ReviewServiceImpl implements ReviewService {
     @PreAuthorize("hasAuthority('voucher:create')")
     @Transactional
     public ReviewResponseDto createReview(ReviewRequestDto reviewDto) {
-        String email = SecurityUtil.getCurrentUserEmail();
-        User user = userService.getUserByEmail();
+        User user = userService.getCurrentUser();
 
         if (reviewRepository.existsByUserIdAndTourId(user.getId(), reviewDto.getTourId())) {
             throw new ReviewAlreadyExistsException("error.business.review.exists");
         }
-        if (!voucherService.hasCompletedPaidVoucher(email, reviewDto.getTourId())) {
+        if (!voucherService.hasCompletedPaidVoucher(user.getEmail(), reviewDto.getTourId())) {
             throw new ReviewNotAllowedException("error.business.review.notAllowed");
         }
 

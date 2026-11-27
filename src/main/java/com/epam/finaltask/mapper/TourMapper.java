@@ -46,6 +46,7 @@ public interface TourMapper {
     @Mapping(target = "isAvailable", ignore = true)
     @Mapping(target = "defaultDurationDays", ignore = true)
     @Mapping(target = "vouchers", ignore = true)
+    @Mapping(target = "reviews", ignore = true)
     @Mapping(target = "routePath", ignore = true)
     @Mapping(target = "fixedStartDate", ignore = true)
     @Mapping(target = "fixedEndDate", ignore = true)
@@ -55,6 +56,7 @@ public interface TourMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "isAvailable", ignore = true)
     @Mapping(target = "vouchers", ignore = true)
+    @Mapping(target = "reviews", ignore = true)
     @Mapping(target = "routePath", ignore = true)
     @Mapping(target = "hotDiscountPercentage", expression = "java(dto.getIsHot() ? dto.getHotDiscountPercentage() : null)")
     @Mapping(target = "fixedStartDate", expression = "java(dto.getIsHot() ? dto.getFixedStartDate() : null)")
@@ -69,6 +71,14 @@ public interface TourMapper {
     @Mapping(target = "createdAt", expression = "java(LocalDateTime.ofInstant(tour.getCreatedAt(), ZoneId.systemDefault()))")
     @Mapping(target = "hot", expression = "java(tour.isHot())")
     TourManagementDto toManagementDto(Tour tour);
+
+
+
+    @Mapping(target = "hasVouchers", source = "hasVouchers")
+    @Mapping(target = "isAvailable", expression = "java(tour.isAvailable())")
+    @Mapping(target = "createdAt", expression = "java(LocalDateTime.ofInstant(tour.getCreatedAt(), ZoneId.systemDefault()))")
+    @Mapping(target = "hot", expression = "java(tour.isHot())")
+    TourManagementDto toManagementDto(Tour tour, boolean hasVouchers);
 
     @BeanMapping(ignoreByDefault = true)
     @Mapping(target = "title")

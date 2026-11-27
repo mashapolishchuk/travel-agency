@@ -37,11 +37,9 @@ public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
     private final UserMapper userMapper;
 
-
-
     @Override
     @Transactional(readOnly = true)
-    public User getUserByEmail() {
+    public User getCurrentUser() {
         String email = SecurityUtil.getCurrentUserEmail();
         return userRepository.findByEmail(email)
                 .orElseThrow(() -> new UserNotFoundException("error.business.user.notFound"));
@@ -50,18 +48,14 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional(readOnly = true)
-    public UserProfileDto getUserProfileByEmail() {
-        String email = SecurityUtil.getCurrentUserEmail();
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new UserNotFoundException("error.business.user.notFound"));
-        return userMapper.toProfileDto(user);
+    public UserProfileDto getCurrentUserProfile() {
+        return userMapper.toProfileDto(getCurrentUser());
     }
 
     @Override
     @Transactional
     public BigDecimal topUpBalance(BigDecimal amount) {
-        User user = userRepository.findByEmail(SecurityUtil.getCurrentUserEmail())
-                .orElseThrow(() -> new UserNotFoundException("error.business.user.notFound"));
+        User user = getCurrentUser();
         if (amount.compareTo(BigDecimal.ZERO) <= 0){
             throw new InvalidAmountException("error.business.user.invalidAmount");
         }

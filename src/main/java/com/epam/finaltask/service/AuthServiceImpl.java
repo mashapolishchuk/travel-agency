@@ -30,6 +30,7 @@ public class AuthServiceImpl implements AuthService {
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
 
+    @Override
     @Transactional
     public void register(RegisterRequestDto registerRequestDto) {
         if (userRepository.existsByEmail(registerRequestDto.getEmail())) {
@@ -44,9 +45,14 @@ public class AuthServiceImpl implements AuthService {
         log.info("User registered: userId={}, role={}", savedUser.getId(), savedUser.getRole());
     }
 
+    @Override
     public String login(String email, String password) {
         Authentication authentication = authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(email, password));
-        return jwtService.generateToken((User) authentication.getPrincipal());
+                new UsernamePasswordAuthenticationToken(email, password)
+        );
+        if (!(authentication.getPrincipal() instanceof User user)) {
+            throw new IllegalStateException("Unexpected principal type");
+        }
+        return jwtService.generateToken(user);
     }
 }

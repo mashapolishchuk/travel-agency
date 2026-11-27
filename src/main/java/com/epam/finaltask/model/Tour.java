@@ -13,6 +13,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -25,6 +26,7 @@ import org.locationtech.jts.geom.Geometry;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -87,6 +89,11 @@ public class Tour extends AuditableEntity {
 
     @OneToMany(mappedBy = "tour")
     private List<Voucher> vouchers;
+
+    @Builder.Default
+    @OneToMany(mappedBy = "tour")
+    @OrderBy("createdAt DESC")
+    private List<Review> reviews = new ArrayList<>();
 
     @Column(name = "route_path", columnDefinition = "geometry(Geometry,4326)")
     private Geometry routePath;

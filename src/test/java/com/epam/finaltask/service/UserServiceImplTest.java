@@ -92,7 +92,7 @@ class UserServiceImplTest {
         securityUtilMock.when(SecurityUtil::getCurrentUserEmail).thenReturn(USER_EMAIL);
         when(userRepository.findByEmail(USER_EMAIL)).thenReturn(Optional.of(testUser));
 
-        User result = userService.getUserByEmail();
+        User result = userService.getCurrentUser();
 
         assertThat(result).isSameAs(testUser);
         assertThat(result.getEmail()).isEqualTo(USER_EMAIL);
@@ -105,7 +105,7 @@ class UserServiceImplTest {
         securityUtilMock.when(SecurityUtil::getCurrentUserEmail).thenReturn(USER_EMAIL);
         when(userRepository.findByEmail(USER_EMAIL)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> userService.getUserByEmail())
+        assertThatThrownBy(() -> userService.getCurrentUser())
                 .isInstanceOf(UserNotFoundException.class)
                 .hasMessage("error.business.user.notFound");
     }
@@ -131,7 +131,7 @@ class UserServiceImplTest {
         when(userRepository.findByEmail(USER_EMAIL)).thenReturn(Optional.of(testUser));
         when(userMapper.toProfileDto(testUser)).thenReturn(expectedDto);
 
-        UserProfileDto result = userService.getUserProfileByEmail();
+        UserProfileDto result = userService.getCurrentUserProfile();
 
         assertThat(result).isEqualTo(expectedDto);
         verify(userMapper).toProfileDto(testUser);
@@ -143,7 +143,7 @@ class UserServiceImplTest {
         securityUtilMock.when(SecurityUtil::getCurrentUserEmail).thenReturn(USER_EMAIL);
         when(userRepository.findByEmail(USER_EMAIL)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> userService.getUserProfileByEmail())
+        assertThatThrownBy(() -> userService.getCurrentUserProfile())
                 .isInstanceOf(UserNotFoundException.class)
                 .hasMessage("error.business.user.notFound");
 

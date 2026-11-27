@@ -8,8 +8,6 @@ import com.epam.finaltask.exception.InsufficientBalanceException;
 import com.epam.finaltask.exception.VoucherAccessDeniedException;
 import com.epam.finaltask.exception.VoucherNotFoundException;
 import com.epam.finaltask.exception.VoucherStatusChangeNotAllowedException;
-import com.epam.finaltask.mapper.TourMapper;
-import com.epam.finaltask.mapper.UserMapper;
 import com.epam.finaltask.mapper.VoucherMapper;
 import com.epam.finaltask.model.Tour;
 import com.epam.finaltask.model.User;
@@ -67,13 +65,7 @@ class VoucherServiceImplTest {
     private UserService userService;
 
     @Mock
-    private UserMapper userMapper;
-
-    @Mock
     private TourService tourService;
-
-    @Mock
-    private TourMapper tourMapper;
 
     @InjectMocks
     private VoucherServiceImpl voucherService;
@@ -178,7 +170,7 @@ class VoucherServiceImplTest {
                 .finalPrice(new BigDecimal("600.00"))
                 .build();
 
-        when(userService.getUserByEmail()).thenReturn(testUser);
+        when(userService.getCurrentUser()).thenReturn(testUser);
         when(tourService.reserveSeats(tourId, userId, 2)).thenReturn(testTour);
         when(voucherMapper.toEntity(bookDto)).thenReturn(mappedVoucher);
         when(voucherRepository.save(mappedVoucher)).thenAnswer(invocation -> {
@@ -217,7 +209,7 @@ class VoucherServiceImplTest {
                 .status(VoucherStatus.PENDING)
                 .build();
 
-        when(userService.getUserByEmail()).thenReturn(testUser);
+        when(userService.getCurrentUser()).thenReturn(testUser);
         when(tourService.reserveSeats(tourId, userId, 2)).thenReturn(testTour);
         when(voucherMapper.toEntity(bookDto)).thenReturn(mappedVoucher);
         when(voucherRepository.save(mappedVoucher)).thenReturn(mappedVoucher);
@@ -322,8 +314,7 @@ class VoucherServiceImplTest {
                 .finalPrice(new BigDecimal("350.00"))
                 .build();
 
-        securityUtilMock.when(SecurityUtil::getCurrentUserEmail).thenReturn(USER_EMAIL);
-        when(userService.getUserByEmail()).thenReturn(testUser);
+        when(userService.getCurrentUser()).thenReturn(testUser);
         when(voucherRepository.findByIdForUpdate(voucherId)).thenReturn(Optional.of(testVoucher));
         when(voucherMapper.toDto(testVoucher)).thenReturn(expectedDto);
 
@@ -342,8 +333,8 @@ class VoucherServiceImplTest {
         testVoucher.setUser(anotherUser);
         testVoucher.setStatus(VoucherStatus.REGISTERED);
 
-        securityUtilMock.when(SecurityUtil::getCurrentUserEmail).thenReturn(USER_EMAIL);
-        when(userService.getUserByEmail()).thenReturn(testUser);
+//        securityUtilMock.when(SecurityUtil::getCurrentUserEmail).thenReturn(USER_EMAIL);
+        when(userService.getCurrentUser()).thenReturn(testUser);
         when(voucherRepository.findByIdForUpdate(voucherId)).thenReturn(Optional.of(testVoucher));
 
         assertThatThrownBy(() -> voucherService.payVoucher(voucherId))
@@ -359,8 +350,8 @@ class VoucherServiceImplTest {
     void payVoucher_whenVoucherStatusNotRegistered_throwsException() {
         testVoucher.setStatus(VoucherStatus.PENDING);
 
-        securityUtilMock.when(SecurityUtil::getCurrentUserEmail).thenReturn(USER_EMAIL);
-        when(userService.getUserByEmail()).thenReturn(testUser);
+//        securityUtilMock.when(SecurityUtil::getCurrentUserEmail).thenReturn(USER_EMAIL);
+        when(userService.getCurrentUser()).thenReturn(testUser);
         when(voucherRepository.findByIdForUpdate(voucherId)).thenReturn(Optional.of(testVoucher));
 
         assertThatThrownBy(() -> voucherService.payVoucher(voucherId))
@@ -377,8 +368,8 @@ class VoucherServiceImplTest {
         testVoucher.setFinalPrice(new BigDecimal("1500.00"));
         testUser.setBalance(new BigDecimal("1000.00"));
 
-        securityUtilMock.when(SecurityUtil::getCurrentUserEmail).thenReturn(USER_EMAIL);
-        when(userService.getUserByEmail()).thenReturn(testUser);
+//        securityUtilMock.when(SecurityUtil::getCurrentUserEmail).thenReturn(USER_EMAIL);
+        when(userService.getCurrentUser()).thenReturn(testUser);
         when(voucherRepository.findByIdForUpdate(voucherId)).thenReturn(Optional.of(testVoucher));
 
         assertThatThrownBy(() -> voucherService.payVoucher(voucherId))
@@ -392,8 +383,8 @@ class VoucherServiceImplTest {
     @Test
     @DisplayName("payVoucher: throws VoucherNotFoundException when voucher does not exist")
     void payVoucher_whenVoucherNotFound_throwsVoucherNotFoundException() {
-        securityUtilMock.when(SecurityUtil::getCurrentUserEmail).thenReturn(USER_EMAIL);
-        when(userService.getUserByEmail()).thenReturn(testUser);
+//        securityUtilMock.when(SecurityUtil::getCurrentUserEmail).thenReturn(USER_EMAIL);
+        when(userService.getCurrentUser()).thenReturn(testUser);
         when(voucherRepository.findByIdForUpdate(voucherId)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> voucherService.payVoucher(voucherId))

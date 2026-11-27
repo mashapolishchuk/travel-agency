@@ -10,8 +10,6 @@ import com.epam.finaltask.model.Tour;
 import com.epam.finaltask.model.User;
 import com.epam.finaltask.model.enums.UserRole;
 import com.epam.finaltask.repository.ReviewRepository;
-import com.epam.finaltask.security.SecurityUtil;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -19,7 +17,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDateTime;
@@ -57,7 +54,6 @@ class ReviewServiceImplTest {
     @InjectMocks
     private ReviewServiceImpl reviewService;
 
-    private MockedStatic<SecurityUtil> securityUtilMock;
     private UUID userId;
     private UUID tourId;
     private User testUser;
@@ -66,8 +62,6 @@ class ReviewServiceImplTest {
 
     @BeforeEach
     void setUp() {
-        securityUtilMock = mockStatic(SecurityUtil.class);
-
         userId = UUID.randomUUID();
         tourId = UUID.randomUUID();
 
@@ -90,11 +84,6 @@ class ReviewServiceImplTest {
                 .build();
     }
 
-    @AfterEach
-    void tearDown() {
-        securityUtilMock.close();
-    }
-
     // ==================== createReview ====================
 
     @Test
@@ -114,8 +103,7 @@ class ReviewServiceImplTest {
                 .createdAt(LocalDateTime.now())
                 .build();
 
-        securityUtilMock.when(SecurityUtil::getCurrentUserEmail).thenReturn(USER_EMAIL);
-        when(userService.getUserByEmail()).thenReturn(testUser);
+        when(userService.getCurrentUser()).thenReturn(testUser);
         when(reviewRepository.existsByUserIdAndTourId(userId, tourId)).thenReturn(false);
         when(voucherService.hasCompletedPaidVoucher(USER_EMAIL, tourId)).thenReturn(true);
         when(tourService.getTourById(tourId)).thenReturn(testTour);
@@ -140,8 +128,7 @@ class ReviewServiceImplTest {
     @Test
     @DisplayName("createReview: throws ReviewAlreadyExistsException when user already reviewed the tour")
     void createReview_whenReviewAlreadyExists_throwsReviewAlreadyExistsException() {
-        securityUtilMock.when(SecurityUtil::getCurrentUserEmail).thenReturn(USER_EMAIL);
-        when(userService.getUserByEmail()).thenReturn(testUser);
+        when(userService.getCurrentUser()).thenReturn(testUser);
         when(reviewRepository.existsByUserIdAndTourId(userId, tourId)).thenReturn(true);
 
         assertThatThrownBy(() -> reviewService.createReview(requestDto))
@@ -155,8 +142,7 @@ class ReviewServiceImplTest {
     @Test
     @DisplayName("createReview: throws ReviewNotAllowedException when user has no completed paid voucher")
     void createReview_whenNoCompletedPaidVoucher_throwsReviewNotAllowedException() {
-        securityUtilMock.when(SecurityUtil::getCurrentUserEmail).thenReturn(USER_EMAIL);
-        when(userService.getUserByEmail()).thenReturn(testUser);
+        when(userService.getCurrentUser()).thenReturn(testUser);
         when(reviewRepository.existsByUserIdAndTourId(userId, tourId)).thenReturn(false);
         when(voucherService.hasCompletedPaidVoucher(USER_EMAIL, tourId)).thenReturn(false);
 

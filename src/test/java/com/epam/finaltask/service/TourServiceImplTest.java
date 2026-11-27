@@ -27,7 +27,6 @@ import com.epam.finaltask.model.enums.HotelRating;
 import com.epam.finaltask.model.enums.TourType;
 import com.epam.finaltask.model.enums.TransferType;
 import com.epam.finaltask.model.enums.UserRole;
-import com.epam.finaltask.repository.ReviewRepository;
 import com.epam.finaltask.repository.TourRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -45,12 +44,14 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -68,9 +69,6 @@ class TourServiceImplTest {
 
     @Mock
     private TourRepository tourRepository;
-
-    @Mock
-    private ReviewRepository reviewRepository;
 
     @Mock
     private TourMapper tourMapper;
@@ -97,6 +95,7 @@ class TourServiceImplTest {
 
     @BeforeEach
     void setUp() {
+        ReflectionTestUtils.setField(tourService, "allowedSortProperties", Set.of("pricePerNight","country","typeOfTour","typeOfMealPlan","hotelRating","typeOfTransfer"));
         tourId = UUID.randomUUID();
         userId = UUID.randomUUID();
 
@@ -119,6 +118,7 @@ class TourServiceImplTest {
                 .hotelRating(HotelRating.values()[0])
                 .photoName("carpathians.jpg")
                 .vouchers(new ArrayList<>())
+                .reviews(new ArrayList<>())
                 .maxAmountOfPeople(10)
                 .isAvailable(true)
                 .isHot(false)
@@ -149,10 +149,9 @@ class TourServiceImplTest {
         ReviewResponseDto reviewDto2 = new ReviewResponseDto();
         ReviewResponseDto reviewDto3 = new ReviewResponseDto();
 
-        when(tourRepository.findById(tourId)).thenReturn(Optional.of(testTour));
+        testTour.setReviews(List.of(review1, review2, review3));
+        when(tourRepository.findWithReviewsById(tourId)).thenReturn(Optional.of(testTour));
         when(tourMapper.toDetailsDto(testTour)).thenReturn(detailsDto);
-        when(reviewRepository.findAllByTourIdOrderByCreatedAtDesc(tourId))
-                .thenReturn(List.of(review1, review2, review3));
         when(reviewMapper.toDto(review1)).thenReturn(reviewDto1);
         when(reviewMapper.toDto(review2)).thenReturn(reviewDto2);
         when(reviewMapper.toDto(review3)).thenReturn(reviewDto3);
@@ -171,9 +170,9 @@ class TourServiceImplTest {
                 .id(tourId)
                 .build();
 
-        when(tourRepository.findById(tourId)).thenReturn(Optional.of(testTour));
+        testTour.setReviews(List.of());
+        when(tourRepository.findWithReviewsById(tourId)).thenReturn(Optional.of(testTour));
         when(tourMapper.toDetailsDto(testTour)).thenReturn(detailsDto);
-        when(reviewRepository.findAllByTourIdOrderByCreatedAtDesc(tourId)).thenReturn(List.of());
 
         TourDetailsDto result = tourService.getTourDetails(tourId);
 
@@ -185,13 +184,13 @@ class TourServiceImplTest {
     @Test
     @DisplayName("getTourDetails: throws TourNotFoundException when tour ID does not exist")
     void getTourDetails_whenTourNotFound_throwsTourNotFoundException() {
-        when(tourRepository.findById(tourId)).thenReturn(Optional.empty());
+        when(tourRepository.findWithReviewsById(tourId)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> tourService.getTourDetails(tourId))
                 .isInstanceOf(TourNotFoundException.class)
                 .hasMessage("error.business.tour.notFound");
 
-        verifyNoInteractions(reviewRepository, tourMapper, reviewMapper);
+        verifyNoInteractions(tourMapper, reviewMapper);
     }
 
     // ==================== getTourById ====================
@@ -230,7 +229,7 @@ class TourServiceImplTest {
                 .title("Updated Title")
                 .build();
 
-        when(userService.getUserByEmail()).thenReturn(activeUser);
+        when(userService.getCurrentUser()).thenReturn(activeUser);
         when(tourRepository.getTourById(tourId)).thenReturn(Optional.of(testTour));
         when(tourMapper.toManagementDto(testTour)).thenReturn(expectedDto);
 
@@ -255,7 +254,7 @@ class TourServiceImplTest {
                 .title("New Title Only")
                 .build();
 
-        when(userService.getUserByEmail()).thenReturn(activeUser);
+        when(userService.getCurrentUser()).thenReturn(activeUser);
         when(tourRepository.getTourById(tourId)).thenReturn(Optional.of(testTour));
         when(tourMapper.toManagementDto(testTour)).thenReturn(expectedDto);
 
@@ -273,7 +272,7 @@ class TourServiceImplTest {
         TourManagementRequestDto requestDto = buildMatchingRequestDto(testTour);
         requestDto.setPricePerNight(new BigDecimal("999.00"));
 
-        when(userService.getUserByEmail()).thenReturn(activeUser);
+        when(userService.getCurrentUser()).thenReturn(activeUser);
         when(tourRepository.getTourById(tourId)).thenReturn(Optional.of(testTour));
 
         assertThatThrownBy(() -> tourService.updateTourInfo(requestDto))
@@ -290,7 +289,7 @@ class TourServiceImplTest {
         activeUser.setActive(false);
         TourManagementRequestDto requestDto = buildMatchingRequestDto(testTour);
 
-        when(userService.getUserByEmail()).thenReturn(activeUser);
+        when(userService.getCurrentUser()).thenReturn(activeUser);
 
         assertThatThrownBy(() -> tourService.updateTourInfo(requestDto))
                 .isInstanceOf(UserBlockedException.class)
@@ -411,18 +410,22 @@ class TourServiceImplTest {
         TourManagementDto managementDto = TourManagementDto.builder()
                 .id(tourId)
                 .title("Carpathian Escape")
+                .hasVouchers(true)
                 .build();
 
         when(messages.get(anyString())).thenReturn("Ukraine");
         when(tourRepository.findAll(ArgumentMatchers.<Specification<Tour>>any(), any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of(testTour)));
-        when(tourMapper.toManagementDto(testTour)).thenReturn(managementDto);
+        when(tourRepository.tourIdsWithVouchers(List.of(tourId))).thenReturn(Set.of(tourId));
+        when(tourMapper.toManagementDto(testTour, true)).thenReturn(managementDto);
 
         Page<TourManagementDto> result = tourService.getToursForManagement("ukr", pageable);
 
         assertThat(result.getContent()).containsExactly(managementDto);
         verify(messages).get("enum.country." + CountryType.values()[0].name());
         verify(tourRepository).findAll(ArgumentMatchers.<Specification<Tour>>any(), ArgumentMatchers.eq(pageable));
+        verify(tourRepository).tourIdsWithVouchers(List.of(tourId));
+        verify(tourMapper).toManagementDto(testTour, true);
     }
 
     @Test
@@ -436,6 +439,7 @@ class TourServiceImplTest {
 
         assertThat(result).isEmpty();
         verifyNoInteractions(messages, tourMapper);
+        verify(tourRepository, never()).tourIdsWithVouchers(any());
     }
 
     // ==================== updateHotStatus ====================

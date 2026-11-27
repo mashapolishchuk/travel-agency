@@ -8,8 +8,6 @@ import com.epam.finaltask.exception.InsufficientBalanceException;
 import com.epam.finaltask.exception.VoucherAccessDeniedException;
 import com.epam.finaltask.exception.VoucherNotFoundException;
 import com.epam.finaltask.exception.VoucherStatusChangeNotAllowedException;
-import com.epam.finaltask.mapper.TourMapper;
-import com.epam.finaltask.mapper.UserMapper;
 import com.epam.finaltask.mapper.VoucherMapper;
 import com.epam.finaltask.model.Tour;
 import com.epam.finaltask.model.User;
@@ -42,12 +40,8 @@ public class VoucherServiceImpl implements VoucherService {
 
     private final VoucherRepository voucherRepository;
     private final VoucherMapper voucherMapper;
-
     private final UserService userService;
-    private final UserMapper userMapper;
-
     private final TourService tourService;
-    private final TourMapper tourMapper;
 
 
     @Override
@@ -65,7 +59,7 @@ public class VoucherServiceImpl implements VoucherService {
     @PreAuthorize("hasAuthority('voucher:create')")
     @Transactional
     public VoucherResponseDto createVoucher(BookVoucherDto voucherDto){
-        User user = userService.getUserByEmail();
+        User user = userService.getCurrentUser();
         Tour tour = tourService.reserveSeats(voucherDto.getTourId(), user.getId(), voucherDto.getAmountOfPeople());
         BigDecimal finalPrice = computeVoucherPrice(voucherDto, tour);
         Voucher voucher = voucherMapper.toEntity(voucherDto);
@@ -108,12 +102,11 @@ public class VoucherServiceImpl implements VoucherService {
     @PreAuthorize("hasAuthority('voucher:pay_for_voucher')")
     @Transactional
     public VoucherResponseDto payVoucher(UUID voucherId) {
-        String emailOfTheUser = SecurityUtil.getCurrentUserEmail();
-        User user = userService.getUserByEmail();
+        User user = userService.getCurrentUser();
         Voucher voucher = voucherRepository.findByIdForUpdate(voucherId)
                 .orElseThrow(() -> new VoucherNotFoundException("error.business.voucher.notFound"));
 
-        if (!voucher.getUser().getEmail().equals(emailOfTheUser)) {
+        if (!voucher.getUser().getEmail().equals(user.getEmail())) {
             throw new VoucherAccessDeniedException("error.business.voucher.notOwner");
         }
         if (voucher.getStatus() != VoucherStatus.REGISTERED) {
@@ -166,7 +159,7 @@ public class VoucherServiceImpl implements VoucherService {
         Sort sort = Sort.by(pageable.getSort().stream()
                         .filter(order -> order.getProperty().equals("createdAt"))
                         .toList());
-        if (sort.isUnsorted()) sort = Sort.by(Sort.Direction.DESC, "createdAt");
+        if (sort.isUnsorted()) sort = Sort.by(Sort.Direction.DESC, "createdAt");//TODO: move to properties
         Pageable safe = PageRequest.of(
                 pageable.getPageNumber(),
                 pageable.getPageSize(),

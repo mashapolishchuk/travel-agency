@@ -13,20 +13,17 @@ import java.util.UUID;
 
 public interface UserService {
 
-    User getUserByEmail();
-    UserProfileDto getUserProfileByEmail();
+    User getCurrentUser();
+
+    UserProfileDto getCurrentUserProfile();
 
     BigDecimal topUpBalance(BigDecimal amount);
-    Boolean isBlocked(String email);
 
+    Boolean isBlocked(String email);
 
     Page<UserResponseDto> findUsersBySearchAndRole(String keyword, UserRole role, Pageable pageable);
 
-
     UserResponseDto changeUserStatus(UUID id, boolean active);
-
-//    Page<UserResponseDto> getAllUsers(User, Pageable pageable);
-
 
     User processOAuthPostLogin(String email, String givenName, String familyName);
 

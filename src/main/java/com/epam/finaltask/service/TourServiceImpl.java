@@ -20,13 +20,13 @@ import com.epam.finaltask.model.Review;
 import com.epam.finaltask.model.Tour;
 import com.epam.finaltask.model.User;
 import com.epam.finaltask.model.enums.CountryType;
-import com.epam.finaltask.repository.ReviewRepository;
 import com.epam.finaltask.repository.TourRepository;
 import com.epam.finaltask.repository.specification.TourSearchSpecification;
 import com.epam.finaltask.repository.specification.TourSpecification;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.locationtech.jts.geom.Geometry;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -42,32 +42,32 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class TourServiceImpl implements TourService {
 
-    private static final Set<String> ALLOWED_SORT_PROPERTIES = Set.of(
-            "pricePerNight", "country", "typeOfTour", "typeOfMealPlan", "hotelRating", "typeOfTransfer");
-
     private final TourRepository tourRepository;
-    private final ReviewRepository reviewRepository;
     private final TourMapper tourMapper;
     private final ReviewMapper reviewMapper;
     private final UserService userService;
     private final WktParser wktParser;
     private final MessageResolver messages;
 
+    @Value("${tour.sorting.propeties}")
+    private Set<String> allowedSortProperties;
+
     @Override
     @PreAuthorize("hasAuthority('tour:read')")
     @Transactional(readOnly = true)
     public TourDetailsDto getTourDetails(UUID id) {
-        TourDetailsDto dto = tourRepository.findById(id)
-                .map(tourMapper::toDetailsDto)
+        Tour tour = tourRepository.findWithReviewsById(id)
                 .orElseThrow(() -> new TourNotFoundException("error.business.tour.notFound"));
+        TourDetailsDto dto = tourMapper.toDetailsDto(tour);
 
-        List<Review> reviews = reviewRepository.findAllByTourIdOrderByCreatedAtDesc(id);
+        List<Review> reviews = tour.getReviews();
         dto.setReviews(reviews.stream().map(reviewMapper::toDto).toList());
         dto.setAverageRating(reviews.stream()
                 .mapToInt(Review::getAmountOfStars)
@@ -90,7 +90,7 @@ public class TourServiceImpl implements TourService {
     @PreAuthorize("hasAuthority('tour:update')")
     @Transactional
     public TourManagementDto updateTourInfo(TourManagementRequestDto tourRequestDto) {
-        User user = userService.getUserByEmail();
+        User user = userService.getCurrentUser();
         if (!user.isActive()) {
             throw new UserBlockedException("error.business.tour.userBlocked");
         }
@@ -115,7 +115,7 @@ public class TourServiceImpl implements TourService {
      */
     private boolean hasRestrictedChanges(TourManagementRequestDto d, Tour t) {
         return !Objects.equals(d.getDescription(), t.getDescription())
-                || !sameAmount(d.getPricePerNight(), t.getPricePerNight())
+                || differentAmount(d.getPricePerNight(), t.getPricePerNight())
                 || !Objects.equals(d.getDefaultDurationDays(), t.getDefaultDurationDays())
                 || !Objects.equals(d.getMaxAmountOfPeople(), t.getMaxAmountOfPeople())
                 || d.getCountry() != t.getCountry()
@@ -126,14 +126,14 @@ public class TourServiceImpl implements TourService {
                 || Boolean.TRUE.equals(d.getHot()) != t.isHot()
                 || !Objects.equals(d.getFixedStartDate(), t.getFixedStartDate())
                 || !Objects.equals(d.getFixedEndDate(), t.getFixedEndDate())
-                || !sameAmount(d.getHotDiscountPercentage(), t.getHotDiscountPercentage());
+                || differentAmount(d.getHotDiscountPercentage(), t.getHotDiscountPercentage());
     }
 
-    private boolean sameAmount(BigDecimal a, BigDecimal b) {
+    private boolean differentAmount(BigDecimal a, BigDecimal b) {
         if (a == null || b == null) {
-            return a == b;
+            return a != b;
         }
-        return a.compareTo(b) == 0;
+        return a.compareTo(b) != 0;
     }
 
     @Override
@@ -151,7 +151,7 @@ public class TourServiceImpl implements TourService {
 
     private Sort hotFirst(Sort requested) {
         Sort userSort = Sort.by(requested.stream()
-                .filter(order -> ALLOWED_SORT_PROPERTIES.contains(order.getProperty()))
+                .filter(order -> allowedSortProperties.contains(order.getProperty()))
                 .toList());
         return Sort.by(Sort.Order.desc("isHot")).and(userSort);
     }
@@ -178,9 +178,16 @@ public class TourServiceImpl implements TourService {
     @PreAuthorize("hasAuthority('tour:hot_status_update')")
     @Transactional(readOnly = true)
     public Page<TourManagementDto> getToursForManagement(String search, Pageable pageable) {
-        return tourRepository.findAll(TourSearchSpecification.withFilter(search, matchCountries(search)), pageable)
-                .map(tourMapper::toManagementDto);
+        Page<Tour> toursPage = tourRepository.findAll(TourSearchSpecification.withFilter(search, matchCountries(search)), pageable);
+        List<UUID> tourIds = toursPage.stream()
+                .map(Tour::getId)
+                .collect(Collectors.toList());
+        Set<UUID> tourIdsWithVouchers = tourIds.isEmpty() ? Set.of() : tourRepository.tourIdsWithVouchers(tourIds);
+        return toursPage.map(tour ->
+                tourMapper.toManagementDto(tour, tourIdsWithVouchers.contains(tour.getId()))
+        );
     }
+
 
     private List<CountryType> matchCountries(String search) {
         if (search == null || search.isBlank()) {

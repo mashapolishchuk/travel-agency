@@ -5,7 +5,6 @@ import com.epam.finaltask.dto.user.UserProfileDto;
 import com.epam.finaltask.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -25,7 +24,7 @@ public class ProfileWebController {
 
     @ModelAttribute("user")
     public UserProfileDto populateUserProfile(){
-        return userService.getUserProfileByEmail();
+        return userService.getCurrentUserProfile();
     }
 
     @GetMapping
