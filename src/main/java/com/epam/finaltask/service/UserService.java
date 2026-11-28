@@ -24,7 +24,4 @@ public interface UserService {
     Page<UserResponseDto> findUsersBySearchAndRole(String keyword, UserRole role, Pageable pageable);
 
     UserResponseDto changeUserStatus(UUID id, boolean active);
-
-    User processOAuthPostLogin(String email, String givenName, String familyName);
-
 }

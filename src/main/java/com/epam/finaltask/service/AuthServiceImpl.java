@@ -4,12 +4,14 @@ import com.epam.finaltask.dto.user.RegisterRequestDto;
 import com.epam.finaltask.exception.EmailAlreadyExistsException;
 import com.epam.finaltask.mapper.UserMapper;
 import com.epam.finaltask.model.User;
+import com.epam.finaltask.model.enums.AuthProvider;
 import com.epam.finaltask.model.enums.UserRole;
 import com.epam.finaltask.repository.UserRepository;
 import com.epam.finaltask.security.JwtService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -17,6 +19,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Optional;
 
 
 @Slf4j
@@ -54,5 +58,29 @@ public class AuthServiceImpl implements AuthService {
             throw new IllegalStateException("Unexpected principal type");
         }
         return jwtService.generateToken(user);
+    }
+
+    @Override
+    @Transactional
+    public User processOAuthPostLogin(String email, String givenName, String familyName) {
+        Optional<User> user = userRepository.findByEmail(email);
+        if (user.isEmpty()) {
+            User newUser = new User();
+            newUser.setEmail(email);
+            newUser.setFirstName(givenName != null && !givenName.isBlank() ? givenName : email.substring(0, email.indexOf("@")));
+            newUser.setLastName(familyName);
+            newUser.setPassword(null);
+            newUser.setRole(UserRole.USER);
+            newUser.setActive(true);
+            newUser.setBalance(BigDecimal.ZERO);
+            newUser.setProvider(AuthProvider.GOOGLE);
+            newUser.setVouchers(new ArrayList<>());
+            userRepository.save(newUser);
+            return newUser;
+        }
+        if (!user.get().isActive()) {
+            throw new DisabledException("The user is blocked!");
+        }
+        return user.get();
     }
 }

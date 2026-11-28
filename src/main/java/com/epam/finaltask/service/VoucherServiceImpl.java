@@ -5,6 +5,7 @@ import com.epam.finaltask.dto.voucher.BookVoucherDto;
 import com.epam.finaltask.dto.voucher.VoucherFilterDto;
 import com.epam.finaltask.dto.voucher.VoucherResponseDto;
 import com.epam.finaltask.exception.InsufficientBalanceException;
+import com.epam.finaltask.exception.TourNotAvailableException;
 import com.epam.finaltask.exception.VoucherAccessDeniedException;
 import com.epam.finaltask.exception.VoucherNotFoundException;
 import com.epam.finaltask.exception.VoucherStatusChangeNotAllowedException;
@@ -61,6 +62,7 @@ public class VoucherServiceImpl implements VoucherService {
     public VoucherResponseDto createVoucher(BookVoucherDto voucherDto){
         User user = userService.getCurrentUser();
         Tour tour = tourService.reserveSeats(voucherDto.getTourId(), user.getId(), voucherDto.getAmountOfPeople());
+        applyEffectiveDates(voucherDto, tour);
         BigDecimal finalPrice = computeVoucherPrice(voucherDto, tour);
         Voucher voucher = voucherMapper.toEntity(voucherDto);
         voucher.setUser(user);
@@ -134,7 +136,20 @@ public class VoucherServiceImpl implements VoucherService {
     @Transactional(readOnly = true)
     public BigDecimal calculateVoucherPrice(BookVoucherDto voucherDto) {
         Tour tour = tourService.getTourById(voucherDto.getTourId());
+        applyEffectiveDates(voucherDto, tour);
         return computeVoucherPrice(voucherDto, tour);
+    }
+
+
+    private static void applyEffectiveDates(BookVoucherDto voucherDto, Tour tour) {
+        if (!tour.isHot()) {
+            return;
+        }
+        if (tour.getFixedStartDate() == null || tour.getFixedEndDate() == null) {
+            throw new TourNotAvailableException("error.business.tour.notAvailable");
+        }
+        voucherDto.setArrivalDate(tour.getFixedStartDate());
+        voucherDto.setEvictionDate(tour.getFixedEndDate());
     }
 
 

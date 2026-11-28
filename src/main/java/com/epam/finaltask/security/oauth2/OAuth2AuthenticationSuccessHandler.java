@@ -2,10 +2,11 @@ package com.epam.finaltask.security.oauth2;
 
 import com.epam.finaltask.model.User;
 import com.epam.finaltask.security.JwtService;
-import com.epam.finaltask.service.UserService;
+import com.epam.finaltask.service.AuthService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.NonNull;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
@@ -22,7 +23,7 @@ import java.time.Duration;
 @RequiredArgsConstructor
 public class OAuth2AuthenticationSuccessHandler extends SimpleUrlAuthenticationSuccessHandler {
 
-    private final UserService userService;
+    private final AuthService authService;
     private final JwtService jwtService;
     private final HttpCookieOAuth2AuthorizationRequestRepository authorizationRequestRepository;
 
@@ -31,8 +32,8 @@ public class OAuth2AuthenticationSuccessHandler extends SimpleUrlAuthenticationS
     private boolean sslEnabled;
 
 
-    public void onAuthenticationSuccess(HttpServletRequest request,
-                                        HttpServletResponse response,
+    public void onAuthenticationSuccess(@NonNull HttpServletRequest request,
+                                        @NonNull HttpServletResponse response,
                                         Authentication authentication) throws IOException {
 
         if (!(authentication.getPrincipal() instanceof OAuth2User oAuth2User)) {
@@ -43,7 +44,7 @@ public class OAuth2AuthenticationSuccessHandler extends SimpleUrlAuthenticationS
         String givenName = oAuth2User.getAttribute("given_name");
         String familyName = oAuth2User.getAttribute("family_name");
 
-        User user = userService.processOAuthPostLogin(email, givenName, familyName);
+        User user = authService.processOAuthPostLogin(email, givenName, familyName);
 
         String jwtToken = jwtService.generateToken(user);
 

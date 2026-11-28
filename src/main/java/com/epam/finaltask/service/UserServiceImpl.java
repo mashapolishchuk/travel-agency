@@ -105,28 +105,4 @@ public class UserServiceImpl implements UserService {
         log.info("User status changed: userId={}, active={}", id, active);
         return userMapper.toResponseDto(userToChangeStatus);
     }
-
-    @Override
-    @Transactional
-    public User processOAuthPostLogin(String email, String givenName, String familyName) {
-        Optional<User> user = userRepository.findByEmail(email);
-        if (user.isEmpty()) {
-            User newUser = new User();
-            newUser.setEmail(email);
-            newUser.setFirstName(givenName != null && !givenName.isBlank() ? givenName : email.substring(0, email.indexOf("@")));
-            newUser.setLastName(familyName);
-            newUser.setPassword(null);
-            newUser.setRole(UserRole.USER);
-            newUser.setActive(true);
-            newUser.setBalance(BigDecimal.ZERO);
-            newUser.setProvider(AuthProvider.GOOGLE);
-            newUser.setVouchers(new ArrayList<>());
-            userRepository.save(newUser);
-            return newUser;
-        }
-        if (!user.get().isActive()) {
-            throw new DisabledException("The user is blocked!");
-        }
-        return user.get();
-    }
 }

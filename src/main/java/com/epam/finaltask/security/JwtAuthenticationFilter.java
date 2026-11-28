@@ -20,10 +20,7 @@ import java.io.IOException;
 import java.util.Arrays;
 import java.util.Optional;
 
-/**
- * Не є Spring-бінoм навмисно: створюється у SecurityConfig, щоб Boot не зареєстрував
- * його ще й як звичайний servlet-фільтр поза ланцюгом Spring Security.
- */
+
 @RequiredArgsConstructor
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 

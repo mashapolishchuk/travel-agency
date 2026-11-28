@@ -8,10 +8,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.Locale;
 
-/**
- * Резолвить повідомлення за локаллю поточного запиту. Якщо ключа немає, повертає сам ключ,
- * щоб відсутній переклад не ламав сторінку.
- */
+
 @Component
 @RequiredArgsConstructor
 public class MessageResolver {

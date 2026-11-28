@@ -5,6 +5,7 @@ import com.epam.finaltask.dto.voucher.BookVoucherDto;
 import com.epam.finaltask.dto.voucher.VoucherFilterDto;
 import com.epam.finaltask.dto.voucher.VoucherResponseDto;
 import com.epam.finaltask.exception.InsufficientBalanceException;
+import com.epam.finaltask.exception.TourNotAvailableException;
 import com.epam.finaltask.exception.VoucherAccessDeniedException;
 import com.epam.finaltask.exception.VoucherNotFoundException;
 import com.epam.finaltask.exception.VoucherStatusChangeNotAllowedException;
@@ -191,16 +192,20 @@ class VoucherServiceImplTest {
     }
 
     @Test
-    @DisplayName("createVoucher: applies hot tour discount percentage when tour is hot")
+    @DisplayName("createVoucher: applies hot tour discount percentage and fixed dates when tour is hot")
     void createVoucher_whenHotTourWithDiscount_appliesDiscountToFinalPrice() {
+        LocalDate fixedStart = LocalDate.now().plusDays(10);
+        LocalDate fixedEnd = LocalDate.now().plusDays(12);
         testTour.setHot(true);
         testTour.setHotDiscountPercentage(new BigDecimal("25")); // 25% discount
+        testTour.setFixedStartDate(fixedStart);
+        testTour.setFixedEndDate(fixedEnd);
 
         BookVoucherDto bookDto = new BookVoucherDto(
                 tourId,
                 2,
-                LocalDate.now().plusDays(10),
-                LocalDate.now().plusDays(12) // 2 nights -> 100 * 2 * 2 = 400 -> -25% = 300.00
+                LocalDate.now().plusDays(1), // ignored: hot tour uses the tour's fixed dates
+                LocalDate.now().plusDays(2)  // fixed stay is 2 nights -> 100 * 2 * 2 = 400 -> -25% = 300.00
         );
         Voucher mappedVoucher = new Voucher();
         VoucherResponseDto expectedDto = VoucherResponseDto.builder()
@@ -218,8 +223,34 @@ class VoucherServiceImplTest {
         VoucherResponseDto result = voucherService.createVoucher(bookDto);
 
         assertThat(result).isEqualTo(expectedDto);
+        assertThat(bookDto.getArrivalDate()).isEqualTo(fixedStart);
+        assertThat(bookDto.getEvictionDate()).isEqualTo(fixedEnd);
         assertThat(mappedVoucher.getFinalPrice()).isEqualByComparingTo("300.00");
         assertThat(mappedVoucher.getStatus()).isEqualTo(VoucherStatus.PENDING);
+    }
+
+    @Test
+    @DisplayName("createVoucher: rejects a hot tour without fixed dates")
+    void createVoucher_whenHotTourHasNoFixedDates_throwsTourNotAvailableException() {
+        testTour.setHot(true);
+        testTour.setFixedStartDate(null);
+        testTour.setFixedEndDate(null);
+
+        BookVoucherDto bookDto = new BookVoucherDto(
+                tourId,
+                2,
+                LocalDate.now().plusDays(1),
+                LocalDate.now().plusDays(3)
+        );
+
+        when(userService.getCurrentUser()).thenReturn(testUser);
+        when(tourService.reserveSeats(tourId, userId, 2)).thenReturn(testTour);
+
+        assertThatThrownBy(() -> voucherService.createVoucher(bookDto))
+                .isInstanceOf(TourNotAvailableException.class)
+                .hasMessage("error.business.tour.notAvailable");
+
+        verify(voucherRepository, never()).save(any());
     }
 
     // ==================== changeVoucherStatus ====================
@@ -437,39 +468,70 @@ class VoucherServiceImplTest {
     }
 
     @Test
-    @DisplayName("calculateVoucherPrice: applies discount when tour is hot and discount percentage is present")
+    @DisplayName("calculateVoucherPrice: applies discount and fixed dates when tour is hot")
     void calculateVoucherPrice_whenTourIsHotWithDiscount_returnsDiscountedPrice() {
+        LocalDate fixedStart = LocalDate.now().plusDays(1);
+        LocalDate fixedEnd = LocalDate.now().plusDays(6);
         testTour.setHot(true);
         testTour.setHotDiscountPercentage(new BigDecimal("15")); // 15% discount
+        testTour.setFixedStartDate(fixedStart);
+        testTour.setFixedEndDate(fixedEnd);
         BookVoucherDto bookDto = new BookVoucherDto(
                 tourId,
                 2,
-                LocalDate.now().plusDays(1),
-                LocalDate.now().plusDays(6) // 5 nights -> 100 * 5 * 2 = 1000 -> -15% = 850.00
+                LocalDate.now().plusDays(20), // ignored: hot tour uses the tour's fixed dates
+                LocalDate.now().plusDays(21)  // fixed stay is 5 nights -> 100 * 5 * 2 = 1000 -> -15% = 850.00
         );
         when(tourService.getTourById(tourId)).thenReturn(testTour);
 
         BigDecimal price = voucherService.calculateVoucherPrice(bookDto);
 
         assertThat(price).isEqualByComparingTo("850.00");
+        assertThat(bookDto.getArrivalDate()).isEqualTo(fixedStart);
+        assertThat(bookDto.getEvictionDate()).isEqualTo(fixedEnd);
     }
 
     @Test
     @DisplayName("calculateVoucherPrice: returns regular price when tour is hot but discount is null")
     void calculateVoucherPrice_whenTourIsHotWithNullDiscount_returnsRegularPrice() {
+        LocalDate fixedStart = LocalDate.now().plusDays(2);
+        LocalDate fixedEnd = LocalDate.now().plusDays(4);
         testTour.setHot(true);
         testTour.setHotDiscountPercentage(null);
+        testTour.setFixedStartDate(fixedStart);
+        testTour.setFixedEndDate(fixedEnd);
         BookVoucherDto bookDto = new BookVoucherDto(
                 tourId,
                 1,
-                LocalDate.now().plusDays(2),
-                LocalDate.now().plusDays(4) // 2 nights -> 100 * 2 * 1 = 200.00
+                LocalDate.now().plusDays(20), // ignored: hot tour uses the tour's fixed dates
+                LocalDate.now().plusDays(21)  // fixed stay is 2 nights -> 100 * 2 * 1 = 200.00
         );
         when(tourService.getTourById(tourId)).thenReturn(testTour);
 
         BigDecimal price = voucherService.calculateVoucherPrice(bookDto);
 
         assertThat(price).isEqualByComparingTo("200.00");
+        assertThat(bookDto.getArrivalDate()).isEqualTo(fixedStart);
+        assertThat(bookDto.getEvictionDate()).isEqualTo(fixedEnd);
+    }
+
+    @Test
+    @DisplayName("calculateVoucherPrice: rejects a hot tour without fixed dates")
+    void calculateVoucherPrice_whenHotTourHasNoFixedDates_throwsTourNotAvailableException() {
+        testTour.setHot(true);
+        testTour.setFixedStartDate(null);
+        testTour.setFixedEndDate(null);
+        BookVoucherDto bookDto = new BookVoucherDto(
+                tourId,
+                1,
+                LocalDate.now().plusDays(1),
+                LocalDate.now().plusDays(3)
+        );
+        when(tourService.getTourById(tourId)).thenReturn(testTour);
+
+        assertThatThrownBy(() -> voucherService.calculateVoucherPrice(bookDto))
+                .isInstanceOf(TourNotAvailableException.class)
+                .hasMessage("error.business.tour.notAvailable");
     }
 
     // ==================== getAllVouchers ====================

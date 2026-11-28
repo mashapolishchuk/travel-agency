@@ -10,7 +10,6 @@
 </head>
 <body class="bg-light d-flex flex-column min-vh-100">
 <div th:replace="~{fragments/navbar :: nav}"></div>
-<!-- Текст фіксований: message не показуємо, щоб не витікали внутрішні деталі -->
 <th:block th:replace="~{fragments/error-card :: card('bi-exclamation-octagon', #{error.page.title.500},
         #{error.http.500})}"></th:block>
 </body>

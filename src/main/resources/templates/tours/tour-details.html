@@ -69,20 +69,37 @@
                         <label for="amountOfPeople" class="form-label text-muted small" th:text="#{tours.details.booking.people}"></label>
                         <input type="number" class="form-control" id="amountOfPeople" name="amountOfPeople" min="1" value="1" required>
                     </div>
-                    <div class="col-md-3">
+                    <!-- Regular tour: the user chooses the stay dates -->
+                    <div class="col-md-3" th:unless="${tour.isHot}">
                         <label for="arrivalDate" class="form-label text-muted small" th:text="#{tours.details.booking.arrivalDate}"></label>
                         <div class="input-group">
                             <input type="date" class="form-control" id="arrivalDate" name="arrivalDate" required>
                             <span class="input-group-text"><i class="bi bi-calendar"></i></span>
                         </div>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-md-3" th:unless="${tour.isHot}">
                         <label for="evictionDate" class="form-label text-muted small" th:text="#{tours.details.booking.evictionDate}"></label>
                         <div class="input-group">
                             <input type="date" class="form-control" id="evictionDate" name="evictionDate" required>
                             <span class="input-group-text"><i class="bi bi-calendar"></i></span>
                         </div>
                     </div>
+
+                    <!-- Hot tour: dates are fixed by the tour, only the amount of people is selectable -->
+                    <th:block th:if="${tour.isHot}">
+                        <input type="hidden" name="arrivalDate" th:value="${tour.fixedStartDate}">
+                        <input type="hidden" name="evictionDate" th:value="${tour.fixedEndDate}">
+                        <div class="col-md-3">
+                            <label class="form-label text-muted small" th:text="#{tours.details.booking.arrivalDate}"></label>
+                            <div class="form-control-plaintext"
+                                 th:text="${tour.fixedStartDate != null ? #temporals.format(tour.fixedStartDate, 'dd.MM.yyyy') : '—'}"></div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label text-muted small" th:text="#{tours.details.booking.evictionDate}"></label>
+                            <div class="form-control-plaintext"
+                                 th:text="${tour.fixedEndDate != null ? #temporals.format(tour.fixedEndDate, 'dd.MM.yyyy') : '—'}"></div>
+                        </div>
+                    </th:block>
                 </div>
                 <div class="invalid-feedback d-none text-center mb-3" data-error-for="datesValid"></div>
                 <div class="text-center">
@@ -304,8 +321,10 @@
             }
             const tourId = bookingForm.querySelector('input[name="tourId"]').value;
             const people = document.getElementById("amountOfPeople").value;
-            const arrivalVal = document.getElementById("arrivalDate").value;
-            const evictionVal = document.getElementById("evictionDate").value;
+            const arrivalInput = bookingForm.querySelector('[name="arrivalDate"]');
+            const evictionInput = bookingForm.querySelector('[name="evictionDate"]');
+            const arrivalVal = arrivalInput ? arrivalInput.value : "";
+            const evictionVal = evictionInput ? evictionInput.value : "";
 
             if (new Date(evictionVal) <= new Date(arrivalVal)) {
                 alert(/*[[#{tours.details.js.datesInvalid}]]*/ 'msg');

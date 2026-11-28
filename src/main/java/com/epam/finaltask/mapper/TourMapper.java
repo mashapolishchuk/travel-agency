@@ -31,6 +31,8 @@ public interface TourMapper {
     @Mapping(target = "tourType", source = "typeOfTour")
     @Mapping(target = "hotelMealPlan", source = "typeOfMealPlan")
     @Mapping(target = "transferType", source = "typeOfTransfer")
+    @Mapping(target = "isHot", source = "hot")
+    @Mapping(target = "isAvailable", source = "available")
     @Mapping(target = "averageRating", ignore = true)
     @Mapping(target = "reviews", ignore = true)
     @Mapping(target = "routePath", source = "tour.routePath")
