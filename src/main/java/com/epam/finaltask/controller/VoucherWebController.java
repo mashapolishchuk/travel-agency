@@ -48,6 +48,4 @@ public class VoucherWebController {
         redirectAttributes.addFlashAttribute("successMessage", messages.get("flash.voucher.paid"));
         return "redirect:/my-vouchers";
     }
-
-
 }

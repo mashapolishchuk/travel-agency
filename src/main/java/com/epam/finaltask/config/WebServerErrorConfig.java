@@ -19,13 +19,11 @@ public class WebServerErrorConfig {
 
     private static final String GENERIC_ERROR_VIEW = "error/error";
 
-    // Помилки рівня контейнера (напр. некоректний URL) теж віддаємо через нашу сторінку помилки
     @Bean
     public WebServerFactoryCustomizer<ConfigurableServletWebServerFactory> badRequestErrorPageCustomizer() {
         return factory -> factory.addErrorPages(new ErrorPage(HttpStatus.BAD_REQUEST, "/error"));
     }
 
-    // error/<status>.html, якщо існує, інакше error/error.html; повідомлення контейнера підміняємо безпечним локалізованим
     @Bean
     public ErrorViewResolver errorViewResolver(ErrorMessages errorMessages) {
         return (request, status, model) -> {

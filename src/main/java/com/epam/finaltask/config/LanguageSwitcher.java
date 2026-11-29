@@ -8,10 +8,6 @@ import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 import org.springframework.web.util.UriComponentsBuilder;
 
-/**
- * Будує посилання на поточну сторінку з іншою мовою (?lang=xx), зберігаючи решту query-параметрів.
- * Використовується в шаблонах як ${@languageSwitcher.urlFor('en')}.
- */
 @Component("languageSwitcher")
 public class LanguageSwitcher {
 

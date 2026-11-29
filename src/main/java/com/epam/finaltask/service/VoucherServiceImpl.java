@@ -174,7 +174,7 @@ public class VoucherServiceImpl implements VoucherService {
         Sort sort = Sort.by(pageable.getSort().stream()
                         .filter(order -> order.getProperty().equals("createdAt"))
                         .toList());
-        if (sort.isUnsorted()) sort = Sort.by(Sort.Direction.DESC, "createdAt");//TODO: move to properties
+        if (sort.isUnsorted()) sort = Sort.by(Sort.Direction.DESC, "createdAt");
         Pageable safe = PageRequest.of(
                 pageable.getPageNumber(),
                 pageable.getPageSize(),

@@ -65,7 +65,6 @@ public class SecurityConfig {
                         .requestMatchers("/my-vouchers").hasRole(USER.name())
                         .requestMatchers("/vouchers/**").hasRole(USER.name())
 
-
                         .requestMatchers(HttpMethod.POST, "/reviews").hasRole(USER.name())
 
                         .anyRequest().authenticated())

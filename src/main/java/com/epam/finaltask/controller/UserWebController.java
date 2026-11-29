@@ -15,7 +15,6 @@ import java.util.List;
 @RequiredArgsConstructor
 public class UserWebController {
 
-    private final UserService userService;
     private final VoucherService voucherService;
 
 

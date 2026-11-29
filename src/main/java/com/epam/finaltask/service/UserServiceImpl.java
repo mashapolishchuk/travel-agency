@@ -7,7 +7,6 @@ import com.epam.finaltask.exception.UserNotFoundException;
 import com.epam.finaltask.exception.UserStatusChangeNotAllowedException;
 import com.epam.finaltask.mapper.UserMapper;
 import com.epam.finaltask.model.User;
-import com.epam.finaltask.model.enums.AuthProvider;
 import com.epam.finaltask.model.enums.UserRole;
 import com.epam.finaltask.repository.UserRepository;
 import com.epam.finaltask.repository.specification.UserSpecification;
@@ -19,14 +18,11 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.authentication.DisabledException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 
@@ -53,6 +49,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('user:change_balance')")
     @Transactional
     public BigDecimal topUpBalance(BigDecimal amount) {
         User user = getCurrentUser();

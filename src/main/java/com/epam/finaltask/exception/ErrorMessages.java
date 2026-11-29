@@ -6,9 +6,6 @@ import org.springframework.stereotype.Component;
 
 import java.util.Set;
 
-/**
- * Безпечні користувацькі описи HTTP-статусів, локалізовані за поточним запитом (error.http.*).
- */
 @Component
 @RequiredArgsConstructor
 public class ErrorMessages {

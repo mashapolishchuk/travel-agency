@@ -20,9 +20,7 @@ import java.util.UUID;
 
 public interface TourRepository extends JpaRepository<Tour, UUID>, JpaSpecificationExecutor<Tour> {
 
-
     Optional<Tour> getTourById(UUID id);
-
 
     @EntityGraph(attributePaths = {"reviews", "reviews.user"})
     Optional<Tour> findWithReviewsById(UUID id);
@@ -33,12 +31,6 @@ public interface TourRepository extends JpaRepository<Tour, UUID>, JpaSpecificat
     @NullMarked
     Page<Tour> findAll(Specification<Tour> specification, Pageable pageable);
 
-
     @Query("select distinct v.tour.id from Voucher v where v.tour.id in :tourIds")
     Set<UUID> tourIdsWithVouchers(@Param("tourIds") Collection<UUID> tourIds);
-
-
-
-
-
 }

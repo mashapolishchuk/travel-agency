@@ -56,7 +56,7 @@ public class TourServiceImpl implements TourService {
     private final WktParser wktParser;
     private final MessageResolver messages;
 
-    @Value("${tour.sorting.propeties}")
+    @Value("${tour.sorting.properties}")
     private Set<String> allowedSortProperties;
 
     @Override
@@ -250,6 +250,4 @@ public class TourServiceImpl implements TourService {
                 savedTour.getId(), savedTour.getPricePerNight(), savedTour.getMaxAmountOfPeople());
         return tourMapper.toManagementDto(savedTour);
     }
-
-
 }
