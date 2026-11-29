@@ -4,7 +4,7 @@ import com.epam.finaltask.config.LanguageSwitcher;
 import com.epam.finaltask.config.MessageResolver;
 import com.epam.finaltask.dto.tour.TourDetailsDto;
 import com.epam.finaltask.exception.ErrorMessages;
-import com.epam.finaltask.exception.TourNotFoundException;
+import com.epam.finaltask.exception.business.TourNotFoundException;
 import com.epam.finaltask.model.enums.CountryType;
 import com.epam.finaltask.model.enums.HotelMealPlan;
 import com.epam.finaltask.model.enums.HotelRating;

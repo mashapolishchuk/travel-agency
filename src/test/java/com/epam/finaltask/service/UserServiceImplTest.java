@@ -3,14 +3,15 @@ package com.epam.finaltask.service;
 
 import com.epam.finaltask.dto.user.UserProfileDto;
 import com.epam.finaltask.dto.user.UserResponseDto;
-import com.epam.finaltask.exception.InvalidAmountException;
-import com.epam.finaltask.exception.UserNotFoundException;
-import com.epam.finaltask.exception.UserStatusChangeNotAllowedException;
+import com.epam.finaltask.exception.business.InvalidAmountException;
+import com.epam.finaltask.exception.business.UserNotFoundException;
+import com.epam.finaltask.exception.business.UserStatusChangeNotAllowedException;
 import com.epam.finaltask.mapper.UserMapper;
 import com.epam.finaltask.model.User;
 import com.epam.finaltask.model.enums.UserRole;
 import com.epam.finaltask.repository.UserRepository;
 import com.epam.finaltask.security.SecurityUtil;
+import com.epam.finaltask.service.impl.UserServiceImpl;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

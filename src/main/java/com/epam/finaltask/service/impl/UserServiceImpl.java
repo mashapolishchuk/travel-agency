@@ -1,16 +1,17 @@
-package com.epam.finaltask.service;
+package com.epam.finaltask.service.impl;
 
 import com.epam.finaltask.dto.user.UserProfileDto;
 import com.epam.finaltask.dto.user.UserResponseDto;
-import com.epam.finaltask.exception.InvalidAmountException;
-import com.epam.finaltask.exception.UserNotFoundException;
-import com.epam.finaltask.exception.UserStatusChangeNotAllowedException;
+import com.epam.finaltask.exception.business.InvalidAmountException;
+import com.epam.finaltask.exception.business.UserNotFoundException;
+import com.epam.finaltask.exception.business.UserStatusChangeNotAllowedException;
 import com.epam.finaltask.mapper.UserMapper;
 import com.epam.finaltask.model.User;
 import com.epam.finaltask.model.enums.UserRole;
 import com.epam.finaltask.repository.UserRepository;
 import com.epam.finaltask.repository.specification.UserSpecification;
 import com.epam.finaltask.security.SecurityUtil;
+import com.epam.finaltask.service.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;

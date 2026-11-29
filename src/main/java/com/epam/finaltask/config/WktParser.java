@@ -1,7 +1,7 @@
 package com.epam.finaltask.config;
 
 
-import com.epam.finaltask.exception.InvalidRoutePathException;
+import com.epam.finaltask.exception.business.InvalidRoutePathException;
 import lombok.RequiredArgsConstructor;
 import org.locationtech.jts.geom.Geometry;
 import org.locationtech.jts.io.ParseException;

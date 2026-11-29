@@ -2,14 +2,15 @@ package com.epam.finaltask.service;
 
 import com.epam.finaltask.dto.review.ReviewRequestDto;
 import com.epam.finaltask.dto.review.ReviewResponseDto;
-import com.epam.finaltask.exception.ReviewAlreadyExistsException;
-import com.epam.finaltask.exception.ReviewNotAllowedException;
+import com.epam.finaltask.exception.business.ReviewAlreadyExistsException;
+import com.epam.finaltask.exception.business.ReviewNotAllowedException;
 import com.epam.finaltask.mapper.ReviewMapper;
 import com.epam.finaltask.model.Review;
 import com.epam.finaltask.model.Tour;
 import com.epam.finaltask.model.User;
 import com.epam.finaltask.model.enums.UserRole;
 import com.epam.finaltask.repository.ReviewRepository;
+import com.epam.finaltask.service.impl.ReviewServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -25,11 +26,7 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mockStatic;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class ReviewServiceImplTest {

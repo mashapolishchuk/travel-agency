@@ -1,14 +1,18 @@
-package com.epam.finaltask.service;
+package com.epam.finaltask.service.impl;
 
 
 import com.epam.finaltask.dto.review.ReviewRequestDto;
 import com.epam.finaltask.dto.review.ReviewResponseDto;
-import com.epam.finaltask.exception.ReviewAlreadyExistsException;
-import com.epam.finaltask.exception.ReviewNotAllowedException;
+import com.epam.finaltask.exception.business.ReviewAlreadyExistsException;
+import com.epam.finaltask.exception.business.ReviewNotAllowedException;
 import com.epam.finaltask.mapper.ReviewMapper;
 import com.epam.finaltask.model.Review;
 import com.epam.finaltask.model.User;
 import com.epam.finaltask.repository.ReviewRepository;
+import com.epam.finaltask.service.ReviewService;
+import com.epam.finaltask.service.TourService;
+import com.epam.finaltask.service.UserService;
+import com.epam.finaltask.service.VoucherService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.prepost.PreAuthorize;

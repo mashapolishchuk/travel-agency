@@ -1,12 +1,13 @@
 package com.epam.finaltask.service;
 
 import com.epam.finaltask.dto.user.RegisterRequestDto;
-import com.epam.finaltask.exception.EmailAlreadyExistsException;
+import com.epam.finaltask.exception.business.EmailAlreadyExistsException;
 import com.epam.finaltask.mapper.UserMapper;
 import com.epam.finaltask.model.User;
 import com.epam.finaltask.model.enums.UserRole;
 import com.epam.finaltask.repository.UserRepository;
 import com.epam.finaltask.security.JwtService;
+import com.epam.finaltask.service.impl.AuthServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

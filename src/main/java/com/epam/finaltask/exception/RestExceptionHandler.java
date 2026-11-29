@@ -1,6 +1,7 @@
 package com.epam.finaltask.exception;
 
 import com.epam.finaltask.config.MessageResolver;
+import com.epam.finaltask.exception.business.BusinessException;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

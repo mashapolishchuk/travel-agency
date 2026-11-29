@@ -1,4 +1,4 @@
-package com.epam.finaltask.exception;
+package com.epam.finaltask.exception.business;
 
 import lombok.Getter;
 import org.springframework.http.HttpStatus;

@@ -1,13 +1,14 @@
-package com.epam.finaltask.service;
+package com.epam.finaltask.service.impl;
 
 import com.epam.finaltask.dto.user.RegisterRequestDto;
-import com.epam.finaltask.exception.EmailAlreadyExistsException;
+import com.epam.finaltask.exception.business.EmailAlreadyExistsException;
 import com.epam.finaltask.mapper.UserMapper;
 import com.epam.finaltask.model.User;
 import com.epam.finaltask.model.enums.AuthProvider;
 import com.epam.finaltask.model.enums.UserRole;
 import com.epam.finaltask.repository.UserRepository;
 import com.epam.finaltask.security.JwtService;
+import com.epam.finaltask.service.AuthService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.AuthenticationManager;

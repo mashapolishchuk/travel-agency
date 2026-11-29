@@ -2,10 +2,10 @@ package com.epam.finaltask.service;
 
 import com.epam.finaltask.dto.voucher.BookVoucherDto;
 import com.epam.finaltask.dto.voucher.VoucherResponseDto;
-import com.epam.finaltask.exception.InsufficientBalanceException;
-import com.epam.finaltask.exception.VoucherAccessDeniedException;
-import com.epam.finaltask.exception.VoucherNotFoundException;
-import com.epam.finaltask.exception.VoucherStatusChangeNotAllowedException;
+import com.epam.finaltask.exception.business.InsufficientBalanceException;
+import com.epam.finaltask.exception.business.VoucherAccessDeniedException;
+import com.epam.finaltask.exception.business.VoucherNotFoundException;
+import com.epam.finaltask.exception.business.VoucherStatusChangeNotAllowedException;
 import com.epam.finaltask.model.Tour;
 import com.epam.finaltask.model.User;
 import com.epam.finaltask.model.Voucher;

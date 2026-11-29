@@ -1,6 +1,7 @@
 package com.epam.finaltask.exception;
 
 import com.epam.finaltask.config.MessageResolver;
+import com.epam.finaltask.exception.business.BusinessException;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -48,7 +49,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(AccessDeniedException.class)
-    public ModelAndView handleAccessDenied(AccessDeniedException ex, HttpServletRequest request) {
+    public ModelAndView handleAccessDenied(HttpServletRequest request) {
         if (isAnonymous()) {
             return new ModelAndView(new RedirectView("/login", true));
         }
@@ -57,12 +58,12 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(AuthenticationException.class)
-    public ModelAndView handleAuthentication(AuthenticationException ex) {
+    public ModelAndView handleAuthentication() {
         return new ModelAndView(new RedirectView("/login", true));
     }
 
     @ExceptionHandler(NoResourceFoundException.class)
-    public ModelAndView handleNoResource(NoResourceFoundException ex, HttpServletRequest request) {
+    public ModelAndView handleNoResource(HttpServletRequest request) {
         return errorPage(HttpStatus.NOT_FOUND, null, request);
     }
 

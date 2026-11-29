@@ -3,7 +3,7 @@ package com.epam.finaltask.controller;
 
 import com.epam.finaltask.dto.user.LoginRequestDto;
 import com.epam.finaltask.dto.user.RegisterRequestDto;
-import com.epam.finaltask.exception.EmailAlreadyExistsException;
+import com.epam.finaltask.exception.business.EmailAlreadyExistsException;
 import com.epam.finaltask.security.JwtService;
 import com.epam.finaltask.security.SecurityUtil;
 import com.epam.finaltask.service.AuthService;
