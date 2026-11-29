@@ -57,14 +57,10 @@
         <hr class="my-3">
 
         <div class="d-grid">
-            <a th:href="@{/oauth2/authorization/google}" class="btn btn-outline-dark">
-                Увійти через Google
-            </a>
+            <a th:href="@{/oauth2/authorization/google}" class="btn btn-outline-dark" th:text="#{auth.login.oauth2}"></a>
         </div>
 
-        <div th:if="${param.oauthError != null}" class="alert alert-danger" role="alert">
-            Не вдалося увійти через Google. Спробуйте ще раз або використайте email та пароль.
-        </div>
+        <div th:if="${param.oauthError != null}" class="alert alert-danger" role="alert" th:text="#{auth.login.oauth2.alert}"></div>
 
     </form>
 </div>

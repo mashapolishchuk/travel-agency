@@ -137,7 +137,6 @@ public class TourServiceImpl implements TourService {
     }
 
     @Override
-    @PreAuthorize("hasAuthority('tour:read')")
     @Transactional(readOnly = true)
     public Page<TourResponseDto> getToursCatalog(TourFilterDto filter, Pageable pageable) {
         Pageable prioritized = PageRequest.of(
