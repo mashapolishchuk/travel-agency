@@ -20,8 +20,11 @@ public class LanguageSwitcher {
         String path = StringUtils.hasText(errorUri) ? errorUri : request.getRequestURI();
         String query = StringUtils.hasText(errorUri) ? null : request.getQueryString();
 
-        return UriComponentsBuilder.fromUriString(path)
-                .query(query)
+        UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(path);
+        if (StringUtils.hasText(query)) {
+            builder.query(query);
+        }
+        return builder
                 .replaceQueryParam(I18nConfig.LANG_PARAM, lang)
                 .build(true)
                 .toUriString();

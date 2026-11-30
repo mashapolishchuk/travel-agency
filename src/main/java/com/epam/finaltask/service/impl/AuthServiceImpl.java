@@ -58,6 +58,7 @@ public class AuthServiceImpl implements AuthService {
         if (!(authentication.getPrincipal() instanceof User user)) {
             throw new IllegalStateException("Unexpected principal type");
         }
+        log.info("User logged in: userId={}, role={}", user.getId(), user.getRole());
         return jwtService.generateToken(user);
     }
 

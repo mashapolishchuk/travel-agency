@@ -1,13 +1,6 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
-<!--
-    Підсвічує помилки валідації по полях після redirect.
-    Контролер передає flash-атрибути fieldErrors, formData, errorForm (id форми) через FormErrorFlash.
-    Підключати після bootstrap.bundle.js і після скриптів сторінки.
-    Для помилок, що не належать одному полю (напр. hotDataValid), у формі ставимо
-    <div class="invalid-feedback d-none" data-error-for="hotDataValid"></div>.
--->
 <th:block th:fragment="script">
     <script th:if="${fieldErrors != null}" th:inline="javascript">
         document.addEventListener('DOMContentLoaded', function () {

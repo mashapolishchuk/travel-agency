@@ -2,7 +2,6 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
 
-<!-- Перемикач мови для сторінок без navbar (вхід, реєстрація) -->
 <div th:fragment="switcher" class="btn-group btn-group-sm" role="group" th:aria-label="#{nav.language}"
      th:with="ukUrl=${@languageSwitcher.urlFor('uk')}, enUrl=${@languageSwitcher.urlFor('en')}">
     <a th:href="${ukUrl}" class="btn btn-outline-secondary btn-sm px-2"

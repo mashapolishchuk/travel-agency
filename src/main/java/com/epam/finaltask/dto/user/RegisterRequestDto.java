@@ -39,7 +39,7 @@ public class RegisterRequestDto {
     @ToString.Exclude
     @NotBlank(message = "{validation.user.password.required}")
     @Pattern(
-            regexp = "^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[@#$%^&+=!])(?=\\S+$).{8,64}$",
+            regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[\\W_])\\S{8,}$",
             message = "{validation.user.password.pattern}"
     )
     private String password;

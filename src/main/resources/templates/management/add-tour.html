@@ -36,7 +36,6 @@
                 <div th:if="${#fields.hasErrors('*')}" class="alert alert-danger" role="alert"
                      th:text="#{validation.form.invalid}"></div>
 
-                <!-- ОСНОВНА ІНФОРМАЦІЯ -->
                 <h5 class="fw-semibold pb-2 mb-3 border-bottom" th:text="#{management.addTour.section.basic}"></h5>
                 <div class="row g-3 mb-4">
                     <div class="col-12">
@@ -66,7 +65,6 @@
                     </div>
                 </div>
 
-                <!-- ДЕТАЛІ ТА ЦІНИ -->
                 <h5 class="fw-semibold pb-2 mb-3 border-bottom" th:text="#{management.addTour.section.details}"></h5>
                 <div class="row g-3 mb-4">
                     <div class="col-md-4">
@@ -123,7 +121,6 @@
                     </div>
                 </div>
 
-                <!-- МАРШРУТ -->
                 <h5 class="fw-semibold pb-2 mb-3 border-bottom" th:text="#{management.addTour.section.route}"></h5>
                 <div class="row g-3 mb-4">
                     <div class="col-12">
@@ -143,7 +140,6 @@
                     </div>
                 </div>
 
-                <!-- ГАРЯЧИЙ ТУР -->
                 <div class="border rounded p-3 mb-4" style="background-color: #fff5eb; border-color: #fbd8b0 !important;">
                     <div class="form-check form-switch">
                         <input class="form-check-input hot-toggle" type="checkbox" name="isHot" value="true" id="isHot"

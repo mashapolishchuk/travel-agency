@@ -76,7 +76,6 @@
     </div>
 </nav>
 
-<!-- Перемикач мови: зберігає поточний URL і query-параметри, активна мова підсвічується -->
 <div th:fragment="language-switcher" class="btn-group btn-group-sm" role="group" th:aria-label="#{nav.language}"
      th:with="ukUrl=${@languageSwitcher.urlFor('uk')}, enUrl=${@languageSwitcher.urlFor('en')}">
     <a th:href="${ukUrl}" class="btn btn-outline-light btn-sm px-2"

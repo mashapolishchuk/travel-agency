@@ -11,10 +11,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * Передає помилки валідації по полях через redirect, щоб шаблон підсвітив
- * невалідні поля у формі/модалці з id = formId (див. fragments/form-errors).
- */
+
 @Component
 @RequiredArgsConstructor
 public class FormErrorFlash {
