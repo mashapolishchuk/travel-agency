@@ -3,11 +3,6 @@ package com.epam.finaltask.exception.business;
 import lombok.Getter;
 import org.springframework.http.HttpStatus;
 
-/**
- * Повідомлення для користувача задається ключем messages*.properties (messageKey + args),
- * а не готовим текстом: мову обирає обробник винятків за поточною локаллю запиту.
- * getMessage() повертає ключ і призначений лише для логів.
- */
 @Getter
 public abstract class BusinessException extends RuntimeException {
 

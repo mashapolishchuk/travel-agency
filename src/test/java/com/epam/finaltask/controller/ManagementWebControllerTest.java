@@ -103,8 +103,6 @@ class ManagementWebControllerTest {
         userId = UUID.randomUUID();
     }
 
-    // ==================== GET /management/vouchers ====================
-
     @Test
     @DisplayName("GET /management/vouchers: returns view with vouchers page, pending and paid counts")
     void showVouchersManagementPage_returnsViewWithPageAndCounts() throws Exception {
@@ -157,8 +155,6 @@ class ManagementWebControllerTest {
         verifyNoInteractions(voucherService);
     }
 
-    // ==================== PATCH /management/vouchers/{id}/status ====================
-
     @Test
     @DisplayName("PATCH /management/vouchers/{id}/status: changes status and redirects with localized flash")
     void changeStatusOfVoucher_updatesStatusAndRedirectsWithFlash() throws Exception {
@@ -178,8 +174,6 @@ class ManagementWebControllerTest {
         verify(messages).get("enum.voucherStatus.PAID");
         verify(messages).get(eq("flash.voucher.statusChanged"), anyString());
     }
-
-    // ==================== GET /management/users ====================
 
     @Test
     @DisplayName("GET /management/users: binds search and role, returns users page")
@@ -224,8 +218,6 @@ class ManagementWebControllerTest {
         verify(userService).findUsersBySearchAndRole(isNull(), isNull(), any(Pageable.class));
     }
 
-    // ==================== POST /management/users/{id}/status ====================
-
     @Test
     @DisplayName("POST /management/users/{id}/status: changes user status and redirects with flash")
     void changeUserStatus_updatesAndRedirectsWithFlash() throws Exception {
@@ -241,8 +233,6 @@ class ManagementWebControllerTest {
         verify(userService).changeUserStatus(userId, false);
         verify(messages).get("flash.user.statusUpdated");
     }
-
-    // ==================== GET /management/tours ====================
 
     @Test
     @DisplayName("GET /management/tours: returns view with page, search term and descending sort direction")
@@ -309,8 +299,6 @@ class ManagementWebControllerTest {
         verify(tourService).getToursForManagement(isNull(), any(Pageable.class));
     }
 
-    // ==================== PATCH /management/tours/{id} ====================
-
     @Test
     @DisplayName("PATCH /management/tours/{id}: binds form data, updates tour and redirects with flash")
     void changeInfoAboutTour_whenValid_updatesAndRedirectsWithFlash() throws Exception {
@@ -374,8 +362,6 @@ class ManagementWebControllerTest {
         verifyNoInteractions(tourService);
     }
 
-    // ==================== PATCH /management/tours/{id}/hot ====================
-
     @Test
     @DisplayName("PATCH /management/tours/{id}/hot: updates hot status when form is valid")
     void changeTourHotStatus_whenValid_updatesHotStatus() throws Exception {
@@ -411,8 +397,6 @@ class ManagementWebControllerTest {
         verify(tourService, never()).updateHotStatus(any(), any());
     }
 
-    // ==================== PATCH /management/tours/{id}/availability ====================
-
     @Test
     @DisplayName("PATCH /management/tours/{id}/availability: updates availability and redirects")
     void changeAvailabilityStatus_updatesAvailability() throws Exception {
@@ -435,8 +419,6 @@ class ManagementWebControllerTest {
                 .andExpect(model().attributeExists("tourCreateDto"))
                 .andExpect(model().attribute("tourCreateDto", new TourCreateDto()));
     }
-
-    // ==================== POST /management/tours/new ====================
 
     @Test
     @DisplayName("POST /management/tours/new: binds form data, creates tour and redirects with flash")

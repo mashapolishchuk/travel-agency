@@ -74,8 +74,6 @@ class VoucherWebControllerTest {
         validEviction = LocalDate.now().plusDays(10);
     }
 
-    // ==================== POST /vouchers/book ====================
-
     @Test
     @DisplayName("POST /vouchers/book: binds form params, creates voucher and redirects to /my-vouchers")
     void bookTour_whenFormDataIsValid_createsVoucherAndRedirectsToMyVouchers() throws Exception {
@@ -155,8 +153,6 @@ class VoucherWebControllerTest {
         assertThat(bindingCaptor.getValue().hasFieldErrors("datesValid")).isTrue();
         verifyNoInteractions(voucherService);
     }
-
-    // ==================== PATCH /vouchers/{id}/pay ====================
 
     @Test
     @DisplayName("PATCH /vouchers/{id}/pay: pays voucher, sets successMessage flash attribute and redirects")

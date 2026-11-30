@@ -85,8 +85,6 @@ class UserServiceImplTest {
         securityUtilMock.close();
     }
 
-    // ==================== getUserByEmail ====================
-
     @Test
     @DisplayName("getUserByEmail: returns user when authenticated email exists")
     void getUserByEmail_whenUserExists_returnsUser() {
@@ -110,8 +108,6 @@ class UserServiceImplTest {
                 .isInstanceOf(UserNotFoundException.class)
                 .hasMessage("error.business.user.notFound");
     }
-
-    // ==================== getUserProfileByEmail ====================
 
     @Test
     @DisplayName("getUserProfileByEmail: returns mapped profile DTO when user exists")
@@ -150,8 +146,6 @@ class UserServiceImplTest {
 
         verify(userMapper, never()).toProfileDto(any());
     }
-
-    // ==================== topUpBalance ====================
 
     @Test
     @DisplayName("topUpBalance: adds positive amount to balance and returns updated total")
@@ -193,8 +187,6 @@ class UserServiceImplTest {
                 .hasMessage("error.business.user.notFound");
     }
 
-    // ==================== isBlocked ====================
-
     @Test
     @DisplayName("isBlocked: returns false when user is active")
     void isBlocked_whenUserIsActive_returnsFalse() {
@@ -226,8 +218,6 @@ class UserServiceImplTest {
                 .isInstanceOf(UserNotFoundException.class)
                 .hasMessage("error.business.user.notFound");
     }
-
-    // ==================== findUsersBySearchAndRole ====================
 
     @Test
     @DisplayName("findUsersBySearchAndRole: remaps 'active' sort property to 'isActive' and maps page")
@@ -277,8 +267,6 @@ class UserServiceImplTest {
         assertThat(result).isEmpty();
         verify(userMapper, never()).toResponseDto(any());
     }
-
-    // ==================== changeUserStatus ====================
 
     @Test
     @DisplayName("changeUserStatus: updates active flag and returns mapped DTO for valid target user")

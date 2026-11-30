@@ -16,7 +16,6 @@ public class UserWebController {
 
     private final VoucherService voucherService;
 
-
     @GetMapping("/my-vouchers")
     public String showMyVouchersPage(Model model){
         List<VoucherResponseDto> vouchers = voucherService.getUserVouchers();

@@ -15,10 +15,15 @@ import java.util.UUID;
 public interface VoucherService {
 
     List<VoucherResponseDto> getUserVouchers();
+
     VoucherResponseDto createVoucher(BookVoucherDto bookVoucherDto);
+
     VoucherResponseDto changeVoucherStatus(UUID idOfVoucher, VoucherStatus voucherStatus);
+
     Page<AdminVoucherDto> getAllVouchers(VoucherFilterDto voucherFilterDto, Pageable pageable);
+
     long countByStatus(VoucherStatus status);
+
     VoucherResponseDto payVoucher(UUID voucherId);
 
     boolean hasCompletedPaidVoucher(String email, UUID idOfTour);

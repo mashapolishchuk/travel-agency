@@ -116,8 +116,6 @@ class VoucherServiceImplTest {
         securityUtilMock.close();
     }
 
-    // ==================== getUserVouchers ====================
-
     @Test
     @DisplayName("getUserVouchers: returns mapped voucher list for authenticated user")
     void getUserVouchers_whenVouchersExist_returnsMappedDtoList() {
@@ -152,8 +150,6 @@ class VoucherServiceImplTest {
         assertThat(result).isEmpty();
         verify(voucherMapper, never()).toDto(any());
     }
-
-    // ==================== createVoucher ====================
 
     @Test
     @DisplayName("createVoucher: reserves seats, computes regular price, sets PENDING status and saves")
@@ -254,8 +250,6 @@ class VoucherServiceImplTest {
         verify(voucherRepository, never()).save(any());
     }
 
-    // ==================== changeVoucherStatus ====================
-
     @Test
     @DisplayName("changeVoucherStatus: updates status and returns DTO when transition is allowed")
     void changeVoucherStatus_whenValidTransition_updatesStatusAndReturnsDto() {
@@ -308,8 +302,6 @@ class VoucherServiceImplTest {
         assertThat(testVoucher.getStatus()).isEqualTo(VoucherStatus.PAID);
     }
 
-    // ==================== countByStatus ====================
-
     @Test
     @DisplayName("countByStatus: returns count from repository for specified status")
     void countByStatus_whenVouchersMatchStatus_returnsCount() {
@@ -330,8 +322,6 @@ class VoucherServiceImplTest {
 
         assertThat(count).isZero();
     }
-
-    // ==================== payVoucher ====================
 
     @Test
     @DisplayName("payVoucher: deducts price from balance, sets status to PAID and returns DTO")
@@ -424,8 +414,6 @@ class VoucherServiceImplTest {
                 .hasMessage("error.business.voucher.notFound");
     }
 
-    // ==================== hasCompletedPaidVoucher ====================
-
     @Test
     @DisplayName("hasCompletedPaidVoucher: returns true when user has completed paid voucher for tour")
     void hasCompletedPaidVoucher_whenEligibleVoucherExists_returnsTrue() {
@@ -449,8 +437,6 @@ class VoucherServiceImplTest {
 
         assertThat(result).isFalse();
     }
-
-    // ==================== calculateVoucherPrice ====================
 
     @Test
     @DisplayName("calculateVoucherPrice: computes base price for non-hot tour")
@@ -534,8 +520,6 @@ class VoucherServiceImplTest {
                 .isInstanceOf(TourNotAvailableException.class)
                 .hasMessage("error.business.tour.notAvailable");
     }
-
-    // ==================== getAllVouchers ====================
 
     @Test
     @DisplayName("getAllVouchers: preserves valid createdAt sort and maps page to AdminVoucherDto")

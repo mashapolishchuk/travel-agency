@@ -22,9 +22,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 @RequiredArgsConstructor
 public class HomeController {
 
-
     private final TourService tourService;
-
 
     @GetMapping("/")
     public String showCatalogPage(
@@ -45,7 +43,4 @@ public class HomeController {
     public String showAboutUsPage(){
         return "tours/about-us";
     }
-
-
-
 }

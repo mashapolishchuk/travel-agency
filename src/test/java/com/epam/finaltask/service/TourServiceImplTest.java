@@ -129,8 +129,6 @@ class TourServiceImplTest {
                 .build();
     }
 
-    // ==================== getTourDetails ====================
-
     @Test
     @DisplayName("getTourDetails: returns DTO with mapped reviews and rounded average rating")
     void getTourDetails_whenTourAndReviewsExist_returnsDetailsWithAverageRating() {
@@ -194,8 +192,6 @@ class TourServiceImplTest {
         verifyNoInteractions(tourMapper, reviewMapper);
     }
 
-    // ==================== getTourById ====================
-
     @Test
     @DisplayName("getTourById: returns tour entity when ID exists")
     void getTourById_whenTourExists_returnsTour() {
@@ -215,8 +211,6 @@ class TourServiceImplTest {
                 .isInstanceOf(TourNotFoundException.class)
                 .hasMessage("error.business.tour.notFound");
     }
-
-    // ==================== updateTourInfo ====================
 
     @Test
     @DisplayName("updateTourInfo: updates basic info and details when tour has no vouchers")
@@ -299,8 +293,6 @@ class TourServiceImplTest {
         verifyNoInteractions(tourRepository, tourMapper);
     }
 
-    // ==================== getToursCatalog ====================
-
     @Test
     @DisplayName("getToursCatalog: prepends isHot DESC before allowed user sort property and maps results")
     void getToursCatalog_whenAllowedSortProvided_prioritizesHotAndPreservesUserSort() {
@@ -349,8 +341,6 @@ class TourServiceImplTest {
         assertThat(result).isEmpty();
         verifyNoInteractions(tourMapper);
     }
-
-    // ==================== reserveSeats ====================
 
     @Test
     @DisplayName("reserveSeats: decrements maxAmountOfPeople and returns updated tour")
@@ -402,8 +392,6 @@ class TourServiceImplTest {
                 .hasMessage("error.business.tour.notFound");
     }
 
-    // ==================== getToursForManagement ====================
-
     @Test
     @DisplayName("getToursForManagement: resolves localized country names for non-blank search and maps page")
     void getToursForManagement_whenSearchProvided_resolvesCountriesAndReturnsPage() {
@@ -442,8 +430,6 @@ class TourServiceImplTest {
         verifyNoInteractions(messages, tourMapper);
         verify(tourRepository, never()).tourIdsWithVouchers(any());
     }
-
-    // ==================== updateHotStatus ====================
 
     @Test
     @DisplayName("updateHotStatus: sets hot flag, dates, and discount when hot is true")
@@ -518,8 +504,6 @@ class TourServiceImplTest {
         verifyNoInteractions(tourMapper);
     }
 
-    // ==================== updateAvailabilityStatus ====================
-
     @Test
     @DisplayName("updateAvailabilityStatus: updates availability flag and returns mapped DTO")
     void updateAvailabilityStatus_whenTourExists_updatesAvailability() {
@@ -549,8 +533,6 @@ class TourServiceImplTest {
 
         verifyNoInteractions(tourMapper);
     }
-
-    // ==================== createTour ====================
 
     @Test
     @DisplayName("createTour: parses WKT routePath, sets geometry, saves tour and returns DTO")
@@ -604,8 +586,6 @@ class TourServiceImplTest {
         verifyNoInteractions(wktParser);
         verify(tourRepository).save(mappedTour);
     }
-
-    // ==================== Helper ====================
 
     private TourManagementRequestDto buildMatchingRequestDto(Tour tour) {
         return TourManagementRequestDto.builder()
